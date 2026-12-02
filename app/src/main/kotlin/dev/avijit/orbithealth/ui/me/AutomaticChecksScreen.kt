@@ -1,6 +1,7 @@
 package dev.avijit.orbithealth.ui.me
 
 import androidx.compose.animation.AnimatedContent
+import dev.avijit.orbithealth.ui.theme.OrbitAccent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
@@ -134,7 +135,7 @@ fun AutomaticChecksContent(state: AutomaticChecksUiState, actions: AutomaticChec
                 Text(
                     buildAnnotatedString {
                         append("Automatic ")
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("checks") }
+                        withStyle(OrbitAccent) { append("checks") }
                     },
                     style = OrbitTypography.Title,
                     modifier = Modifier.padding(top = 2.dp).lineBox(OrbitTypography.Title).semantics { heading() },

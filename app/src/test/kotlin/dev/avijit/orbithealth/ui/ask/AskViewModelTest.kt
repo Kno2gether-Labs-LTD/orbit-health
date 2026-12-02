@@ -368,6 +368,57 @@ class AskViewModelTest {
         assertTrue(s2.messages().isEmpty())
     }
 
+    /** A persisted thread (the coach thread store) in memory. */
+    private class Kept : ChatPersistence {
+        var device: String? = null
+        var turns: List<AskMessage> = emptyList()
+        override fun load(deviceId: String) = if (deviceId == device) turns else emptyList()
+        override fun save(deviceId: String, messages: List<AskMessage>) { device = deviceId; turns = messages }
+        override fun clear() { device = null; turns = emptyList() }
+    }
+
+    @Test fun thePersistedConversationComesBackAfterARestartOnlyForTheSamePairing() = runTest {
+        val kept = Kept()
+        val f = Fake()
+        val first = AskViewModel(f.deps().let { AskDeps(it.paired, it.load, it.ask, it.samples, clock, zone, AskSession(kept)) }, backgroundScope)
+        runCurrent()
+        first.send("q1"); runCurrent()
+        assertEquals("d1", kept.device)
+        assertEquals(2, kept.turns.size)
+        assertEquals(now.toEpochMilli(), (kept.turns.first() as AskMessage.User).at)
+
+        // A new process: a fresh session over the same store, bound while the pairing is still loading (null).
+        val restarted = AskSession(kept)
+        restarted.bind(null)
+        assertEquals("a not-yet-read pairing keeps the stored chat", 2, kept.turns.size)
+        assertEquals(2, restarted.bind("d1").size)
+        assertTrue("new ids follow the restored ones", restarted.nextId >= 2)
+        // Another server never gets it, and an authoritative "no server" forgets it.
+        assertTrue(AskSession(kept).bind("d9").isEmpty())
+        AskSession(kept).bind(null, authoritative = true)
+        assertNull(kept.device)
+    }
+
+    @Test fun aReplyToAMomentSendsItsTopicAndAnswersTriggerTheAfterHook() = runTest {
+        val f = Fake()
+        val topics = mutableListOf<String?>()
+        val after = mutableListOf<Pair<String, String?>>()
+        val deps = f.deps().let {
+            AskDeps(
+                it.paired, it.load, it.ask, it.samples, clock, zone,
+                askTopic = { q, h, t -> topics += t; f.asked += q to h; f.answer(q) },
+                afterAnswer = { q, t -> after += q to t },
+            )
+        }
+        val vm = AskViewModel(deps, backgroundScope)
+        runCurrent()
+        vm.send("Lentils mostly", topic = "food"); runCurrent()
+        assertEquals(listOf<String?>("food"), topics)
+        vm.send("And how did I sleep?"); runCurrent()
+        assertEquals("no topic goes the plain way", 1, topics.size)
+        assertEquals(listOf("Lentils mostly" to "food", "And how did I sleep?" to null), after)
+    }
+
     @Test fun theChartReadsAtMostNinetyDays() = runTest {
         val f = Fake().apply {
             answer = { AskResponse("A long view.", listOf(ToolUse("get_metric", mapOf("metric" to "HRV", "from" to "2024-01-01", "to" to "2026-11-05", "agg" to "daily"))), "m") }

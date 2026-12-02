@@ -4,7 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.avijit.orbithealth.server.InvalidPairingLink
 import dev.avijit.orbithealth.server.ModelError
+import dev.avijit.orbithealth.server.ModelTimeout
 import dev.avijit.orbithealth.server.NoModel
+import dev.avijit.orbithealth.server.NoVision
+import dev.avijit.orbithealth.server.ScopeUnsupported
 import dev.avijit.orbithealth.server.NotPaired
 import dev.avijit.orbithealth.server.PairingRejected
 import dev.avijit.orbithealth.server.RateLimited
@@ -73,6 +76,11 @@ object AgentSyncCopy {
     const val OTHER = "Something went wrong talking to your server. Try again."
     const val REMOVED_LOCALLY = "Removed from this phone. Your server couldn't confirm it, so remove this phone in its dashboard too."
     const val NOTHING_SHARED = "Nothing would be shared. Switch on at least one kind of data to pair your server."
+    const val MODEL_ERROR_ZDR = "Your server's model couldn't answer, and \"Zero data retention\" is on in your Orbit Server " +
+        "dashboard (Agent). The model may have no endpoint that keeps nothing: switch it off there, or choose another model."
+    const val SERVER_TOO_OLD = "Your Orbit Server needs an update before it can receive this. Update it, then switch this on again."
+    const val NO_VISION = "Your server's model can't read photos. Set a vision model in your Orbit Server dashboard (Agent)."
+    const val MODEL_TIMEOUT = "Your server's model took too long. Try again in a moment."
     const val CAMERA_DENIED = "Orbit Health needs the camera only to scan your server's pairing code. You can allow it in Settings."
 
     const val SECURED_PINNED = "Paired · pinned certificate"
@@ -101,7 +109,10 @@ object AgentSyncCopy {
         is ServerUnreachable -> caHost?.let(::unreachableCa) ?: UNREACHABLE
         is RateLimited -> RATE_LIMITED
         is NoModel -> NO_MODEL
-        is ModelError -> MODEL_ERROR
+        is ModelError -> if (e.hint != null) MODEL_ERROR_ZDR else MODEL_ERROR
+        is NoVision -> NO_VISION
+        is ModelTimeout -> MODEL_TIMEOUT
+        is ScopeUnsupported -> SERVER_TOO_OLD
         is NotPaired -> NOT_PAIRED
         else -> OTHER
     }
@@ -134,8 +145,11 @@ sealed interface AccessLogUi {
 data class AgentSyncUiState(
     val loaded: Boolean = false,
     val server: ServerInfo? = null,
-    /** The switches: the user's picks before pairing, then what this phone actually shares (or a change on its way). */
-    val scopes: Set<Scope> = Scope.entries.toSet(),
+    /**
+     * The switches: the user's picks before pairing, then what this phone actually shares (or a change on its way).
+     * The protocol-2 groups ([Scope.OPT_IN]) are never part of pairing; they are offered once paired, off until switched on.
+     */
+    val scopes: Set<Scope> = Scope.PAIRING_DEFAULT,
     val busy: AgentBusy? = null,
     /** The last action's failure, in plain words. */
     val notice: String? = null,
@@ -158,7 +172,7 @@ class AgentSyncViewModel(private val deps: AgentSyncDeps, scope: CoroutineScope?
 
     private data class Local(
         val loaded: Boolean = false,
-        val draft: Set<Scope> = Scope.entries.toSet(),
+        val draft: Set<Scope> = Scope.PAIRING_DEFAULT,
         val pending: Set<Scope>? = null,
         val busy: AgentBusy? = null,
         val notice: String? = null,
@@ -201,7 +215,7 @@ class AgentSyncViewModel(private val deps: AgentSyncDeps, scope: CoroutineScope?
         val (lastSync, caption) = when {
             last == null -> "Not yet" to null
             last.ok -> {
-                val sent = last.samplesSent + last.sleepSent
+                val sent = last.samplesSent + last.sleepSent + last.extrasSent
                 MeMath.ago(Instant.ofEpochMilli(last.atMs), now).replaceFirstChar { it.uppercase() } to
                     (if (sent > 0) "${nf.format(sent)} ${if (sent == 1) "reading" else "readings"} sent" else "Up to date")
             }
@@ -234,7 +248,8 @@ class AgentSyncViewModel(private val deps: AgentSyncDeps, scope: CoroutineScope?
         }
         local.update { it.copy(busy = AgentBusy.PAIRING, notice = null) }
         scope.launch {
-            val error = attempt(caHostOfLink(link)) { deps.pair(link.trim(), local.value.draft) }
+            // Pairing only ever asks for the original groups: the opt-in ones need a server that knows them.
+            val error = attempt(caHostOfLink(link)) { deps.pair(link.trim(), local.value.draft intersect Scope.PAIRING_DEFAULT) }
             local.update { it.copy(busy = null, notice = error) }
         }
     }
@@ -243,6 +258,7 @@ class AgentSyncViewModel(private val deps: AgentSyncDeps, scope: CoroutineScope?
     fun toggleScope(scope: Scope, on: Boolean) {
         val server = latestServer
         if (server == null) {
+            if (scope.optIn) return // offered only once paired
             local.update { it.copy(draft = if (on) it.draft + scope else it.draft - scope) }
             return
         }

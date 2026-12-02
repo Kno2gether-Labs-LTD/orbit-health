@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config
 class AgentAskContentTest {
     @get:Rule val rule = createComposeRule()
 
-    private val home = ServerInfo("https://orbit.home.lan:8443", "Home Mac", "ab".repeat(32), "d1", Scope.entries.toSet())
+    private val home = ServerInfo("https://orbit.home.lan:8443", "Home Mac", "ab".repeat(32), "d1", Scope.PAIRING_DEFAULT)
 
     @Test fun agentSyncNotPairedOffersScanAndNoCloudOption() {
         var scans = 0
@@ -55,7 +55,7 @@ class AgentAskContentTest {
             CompositionLocalProvider(LocalSkyForceFallback provides true) {
                 AgentSyncContent(
                     AgentSyncUiState(
-                        loaded = true, server = home, scopes = Scope.entries.toSet() - Scope.STRESS, lastSync = "2 min ago",
+                        loaded = true, server = home, scopes = Scope.PAIRING_DEFAULT - Scope.STRESS, lastSync = "2 min ago",
                         lastSyncCaption = "1,204 readings sent",
                         accessLog = AccessLogUi.Loaded(listOf(AccessRow("claude-code", "get metric · HEART_RATE avg · 24 rows", "3 min ago"))),
                     ),

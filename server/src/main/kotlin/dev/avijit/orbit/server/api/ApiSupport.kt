@@ -11,7 +11,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /** An error the API reports as `{"error": code}` with [status]. Messages never include request data. */
-class ApiError(val status: HttpStatusCode, val code: String) : RuntimeException(code)
+class ApiError(val status: HttpStatusCode, val code: String, val hint: String? = null) : RuntimeException(code)
 
 /** Lenient on unknown keys (newer apps may send more), strict on types and required fields. */
 val apiJson = Json { ignoreUnknownKeys = true }

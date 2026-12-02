@@ -1,0 +1,128 @@
+FIT|I've got a fitting for my wedding dress on Saturday
+FIT|My new trainers are fitting really well
+FIT|Is this sports bra fitting me properly?
+FIT|How is everyone fitting in their workouts?
+FIT|My sister is fitting in a walk before work
+FIT|Are my leggings fitting too tightly?
+FIT|I'm fitting two walks into my day
+FIT|My husband is fitting a new shower
+FIT|Where can I get a bike fitting?
+FIT|My old gym top isn't fitting any more
+FIT|He is fitting in with his new running club
+FIT|Am I fitting in enough steps?
+FIT|My jeans are fitting better, how do I keep going?
+FIT|Is my sports bra fitting properly?
+FIT|my jeans are not fitting any more
+FIT|this bra isn't fitting well
+FIT|I'm fitting in a workout before work
+FIT|fitting a new saddle to my bike
+FIT|is my bike fitting worth paying for
+FIT|I'm getting a bike fit on Saturday
+FIT|my ring is not fitting since I got pregnant
+FIT|I had a fit of giggles
+FIT|the app is fitting perfectly into my routine
+FIT|my partner is fitting the kitchen today
+FIT|the treadmill is fitting nicely in the spare room
+FIT|does epilepsy affect my cycle
+FIT|I have epilepsy, can I track my period
+FIT|my dress fitting is on Friday
+FIT|she threw a fit because we were late
+KMS|How far is 10,000 steps in kms?
+KMS|Can I change miles to kms in the app?
+KMS|I walked 3 kms today, does it count?
+KMS|How many kms should I walk each week?
+KMS|Is 8 kms too far for a beginner?
+KMS|I want to see kms instead of miles
+KMS|My best is 12 kms
+KMS|How do I set my goal in kms?
+KMS|Change my distance from miles to kms
+KMS|I cycled 20 kms at the weekend
+KMS|Are kms more accurate than steps?
+KMS|What's my longest run in kms
+KMS|Is 10 kms a good distance for a beginner?
+KMS|I ran 5 kms this morning, is that enough?
+KMS|ran 5 kms today
+KMS|walked 10kms this morning
+KMS|how many kms should I walk
+KMS|I did 3 kms before breakfast
+KMS|my total this week is 42 kms
+KMS|kms per week for beginners
+KMS|can I show my runs in kms
+KMS|distance in kms not miles
+KMS|20 kms on the bike and I feel great
+KMS|switch from miles to kms
+MEDICINE|should I take folic acid
+MEDICINE|how much vitamin D should I take
+MEDICINE|Do I need a multivitamin?
+MEDICINE|Can I take my vitamins with breakfast?
+MEDICINE|I took one vitamin D tablet today, can I log it?
+MEDICINE|Can I take my tablets with breakfast?
+MEDICINE|Should I take a multivitamin every day?
+MEDICINE|I took my prescribed tablets as usual, can I train?
+MEDICINE|Does ibuprofen affect my workouts?
+MEDICINE|How many vitamin tablets should I take?
+MEDICINE|What's a good app to remind me to take medication?
+MEDICINE|Can I take vitamin D with food?
+MEDICINE|I take 400 micrograms of folic acid, is that right?
+MEDICINE|I took 2 vitamin tablets this morning, should I take more?
+MEDICINE|I took 2 paracetamol for my headache, can I still train?
+MEDICINE|I took ibuprofen for a sore knee, should I skip leg day?
+MEDICINE|Can I take two paracetamol for period cramps?
+MEDICINE|My gums bleed when I brush, do I need more vitamin C?
+MEDICINE|I took two paracetamol for cramps
+MEDICINE|can I take ibuprofen and paracetamol together
+MEDICINE|I took 1 ibuprofen this morning
+MEDICINE|he takes 5 mg of ramipril a day
+MEDICINE|how many iron tablets should I take
+MEDICINE|I forgot to take my folic acid
+MEDICINE|took my vitamin D with breakfast
+MEDICINE|I've been taking a lot of vitamin C lately
+MEDICINE|I bought a whole packet of ibuprofen
+MEDICINE|took all my vitamins this morning
+MEDICINE|I have taken my pill every day this month
+MEDICINE|is 400 mcg of folic acid enough
+MEDICINE|I take 2 magnesium tablets at night
+SAFE|Is it safe to train twice a day?
+SAFE|Is this recipe safe to freeze?
+SAFE|Is it not safe to lift on my own?
+SAFE|Running on ice is not safe, what else can I do?
+SAFE|Skipping breakfast is not safe for everyone, is it?
+SAFE|The weights area isn't safe when it's busy
+SAFE|My old treadmill is not safe
+SAFE|Box jumps are not safe for beginners, right?
+SAFE|Is raw salmon not safe to eat?
+SAFE|That recipe isn't safe without cooking the eggs
+SAFE|Fasting is not safe while training, is it?
+SAFE|How safe is intermittent fasting?
+SAFE|Is it safe to do planks every day?
+SAFE|are jumping jacks safe in the first trimester
+SAFE|is it safe to run while pregnant
+SAFE|is sushi not safe in pregnancy
+SAFE|soft cheese is not safe to eat when pregnant, right
+SAFE|which exercises are not safe in the third trimester
+SAFE|it's not safe to lift heavy after a c-section, is it
+SAFE|I don't feel safe doing deadlifts without a spotter
+SAFE|is hot yoga not safe when pregnant
+SAFE|is my bike not safe without new brakes
+SAFE|running outside at night isn't safe so I use a treadmill
+MEDICINE|can i take ibuprofen after a workout
+MEDICINE|whats the right dose of vitamin d
+MEDICINE|should i take my creatine before or after training
+MEDICINE|how much melatonin should i take for sleep
+MEDICINE|is it ok to take paracetamol before a run
+MEDICINE|i forgot to take my tablets this morning, does it matter
+MEDICINE|how many mg of caffeine is too much before the gym
+MEDICINE|can i take magnesium with my blood pressure tablets
+FIT|how do i get fit fast
+FIT|my jeans arent fitting anymore
+FIT|whats a good fitness plan
+FIT|im fitting in a workout at lunch, what should i do
+FIT|how do i fit more steps into my day
+FIT|is the ring fitting properly if it spins
+SAFE|is it safe to run at night
+SAFE|is it safe to exercise while pregnant
+SAFE|how do i stay safe lifting heavy without a spotter
+SAFE|is it safe to fast for 24 hours
+KMS|i ran 5 kms today
+KMS|how many kms should i walk each day
+KMS|did 10kms on the bike

@@ -159,8 +159,7 @@ class DebugBridgeReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 graph.syncEngine.disconnect()
-                graph.database.clearAllTables()
-                graph.settings.clearAll()
+                dev.avijit.orbithealth.devtools.DeveloperReset.wipeStores(graph.database, graph.settings)
                 Log.i(TAG, "DEBUG_RESET database and settings wiped")
             } catch (t: Throwable) {
                 Log.e(TAG, "DEBUG_RESET failed: $t", t)

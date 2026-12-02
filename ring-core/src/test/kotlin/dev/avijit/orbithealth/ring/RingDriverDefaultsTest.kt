@@ -64,4 +64,10 @@ class RingDriverDefaultsTest {
         assertEquals(listOf(MeasureEvent.Failed(MeasureFailure.TIMEOUT)), t.measureContinuously(MeasureKind.HEART_RATE).toList())
         assertEquals(1, t.runs)
     }
+
+    @Test
+    fun aFamilyWithoutReadBatteryReportsNoLevel() = runTest {
+        // Families that don't override it keep working: no level between handshakes, never a made-up one.
+        assertEquals(null, MeasureOnlyDriver(listOf(emptyList())).readBattery())
+    }
 }

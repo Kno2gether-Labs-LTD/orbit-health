@@ -171,4 +171,38 @@ class AgentSettingsTest {
         assertEquals(ProviderKind.OPENAI_COMPAT, settings.load()!!.kind)
         assertNull(settings.loadRefusal())
     }
+
+    @Test fun visionModelAndZeroDataRetention() = withTempDir { dir ->
+        val home = dev.avijit.orbit.server.ServerHome(dir)
+        dev.avijit.orbit.server.Store(home.dbFile).use { store ->
+            val s = AgentSettings(store, dev.avijit.orbit.server.MasterKey(home), emptyMap())
+            s.save(ProviderKind.OPENAI_COMPAT, "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-5.5", "sk-or")
+            assertTrue("ZDR is on by default for OpenRouter", s.load()!!.zdr)
+            assertEquals("anthropic/claude-sonnet-5.5", s.loadVision()!!.model)
+            s.saveVision("google/gemini-3.5-flash", zdr = false)
+            assertEquals("google/gemini-3.5-flash", s.loadVision()!!.model)
+            assertEquals("anthropic/claude-sonnet-5.5", s.load()!!.model)
+            assertFalse(s.load()!!.zdr)
+            s.saveVision("", zdr = true)
+            assertEquals("anthropic/claude-sonnet-5.5", s.loadVision()!!.model)
+            // Other hosts never get the OpenRouter-only field.
+            s.save(ProviderKind.OPENAI_COMPAT, "https://api.inworld.ai/v1", "m", "k")
+            assertFalse(s.load()!!.zdr)
+            s.clear()
+            assertEquals(null, s.visionModel())
+        }
+    }
+
+    @Test fun aProviderSavedBeforeTheZdrSettingKeepsItOff() = withTempDir { dir ->
+        val home = dev.avijit.orbit.server.ServerHome(dir)
+        dev.avijit.orbit.server.Store(home.dbFile).use { store ->
+            val s = AgentSettings(store, dev.avijit.orbit.server.MasterKey(home), emptyMap())
+            s.save(ProviderKind.OPENAI_COMPAT, "https://openrouter.ai/api/v1", "m", "k")
+            store.deleteSetting(AgentSettings.ZDR) // as stored by the previous release
+            assertFalse("a working chat is not changed by the upgrade", s.load()!!.zdr)
+            assertFalse(s.zdrShown())
+            s.save(ProviderKind.OPENAI_COMPAT, "https://openrouter.ai/api/v1", "m2", null)
+            assertFalse("re-saving keeps it off", s.load()!!.zdr)
+        }
+    }
 }

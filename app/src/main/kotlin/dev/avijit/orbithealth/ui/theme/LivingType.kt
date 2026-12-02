@@ -7,11 +7,17 @@ import android.graphics.fonts.FontFamily as PlatformFontFamily
 import android.graphics.fonts.FontStyle as PlatformFontStyle
 import androidx.annotation.FontRes
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.AndroidFont
 import androidx.compose.ui.text.font.FontLoadingStrategy
 import androidx.compose.ui.text.font.FontFamily
@@ -24,16 +30,17 @@ import androidx.compose.ui.unit.sp
 import dev.avijit.orbithealth.R
 
 /*
- * Living Skies type (tokens.md §3). Both faces are bundled variable TTFs (SIL OFL 1.1, res/raw/fraunces_ofl.txt, manrope_ofl.txt), so the
- * exact token axes are reachable — Fraunces wght 360/380/420 with opsz and SOFT, Manrope 250 and 650 — which static
- * instances cannot give. One variable file per face is also smaller than the six static Manrope weights.
+ * Living Skies type in the Orbit apps brand (orbitapps.space): Unbounded for display, headlines and big numbers,
+ * Inter for body text and UI. Both are bundled variable TTFs (SIL OFL 1.1, res/raw/unbounded_ofl.txt and
+ * inter_ofl.txt), so every weight the tokens use comes from one file per face, at its exact `wght`.
  */
 
 /**
- * A variable TTF from res/font at fixed axes. Compose's own `Font(resId, variationSettings = …)` applies axes through a
- * shared thread-local Paint whose `setFontVariationSettings` returns early when the string equals the previous one, so
- * the second file loaded with identical axes (Fraunces italic after roman) silently keeps its default instance
- * (wght 900). This font builds its Typeface directly with `android.graphics.fonts.Font.Builder` instead (API 29+).
+ * A variable TTF from res/font at fixed axes. Compose's own `Font(resId, weight, FontVariation.Settings(...))` applies
+ * axes through a shared thread-local Paint whose `setFontVariationSettings` returns early when the string equals the
+ * previous one, so the second file loaded with identical axes (Inter 500 right after Unbounded 500) silently keeps its
+ * default instance. This font builds its Typeface directly with `android.graphics.fonts.Font.Builder` instead (API 29+),
+ * which applies the `wght` axis per file, so each weight really renders at that weight.
  */
 @OptIn(ExperimentalTextApi::class)
 private class VariableResourceFont(
@@ -41,7 +48,7 @@ private class VariableResourceFont(
     override val weight: FontWeight,
     override val style: FontStyle,
     val axes: String,
-) : AndroidFont(FontLoadingStrategy.Blocking, VariableFontLoader, FontVariation.Settings()) {
+) : AndroidFont(FontLoadingStrategy.Blocking, VariableFontLoader, FontVariation.Settings(FontVariation.weight(weight.weight))) {
     override fun toString() = "VariableResourceFont(res=$resId, $weight, $style, $axes)"
 }
 
@@ -63,34 +70,35 @@ private object VariableFontLoader : AndroidFont.TypefaceLoader {
     override suspend fun awaitLoad(context: Context, font: AndroidFont): Typeface = loadBlocking(context, font)
 }
 
-/** Manrope variable (wght 200–800): one Font entry per weight the tokens use, all from the same file. */
-val Manrope: FontFamily = FontFamily(
-    listOf(200, 250, 300, 400, 500, 600, 650, 700).map { w ->
-        VariableResourceFont(R.font.manrope, FontWeight(w), FontStyle.Normal, "'wght' $w")
-    },
+/** One Font entry per weight, all from the same variable file (Compose matches a family on weight and style). */
+private fun variableFamily(@FontRes resId: Int, weights: List<Int>): FontFamily = FontFamily(
+    weights.map { w -> VariableResourceFont(resId, FontWeight(w), FontStyle.Normal, "'wght' $w") },
 )
 
-private val frauncesCache = HashMap<Triple<Int, Float, Float>, FontFamily>()
+/** Inter variable (wght 100–900): body text and UI. */
+val Inter: FontFamily = variableFamily(R.font.inter, listOf(300, 400, 500, 600, 700))
+
+/** Unbounded variable (wght 200–900): display, headlines and big numbers. */
+val Unbounded: FontFamily = variableFamily(R.font.unbounded, listOf(200, 300, 400, 500, 600, 700, 800))
 
 /**
- * Fraunces at one weight / optical size / softness, roman plus italic (the italic file renders `em`, e.g. the name in
- * "Good morning, *Sam.*"). A FontFamily matches only on weight and style, so each axis combination is its own family.
- * WONK stays at the font default (1), as in the mockup's CSS.
+ * The accent inside a headline, in place of the old serif italic: the brand's light weight in Health violet
+ * ("How do you want to **feel**?" sets "feel" at 300 in #B9A6FF). It needs no italic file and never synthesises one.
  */
-fun fraunces(weight: Int, opsz: Float, soft: Float): FontFamily = synchronized(frauncesCache) {
-    frauncesCache.getOrPut(Triple(weight, opsz, soft)) {
-        val axes = "'wght' $weight, 'opsz' $opsz, 'SOFT' $soft"
-        FontFamily(
-            VariableResourceFont(R.font.fraunces, FontWeight(weight), FontStyle.Normal, axes),
-            VariableResourceFont(R.font.fraunces_italic, FontWeight(weight), FontStyle.Italic, axes),
-        )
-    }
-}
+val OrbitAccent: SpanStyle = SpanStyle(fontWeight = FontWeight(300), color = OrbitPalette.Violet)
 
-private val Fraunces380Display = fraunces(380, 72f, 100f)
-private val Fraunces420H2 = fraunces(420, 36f, 100f)
-private val Fraunces380Text = fraunces(380, 24f, 60f)
-private val Fraunces360Lead = fraunces(360, 36f, 100f)
+/** The Health violet → pink gradient of the Orbit Health wordmark. */
+val HealthGradient: Brush = Brush.linearGradient(listOf(OrbitPalette.Violet, OrbitPalette.Pink))
+
+/**
+ * The brand wordmark as text: "Orbit" in bold white, then the product word light in the Health gradient
+ * (orbitapps.space). Use with an Unbounded style such as [OrbitTypography.TitleBrand].
+ */
+fun brandWordmark(product: String = "Health"): AnnotatedString = buildAnnotatedString {
+    withStyle(SpanStyle(fontWeight = FontWeight(700), color = Color.White)) { append("Orbit") }
+    append(" ")
+    withStyle(SpanStyle(brush = HealthGradient, fontWeight = FontWeight(300))) { append(product) }
+}
 
 /** CSS-like leading: extra line height split evenly above and below, never trimmed. */
 private val CssLeading = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
@@ -102,55 +110,58 @@ private fun style(
     fontFamily = family, fontWeight = FontWeight(weight), fontSize = size.sp,
     lineHeight = if (line > 0f) line.sp else TextUnit.Unspecified,
     letterSpacing = tracking.sp, color = color, fontFeatureSettings = features, lineHeightStyle = CssLeading,
+    // Every weight is a real instance; a stray italic span renders upright instead of a faked slant.
+    fontSynthesis = FontSynthesis.None,
 )
 
 /**
- * Living Skies text roles, 1:1 with tokens.md §3 (sizes in sp = mockup px). Colours are the token defaults; pass a
- * colour to Text to override (status words, inkSky2 on skies). Numerals use tabular figures. Use [FontStyle.Italic]
- * spans on the Fraunces styles for the mockup's `<em>`.
+ * Living Skies text roles (sizes in sp). Unbounded is wide, so its roles sit smaller than the old serif's and track
+ * tight, which keeps headlines from wrapping on the Fold's cover screen. Colours are the token defaults; pass a colour
+ * to Text to override (status words, inkSky2 on skies). Numerals use tabular figures. Use [OrbitAccent] spans for the
+ * accent word in a headline.
  */
 object OrbitTypography {
     private val ink = OrbitPalette.Ink
     private val ink2 = OrbitPalette.Ink2
     private const val TNUM = "tnum"
 
-    val Greeting = style(Fraunces380Display, 380, 32f, 38f, -0.5f, ink)
-    val Title = style(Fraunces380Display, 380, 34f, 40f, -0.6f, ink)
-    val TitleBrand = style(Fraunces380Display, 380, 40f, 46f, -0.6f, ink)
-    val H2 = style(Fraunces420H2, 420, 22f, 28f, -0.3f, ink)
-    val Insight = style(Fraunces380Text, 380, 18f, 26f, -0.1f, ink)
-    val InsightSm = style(Fraunces380Text, 380, 16f, 23f, -0.1f, ink)
-    val InsightLg = style(Fraunces360Lead, 360, 21f, 29f, -0.2f, ink)
+    val Greeting = style(Unbounded, 500, 24f, 30f, -0.7f, ink)
+    val Title = style(Unbounded, 600, 25f, 31f, -0.8f, ink)
+    val TitleBrand = style(Unbounded, 700, 31f, 37f, -1.1f, ink)
+    val H2 = style(Unbounded, 500, 18f, 24f, -0.4f, ink)
+    val Insight = style(Inter, 500, 18f, 26f, -0.25f, ink)
+    val InsightSm = style(Inter, 500, 16f, 23f, -0.15f, ink)
+    val InsightLg = style(Inter, 400, 20f, 28f, -0.3f, ink)
 
-    val NumXl = style(Manrope, 200, 92f, 92f, -4f, ink, TNUM)
-    val NumLg = style(Manrope, 200, 72f, 72f, -3f, ink, TNUM)
-    val NumMd = style(Manrope, 250, 44f, 48f, -1.6f, ink, TNUM)
-    val Value = style(Manrope, 300, 28f, 32f, -0.8f, ink, TNUM)
-    val Unit = style(Manrope, 500, 13f, 16f, 0f, ink2)
-    val Word = style(Manrope, 500, 15f, 20f, 0.3f, OrbitPalette.Good)
-    val Lead = style(Manrope, 400, 15f, 22f, 0f, ink2)
-    val Body = style(Manrope, 500, 15f, 20f, 0f, ink)
-    val BodyStrong = style(Manrope, 600, 15f, 20f, 0f, ink)
-    val Meta = style(Manrope, 500, 13f, 18f, 0f, ink2)
-    val Eyebrow = style(Manrope, 600, 13f, 18f, 0.2f, ink2)
-    val Label = style(Manrope, 600, 12f, 16f, 0.3f, ink2)
-    val Caption = style(Manrope, 500, 11f, 14f, 0.3f, ink2, TNUM)
+    val NumXl = style(Unbounded, 500, 76f, 80f, -3.2f, ink, TNUM)
+    val NumLg = style(Unbounded, 500, 60f, 64f, -2.4f, ink, TNUM)
+    val NumMd = style(Unbounded, 500, 36f, 42f, -1.3f, ink, TNUM)
+    val Value = style(Unbounded, 500, 22f, 28f, -0.6f, ink, TNUM)
+    val Unit = style(Inter, 500, 13f, 16f, 0f, ink2)
+    val Word = style(Inter, 500, 15f, 20f, 0.1f, OrbitPalette.Good)
+    val Lead = style(Inter, 400, 15f, 22f, -0.1f, ink2)
+    val Body = style(Inter, 500, 15f, 20f, -0.1f, ink)
+    val BodyStrong = style(Inter, 600, 15f, 20f, -0.1f, ink)
+    val Meta = style(Inter, 400, 13f, 18f, 0f, ink2)
+    val Eyebrow = style(Inter, 600, 13f, 18f, 0.1f, ink2)
+    val Label = style(Inter, 600, 12f, 16f, 0.2f, ink2)
+    val Caption = style(Inter, 500, 11f, 14f, 0.2f, ink2, TNUM)
     /** Uppercase: pass the text already upper-cased ("READINESS"). */
-    val Overline = style(Manrope, 700, 11f, 14f, 1.6f, ink)
-    val Tab = style(Manrope, 600, 14f, 20f, 0f, ink)
-    val NavLabel = style(Manrope, 600, 11f, 14f, 0.2f, ink)
-    val Button = style(Manrope, 650, 16f, 20f, 0.1f, OrbitPalette.OnInk)
-    val ButtonGhost = style(Manrope, 600, 15f, 20f, 0f, ink)
-    val Segment = style(Manrope, 600, 13f, 0f, 0f, ink)
+    val Overline = style(Inter, 600, 11f, 14f, 1.4f, ink)
+    val Tab = style(Inter, 600, 14f, 20f, -0.1f, ink)
+    val NavLabel = style(Inter, 600, 11f, 14f, 0.1f, ink)
+    val Button = style(Inter, 600, 16f, 20f, -0.1f, OrbitPalette.OnInk)
+    val ButtonGhost = style(Inter, 600, 15f, 20f, -0.1f, ink)
+    val Segment = style(Inter, 600, 13f, 0f, 0f, ink)
     /** Uppercase ESTIMATE badge. */
-    val Badge = style(Manrope, 700, 10f, 0f, 1.0f, OrbitPalette.Good)
-    val RingName = style(Manrope, 650, 19f, 24f, 0f, ink)
+    val Badge = style(Inter, 700, 10f, 0f, 0.8f, OrbitPalette.Good)
+    val RingName = style(Unbounded, 500, 17f, 22f, -0.3f, ink)
 }
 
 /**
  * Puts single-line text in its CSS line box of [lineHeight]: the text's natural box (ascent + descent) centred in a
  * box exactly [lineHeight] tall, as CSS half-leading does. Needed whenever the token line height is below the font's
- * natural height (Manrope numerals: 92 / 92 against a 126 sp natural box), because Compose never shrinks a line.
+ * natural height (big Unbounded numerals: 76 / 80 against a taller natural box), because Compose never shrinks a line.
  */
 fun Modifier.lineBox(lineHeight: TextUnit): Modifier = layout { measurable, constraints ->
     val h = lineHeight.roundToPx()

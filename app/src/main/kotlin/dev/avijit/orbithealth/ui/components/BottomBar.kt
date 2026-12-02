@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,12 +53,12 @@ import dev.chrisbanes.haze.hazeEffect
 /** One main tab of the Living Skies bar. */
 data class BarTab(val route: String, val symbol: OrbitSymbol, val label: String)
 
+/** 0.9: the coach-first tabs. Sleep, Body, Food and Me moved under You (they keep the bar, with You lit). */
 val BarTabs = listOf(
     BarTab(Routes.TODAY, OrbitSymbol.Today, "Today"),
-    BarTab(Routes.SLEEP, OrbitSymbol.Sleep, "Sleep"),
-    BarTab(Routes.BODY, OrbitSymbol.Body, "Body"),
-    BarTab(Routes.ASK, OrbitSymbol.Ask, "Ask"),
-    BarTab(Routes.ME, OrbitSymbol.Me, "Me"),
+    BarTab(Routes.PLAN, OrbitSymbol.Calendar, "Plan"),
+    BarTab(Routes.COACH, OrbitSymbol.Chat, "Coach"),
+    BarTab(Routes.YOU, OrbitSymbol.Person, "You"),
 )
 
 object OrbitBottomBarDefaults {
@@ -65,9 +66,10 @@ object OrbitBottomBarDefaults {
     val Inset = 16.dp
     val Bottom = 22.dp
     val FadeHeight = 150.dp
-    val ItemWidth = 60.dp
+    val ItemWidth = 72.dp
     val Shape = RoundedCornerShape(32.dp)
     val Blur = 24.dp
+    val MaxWidth = 560.dp
 
     /** Space a scrolling tab leaves under its last card so it clears the bar. */
     val Clearance = Height + Bottom + 16.dp
@@ -114,6 +116,8 @@ fun OrbitBottomBar(
             Modifier
                 .align(Alignment.BottomCenter)
                 .padding(start = OrbitBottomBarDefaults.Inset, end = OrbitBottomBarDefaults.Inset, bottom = bottom)
+                // Never stretched across a wide window (the Fold's inner screen): a centred pill.
+                .widthIn(max = OrbitBottomBarDefaults.MaxWidth)
                 .fillMaxWidth()
                 .height(OrbitBottomBarDefaults.Height)
                 .softShadow(OrbitPalette.BarShadow, offsetY = 14.dp, blur = 32.dp, spread = (-8).dp, cornerRadius = 32.dp)
@@ -146,10 +150,8 @@ fun OrbitBottomBar(
         ) {
             BarTabs.forEach { tab ->
                 BarItem(tab, tab.route == currentRoute) {
-                    if (tab.route != currentRoute) {
-                        haptics.perform(HapticEvent.TabChange)
-                        onSelect(tab.route)
-                    }
+                    if (tab.route != currentRoute) haptics.perform(HapticEvent.TabChange)
+                    onSelect(tab.route) // the active tab too: the host pops it to its root
                 }
             }
         }

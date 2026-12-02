@@ -21,10 +21,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -41,9 +39,10 @@ class BleRingTransport(
     private val profile: GattProfile,
 ) : RingTransport {
 
-    // Hot flow: replies emitted while write() is suspended reach earlier subscribers.
-    private val _packets = MutableSharedFlow<RingPacket>(extraBufferCapacity = 256)
-    override val packets: Flow<RingPacket> = _packets.asSharedFlow()
+    // Hot flow: replies emitted while write() is suspended reach earlier subscribers. Profiles that speak first
+    // (bufferEarlyNotifications) also keep what arrives before the driver collects; rings are unchanged.
+    private val relay = PacketRelay(profile.bufferEarlyNotifications)
+    override val packets: Flow<RingPacket> = relay.packets
 
     private val _connected = MutableStateFlow(false)
     override val connected: StateFlow<Boolean> = _connected.asStateFlow()
@@ -123,7 +122,7 @@ class BleRingTransport(
 
         // API 33+: the platform calls only this overload (no super call, so no double delivery).
         override fun onCharacteristicChanged(g: BluetoothGatt, ch: BluetoothGattCharacteristic, value: ByteArray) {
-            _packets.tryEmit(RingPacket(charOf(ch), value.copyOf()))
+            relay.emit(RingPacket(charOf(ch), value.copyOf()))
         }
 
         // API 31-32: the platform calls only this deprecated overload.
@@ -131,7 +130,7 @@ class BleRingTransport(
         override fun onCharacteristicChanged(g: BluetoothGatt, ch: BluetoothGattCharacteristic) {
             if (Build.VERSION.SDK_INT < 33) {
                 @Suppress("DEPRECATION")
-                ch.value?.let { _packets.tryEmit(RingPacket(charOf(ch), it.copyOf())) }
+                ch.value?.let { relay.emit(RingPacket(charOf(ch), it.copyOf())) }
             }
         }
 

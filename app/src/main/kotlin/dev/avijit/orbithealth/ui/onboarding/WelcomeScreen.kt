@@ -28,6 +28,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -51,97 +66,67 @@ internal object OnboardingPermissions {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }
 
-private enum class Blocker { None, PermissionDenied, BluetoothOff }
-
 /**
- * Living Skies screen-01 without the ring card (no ring is known yet; its space is kept so the button does not jump
- * when Pair shows the card), the sun resting on the horizon. "Connect my ring" asks for Bluetooth (and notification) access, turns Bluetooth
- * on if needed, then opens Pair. A refusal shows a calm card with a way forward instead of a dead end.
+ * Step 1, Welcome: the "Orbit Health" wordmark, the privacy promise (on your phone, nowhere else unless you say so) as
+ * three quiet lines on the night-glass card, the sun resting on the horizon, and **Get started**. For an install that
+ * already has data ([upgrade]) the same frame says Orbit Health has grown and that nothing will be lost, and offers
+ * [onLater]. Nothing is asked for here: no ring, no permission.
  */
 @Composable
-fun WelcomeScreen(bridgeMode: Boolean, onReady: () -> Unit) {
-    val context = LocalContext.current
-    var blocker by rememberSaveable { mutableStateOf(Blocker.None) }
-
-    val enableBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (OnboardingPermissions.bluetoothOn(context)) {
-            blocker = Blocker.None
-            onReady()
-        } else {
-            blocker = Blocker.BluetoothOff
-        }
-    }
-
-    fun continueWithBluetooth() {
-        when {
-            bridgeMode || OnboardingPermissions.bluetoothOn(context) -> { blocker = Blocker.None; onReady() }
-            else -> try {
-                enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
-            } catch (e: ActivityNotFoundException) {
-                blocker = Blocker.BluetoothOff
-            } catch (e: SecurityException) {
-                blocker = Blocker.PermissionDenied
+fun WelcomeScreen(onStart: () -> Unit, upgrade: Boolean = false, onLater: (() -> Unit)? = null) {
+    // Welcome.dc.html: the wordmark, the coach in its orbit, one promise, two quiet facts and one primary.
+    dev.avijit.orbithealth.ui.design.CoachGround(glow = true) {
+        androidx.compose.foundation.layout.Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 24.dp),
+        ) {
+            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(
+                    androidx.compose.ui.text.buildAnnotatedString {
+                        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight(700))); append("Orbit"); pop()
+                        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight(300), color = dev.avijit.orbithealth.ui.design.CoachColors.Violet)); append(" Health"); pop()
+                    },
+                    style = dev.avijit.orbithealth.ui.design.CoachType.Section.copy(fontSize = 16.sp),
+                    modifier = Modifier.weight(1f),
+                )
+                onLater?.let { later -> LaterButton(later, Modifier.widthIn(max = 160.dp)) }
             }
-        }
-    }
-
-    val requestPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (OnboardingPermissions.bluetoothGranted(context)) continueWithBluetooth() else blocker = Blocker.PermissionDenied
-    }
-
-    fun start() {
-        if (OnboardingPermissions.bluetoothGranted(context)) continueWithBluetooth()
-        else requestPermissions.launch(OnboardingPermissions.all)
-    }
-
-    // Back from system settings with access granted (or Bluetooth on): drop the explanation.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (blocker == Blocker.PermissionDenied && OnboardingPermissions.bluetoothGranted(context)) blocker = Blocker.None
-        if (blocker == Blocker.BluetoothOff && OnboardingPermissions.bluetoothOn(context)) blocker = Blocker.None
-    }
-
-    OnboardingFrame(
-        sun = Sunrise.WAITING,
-        card = {
-            AnimatedContent(blocker, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "blocker") { b ->
-                when (b) {
-                    Blocker.None -> RingCardPlaceholder()
-                    Blocker.PermissionDenied -> ExplanationCard(
-                        title = "Bluetooth access needed",
-                        body = "Orbit Health uses Bluetooth only to talk to your ring. It never uses it to find your location, " +
-                            "and nothing leaves this phone.",
-                        first = "Try again" to { start() },
-                        second = "Open settings" to {
-                            runCatching { context.startActivity(OnboardingPermissions.appSettingsIntent(context)) }
-                        },
-                    )
-                    Blocker.BluetoothOff -> ExplanationCard(
-                        title = "Bluetooth is off",
-                        body = "Turn Bluetooth on so Orbit Health can find your ring nearby.",
-                        first = "Turn on Bluetooth" to { continueWithBluetooth() },
-                        second = "Open settings" to {
-                            runCatching {
-                                context.startActivity(Intent(AndroidSettings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                            }
-                        },
-                    )
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 240.dp, max = 340.dp).aspectRatio(1.05f, matchHeightConstraintsFirst = false),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) { dev.avijit.orbithealth.ui.orb.Orb(dev.avijit.orbithealth.ui.orb.OrbState.IDLE, size = 190.dp) }
+            Text(
+                if (upgrade) "Orbit Health has grown into your coach" else "Meet Orbit, your personal health coach",
+                style = dev.avijit.orbithealth.ui.design.CoachType.H1.copy(fontSize = 30.sp, lineHeight = 36.sp),
+                modifier = Modifier.padding(top = 20.dp).semantics { heading() },
+            )
+            Text(
+                if (upgrade) "Every reading, weigh-in and setting stays exactly as it is. A few short steps and your coach builds your plan."
+                else "Orbit learns how you sleep, move and eat, then builds a training and food plan that changes with you, day by day.",
+                style = dev.avijit.orbithealth.ui.design.CoachType.Body.copy(fontSize = 16.sp, lineHeight = 23.sp, color = dev.avijit.orbithealth.ui.design.CoachColors.Soft),
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            androidx.compose.foundation.layout.Column(Modifier.padding(top = 18.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                listOf(
+                    if (upgrade) "Nothing is deleted or reset" else "Your data stays on your phone and your own server",
+                    if (upgrade) "Finish later any time, from Today" else "Works with or without a ring and scale",
+                ).forEach { line ->
+                    androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        dev.avijit.orbithealth.ui.components.Symbol(dev.avijit.orbithealth.ui.components.OrbitSymbol.Check, size = 16.dp, tint = dev.avijit.orbithealth.ui.design.CoachColors.Mint)
+                        Text(line, style = dev.avijit.orbithealth.ui.design.CoachType.Small.copy(fontSize = 14.sp, color = dev.avijit.orbithealth.ui.design.CoachColors.Soft))
+                    }
                 }
             }
-        },
-        bottom = {
-            WarmButton("Connect my ring", onClick = ::start, modifier = Modifier.fillMaxWidth().livingEnter(180))
-            Footer()
-        },
-    )
-}
-
-/**
- * Keeps the ring card's space (the 40dp glyph row in its 16dp padding) so Welcome and Pair line up and the button
- * sits where the mockup puts it; invisible and silent to screen readers.
- */
-@Composable
-private fun RingCardPlaceholder() {
-    Spacer(Modifier.fillMaxWidth().height(RingCardHeight).clearAndSetSemantics { })
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f).heightIn(min = 24.dp))
+            dev.avijit.orbithealth.ui.design.GradientButton(if (upgrade) "Let's go" else "Let's get started", onStart, Modifier.fillMaxWidth(), height = 58.dp)
+            Text(
+                if (upgrade) "Nothing is deleted or reset." else "No account. No cloud. No sign-in.",
+                style = dev.avijit.orbithealth.ui.design.CoachType.Small,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            )
+        }
+    }
 }
 
 /** The found-ring card: 16 + 41 (meta over name) + 16, plus its 1dp border. */

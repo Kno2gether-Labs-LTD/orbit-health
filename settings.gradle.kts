@@ -10,4 +10,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "OrbitHealth"
-include(":ring-core", ":ring-ycbt", ":sync-protocol", ":server", ":app")
+include(":ring-core", ":ring-ycbt", ":scale-core", ":scale-renpho55", ":scale-qn", ":ble-profiles", ":ftms", ":sync-protocol", ":content", ":coach-engine", ":cycle", ":server", ":app")

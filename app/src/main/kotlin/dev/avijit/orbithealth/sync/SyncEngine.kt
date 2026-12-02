@@ -23,6 +23,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -172,6 +175,9 @@ class RingConnection(
  * never fails a sync. Every handshake's [DeviceInfo] (firmware, battery) goes to [onDeviceInfo]; [linked] says whether a
  * handshaken link is held right now.
  *
+ * Battery: every reading goes to [onBattery] exactly once: a full handshake's, and on a sync over a link that was
+ * already held (no handshake this time), a fresh [RingDriver.readBattery].
+ *
  * Light handshake: "Measure now" on a fresh link skips the full handshake (time, time zone, user info, device info,
  * capabilities) when this process fully handshook the same [RingConnection.ringId] within [LIGHT_HANDSHAKE_WINDOW],
  * so the reading starts at once. Such a link is fully handshaken before it is used for a sync.
@@ -197,6 +203,17 @@ class SyncEngine(
      * once (launch work elsewhere); a throw is swallowed and never fails the ring sync.
      */
     private val onStored: () -> Unit = {},
+    /**
+     * Each battery % read from the ring, 0..100 only: once per full handshake (from its [DeviceInfo]) and once per sync
+     * over a link that was already held ([RingDriver.readBattery]). Never called for a failed or null read, so the
+     * stored reading and its time stay as they were. A throw is swallowed.
+     */
+    private val onBattery: suspend (Int) -> Unit = {},
+    /**
+     * After every sync attempt, whatever its outcome (the flat-ring check runs here, so it survives process death).
+     * Must return at once; a throw is swallowed.
+     */
+    private val onSyncAttempt: () -> Unit = {},
 ) {
     private val _state = MutableStateFlow<SyncState>(SyncState.Idle)
     val state: StateFlow<SyncState> = _state.asStateFlow()
@@ -227,6 +244,12 @@ class SyncEngine(
             runSync()
         } finally {
             mutex.unlock()
+        }
+        try {
+            onSyncAttempt()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
         }
         return true
     }
@@ -392,6 +415,7 @@ class SyncEngine(
 
     private suspend fun runSync() {
         val startMode = mode()
+        var handshook = false
         try {
             val conn = link?.takeIf { it.connected.value } ?: run {
                 dropLink()
@@ -401,12 +425,13 @@ class SyncEngine(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    fail(if (vendorAppInstalled()) SyncState.RingBusy else SyncState.Failed("connect: ${e.describe()}"))
+                    fail(if (vendorAppInstalled()) SyncState.RingBusy else SyncState.Failed("${SyncState.Failed.CONNECT}${e.describe()}"))
                     return
                 }
                 link = fresh
                 try {
                     handshake(fresh)
+                    handshook = true
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -420,6 +445,7 @@ class SyncEngine(
                 // Held link set up by a light handshake for a live reading: set time, tz and profile before syncing.
                 try {
                     handshake(conn)
+                    handshook = true
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -429,6 +455,8 @@ class SyncEngine(
                 }
             }
             ensureMonitoring(conn)
+            // A held link: the handshake's battery is as old as the link, so read it again (a handshake just reported it).
+            if (!handshook) readBattery(conn)
 
             _state.value = SyncState.Syncing
             val batch = try {
@@ -507,6 +535,7 @@ class SyncEngine(
         } catch (_: Exception) {
             // Display-only bookkeeping; never fails a sync.
         }
+        reportBattery(info.batteryPct)
         try {
             onCapabilities(caps)
         } catch (e: CancellationException) {
@@ -571,6 +600,32 @@ class SyncEngine(
             // Never fails a sync: an unreachable ring or a dropped link retries next time.
             MonitoringApplyResult.NotConnected
         }
+    }
+
+    /**
+     * [RingDriver.readBattery] over the held link. A failure or null is ignored: it never fails the sync, drops the link
+     * or reports anything (a dead link shows up in the history sync that follows). A driver's own `withTimeout` throws a
+     * TimeoutCancellationException, which is a cancellation: it counts as a failed read, unless this sync itself was
+     * cancelled.
+     */
+    private suspend fun readBattery(conn: RingConnection) {
+        val pct = try {
+            conn.driver.readBattery()
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive() // our own cancellation still stops the sync
+            null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        } ?: return
+        reportBattery(pct)
+    }
+
+    /** [onBattery] for a plausible %, best effort. */
+    private suspend fun reportBattery(pct: Int) {
+        if (pct !in 0..100) return
+        bestEffort { onBattery(pct) }
     }
 
     /** Runs bookkeeping that must never fail a sync. */

@@ -168,4 +168,24 @@ class AgentRoutesTest {
         clock.advance(61_000)
         assertEquals(HttpStatusCode.OK, ask(dev.deviceToken).status)
     }
+
+    @Test fun theMomentTopicReachesTheAgentPrompt() {
+        val systems = mutableListOf<String>()
+        val recording = ProviderFactory { cfg ->
+            object : ModelProvider {
+                override val model = cfg.model
+                override suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>): ModelReply {
+                    systems += (messages.first() as Msg.System).text
+                    return ModelReply.Text("Got it.")
+                }
+            }
+        }
+        withApi(providerFactory = recording) {
+            deps.agentSettings.save(ProviderKind.ANTHROPIC, null, "", "sk-ant-test")
+            val dev = pairedDevice()
+            val r = postJson("/v1/agent/ask", testJson.encodeToString(AskRequest("Bengali food mostly", topic = "food", learn = true)), bearer = dev.deviceToken)
+            assertEquals(r.bodyAsText(), HttpStatusCode.OK, r.status)
+            assertTrue(systems.single(), systems.single().contains("answering the coach's question about food"))
+        }
+    }
 }

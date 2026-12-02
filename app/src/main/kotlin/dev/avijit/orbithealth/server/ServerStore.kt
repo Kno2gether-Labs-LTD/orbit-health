@@ -90,7 +90,18 @@ class ServerStore(private val file: File, private val box: SecretBox) {
 
     suspend fun current(): PairedServer? = mutex.withLock { ensureLoaded() }
 
-    suspend fun save(server: PairedServer) = mutex.withLock {
+    suspend fun save(server: PairedServer) = mutex.withLock { write(server) }
+
+    /**
+     * Records the scopes the server paired as [deviceId] supports; nothing happens when another server (or none) is
+     * paired by now, or nothing changed.
+     */
+    suspend fun setSupportedScopes(deviceId: String, scopes: Set<String>) = mutex.withLock {
+        val current = ensureLoaded() ?: return@withLock
+        if (current.deviceId == deviceId && current.supportedScopes != scopes) write(current.copy(supportedScopes = scopes))
+    }
+
+    private suspend fun write(server: PairedServer) {
         withContext(Dispatchers.IO) {
             val blob = box.seal(ServerClient.json.encodeToString(PairedServer.serializer(), server).toByteArray(Charsets.UTF_8))
             file.parentFile?.mkdirs()

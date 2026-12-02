@@ -6,6 +6,7 @@ import dev.avijit.orbithealth.ring.Metric
 import dev.avijit.orbithealth.sync.Scope
 import dev.avijit.orbithealth.sync.ScopesUpdate
 import dev.avijit.orbithealth.sync.StateResponse
+import dev.avijit.orbithealth.sync.SyncProtocol
 import dev.avijit.orbithealth.sync.scope
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.response.respond
@@ -19,7 +20,8 @@ private val log = LoggerFactory.getLogger("dev.avijit.orbit.server.api.Devices")
 
 /**
  * Device-authenticated endpoints:
- * - `GET /v1/state`: last stored timestamp per metric and last sleep start, limited to the device's scopes.
+ * - `GET /v1/state`: last stored timestamp per metric and last sleep start, limited to the device's scopes; with
+ *   protocol 2, the protocol version, the scopes this server understands and a watermark per new kind of data.
  * - `PATCH /v1/devices/me/scopes` `{scopes:[...]}`: replaces the scope set (exact wire names; empty pauses sync).
  * - `DELETE /v1/devices/me`: revokes this device (204); its token stops working at once.
  * - `GET /v1/access-log?limit=N`: agent reads, newest first; N in 1..500, default 100.
@@ -31,7 +33,21 @@ fun Route.deviceRoutes(store: Store, accessLog: AccessLog) {
             Metric.entries.firstOrNull { it.name == m }?.scope() in scopes
         }
         val sleep = if (Scope.SLEEP in scopes) store.lastSleepStartMs() else null
-        call.respond(StateResponse(marks, sleep))
+        call.respond(
+            StateResponse(
+                marks, sleep,
+                protocol = SyncProtocol.VERSION,
+                supportedScopes = Scope.ALL_WIRE,
+                lastWeighInMs = if (Scope.BODY in scopes) store.lastWeighInMs() else null,
+                lastFoodDate = if (Scope.NUTRITION in scopes) store.lastFoodDay()?.toString() else null,
+                lastCompletionDate = if (Scope.COACH in scopes) store.lastCompletionDay()?.toString() else null,
+                coachUpdatedMs = if (Scope.COACH in scopes) store.snapshot(Ingest.SNAPSHOT_COACH)?.second else null,
+                breathingComputedMs = if (Scope.BREATHING in scopes) store.snapshot(Ingest.SNAPSHOT_BREATHING)?.second else null,
+                lastWorkoutMs = if (Scope.TRAINING in scopes) store.lastWorkoutMs() else null,
+                memorySeq = if (Scope.COACH_MEMORY in scopes) store.memorySeq() else null,
+                proposalsSeq = if (Scope.TRAINING in scopes) store.proposalsSeq() else null,
+            ),
+        )
     }
 
     patch("/v1/devices/me/scopes") {

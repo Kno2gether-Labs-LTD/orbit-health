@@ -23,11 +23,16 @@ class AppDeveloperTools(private val graph: AppGraph) : DeveloperTools {
         "Added ${"%,d".format(n)} sample readings"
     }
 
+    override val simulateScale: Flow<Boolean> = graph.simulateScale
+
+    override suspend fun setSimulateScale(on: Boolean) { graph.simulateScale.value = on }
+
     override suspend fun reset() {
         withContext(Dispatchers.IO) {
             graph.syncEngine.disconnect()
-            graph.database.clearAllTables()
-            graph.settings.clearAll()
+            // Health Connect first, while its permissions still stand: Orbit's records there go too.
+            graph.healthConnect.forgetEverything()
+            DeveloperReset.wipeStores(graph.database, graph.settings)
         }
     }
 }

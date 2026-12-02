@@ -44,6 +44,10 @@ interface SampleDao {
     )
     suspend fun insertedLate(metric: String, afterId: Long, upToId: Long, notAfterMs: Long, limit: Int): List<SampleEntity>
 
+    /** Up to [limit] rows of [metric] inserted after row [afterId], in insertion order (Health Connect's cursor). */
+    @Query("SELECT * FROM samples WHERE metric = :metric AND id > :afterId ORDER BY id LIMIT :limit")
+    suspend fun afterId(metric: String, afterId: Long, limit: Int): List<SampleEntity>
+
     @Query("SELECT metric, COUNT(*) AS count FROM samples GROUP BY metric ORDER BY metric")
     suspend fun countsByMetric(): List<MetricCount>
 }
@@ -158,3 +162,191 @@ interface SleepEstimateDao {
     @Query("SELECT COUNT(*) FROM sleep_estimates")
     suspend fun count(): Int
 }
+
+@Dao
+interface BodyMeasurementDao {
+    @Insert
+    suspend fun insert(item: BodyMeasurementEntity): Long
+
+    /** Server sync: weigh-ins at or after [fromMs], oldest first. */
+    @Query("SELECT * FROM body_measurements WHERE timestampMs >= :fromMs ORDER BY timestampMs, id")
+    suspend fun from(fromMs: Long): List<BodyMeasurementEntity>
+
+    /** Server sync: the newest row id; null with no rows. */
+    @Query("SELECT MAX(id) FROM body_measurements")
+    suspend fun maxId(): Long?
+
+    /** Server sync: the earliest time among rows inserted after [afterId] (a weigh-in the scale kept and sent later). */
+    @Query("SELECT MIN(timestampMs) FROM body_measurements WHERE id > :afterId")
+    suspend fun minTimeAfter(afterId: Long): Long?
+
+    /** Up to [limit] rows inserted after row [afterId], in insertion order (Health Connect's cursor). */
+    @Query("SELECT * FROM body_measurements WHERE id > :afterId ORDER BY id LIMIT :limit")
+    suspend fun afterId(afterId: Long, limit: Int): List<BodyMeasurementEntity>
+
+    /** Weigh-ins in [fromMs]..[toMs], oldest first. */
+    @Query("SELECT * FROM body_measurements WHERE timestampMs BETWEEN :fromMs AND :toMs ORDER BY timestampMs")
+    fun between(fromMs: Long, toMs: Long): Flow<List<BodyMeasurementEntity>>
+
+    /** Weigh-ins in [fromMs]..[toMs] (the duplicate check for a record the scale sends twice). */
+    @Query("SELECT * FROM body_measurements WHERE timestampMs BETWEEN :fromMs AND :toMs")
+    suspend fun near(fromMs: Long, toMs: Long): List<BodyMeasurementEntity>
+
+    @Query("SELECT * FROM body_measurements ORDER BY timestampMs DESC LIMIT 1")
+    fun latest(): Flow<BodyMeasurementEntity?>
+
+    @Query("DELETE FROM body_measurements WHERE id = :id")
+    suspend fun delete(id: Long): Int
+
+    @Query("SELECT uid FROM body_measurements WHERE id = :id")
+    suspend fun uidOf(id: Long): String?
+
+    @Query("SELECT COUNT(*) FROM body_measurements")
+    suspend fun count(): Int
+
+    /** Times of plausible weigh-ins since [fromMs] (the coach buckets them into local days for streaks). */
+    @Query("SELECT timestampMs FROM body_measurements WHERE timestampMs >= :fromMs AND weightKg BETWEEN 2.0 AND 300.0")
+    suspend fun timesSince(fromMs: Long): List<Long>
+}
+
+@Dao
+interface FoodDao {
+    @Insert
+    suspend fun insert(e: FoodEntryEntity): Long
+
+    @Insert
+    suspend fun insertAll(e: List<FoodEntryEntity>): List<Long>
+
+    /** Server sync: the newest row id (row ids follow insertion order); null with no rows. */
+    @Query("SELECT MAX(id) FROM food_entries")
+    suspend fun maxId(): Long?
+
+    /** Server sync: the earliest day among rows inserted after [afterId] (a back-dated log). */
+    @Query("SELECT MIN(day) FROM food_entries WHERE id > :afterId")
+    suspend fun minDayAfter(afterId: Long): Long?
+
+    @Query("DELETE FROM food_entries WHERE id = :id")
+    suspend fun delete(id: Long): Int
+
+    /** Up to [limit] rows inserted after row [afterId], in insertion order (Health Connect's cursor). */
+    @Query("SELECT * FROM food_entries WHERE id > :afterId ORDER BY id LIMIT :limit")
+    suspend fun afterId(afterId: Long, limit: Int): List<FoodEntryEntity>
+
+    @Query("SELECT uid FROM food_entries WHERE id = :id")
+    suspend fun uidOf(id: Long): String?
+
+    /** Entries for local days [fromDay]..[toDay], in the order they were eaten. */
+    @Query("SELECT * FROM food_entries WHERE day BETWEEN :fromDay AND :toDay ORDER BY atMs, id")
+    fun days(fromDay: Long, toDay: Long): Flow<List<FoodEntryEntity>>
+
+    @Query("SELECT * FROM food_entries WHERE day BETWEEN :fromDay AND :toDay ORDER BY atMs, id")
+    suspend fun daysNow(fromDay: Long, toDay: Long): List<FoodEntryEntity>
+
+    /** The most recently logged distinct foods (water excluded), newest first. */
+    @Query(
+        "SELECT * FROM food_entries WHERE id IN (SELECT MAX(id) FROM food_entries WHERE meal != 'WATER' " +
+            "GROUP BY name, portion) ORDER BY atMs DESC LIMIT :limit",
+    )
+    fun recent(limit: Int): Flow<List<FoodEntryEntity>>
+
+    /** Days (epoch day) with at least one food entry (water excluded) since [fromDay]. */
+    @Query("SELECT DISTINCT day FROM food_entries WHERE day >= :fromDay AND meal != 'WATER'")
+    suspend fun loggedDays(fromDay: Long): List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertFavourite(f: FoodFavouriteEntity): Long
+
+    @Query("DELETE FROM food_favourites WHERE name = :name AND portion = :portion")
+    suspend fun deleteFavourite(name: String, portion: String): Int
+
+    @Query("SELECT * FROM food_favourites ORDER BY name COLLATE NOCASE")
+    fun favourites(): Flow<List<FoodFavouriteEntity>>
+
+    @Query("SELECT COUNT(*) FROM food_entries")
+    suspend fun count(): Int
+}
+
+@Dao
+interface TombstoneDao {
+    @Insert
+    suspend fun insert(t: SyncTombstoneEntity): Long
+
+    @Query("SELECT * FROM sync_tombstones ORDER BY id LIMIT :limit")
+    suspend fun oldest(limit: Int): List<SyncTombstoneEntity>
+
+    @Query("DELETE FROM sync_tombstones WHERE id IN (:ids)")
+    suspend fun delete(ids: List<Long>): Int
+
+    /** Drops tombstones no server collected in time (the phone was never paired, or not for a long while). */
+    @Query("DELETE FROM sync_tombstones WHERE deletedAtMs < :beforeMs")
+    suspend fun prune(beforeMs: Long): Int
+
+    @Query("SELECT COUNT(*) FROM sync_tombstones")
+    suspend fun count(): Int
+}
+
+@Dao
+interface UnassignedWeighInDao {
+    @Insert
+    suspend fun insert(item: UnassignedWeighInEntity): Long
+
+    /** Waiting for the owner's answer, newest first. */
+    @Query("SELECT * FROM unassigned_weigh_ins WHERE status = 'PENDING' ORDER BY timestampMs DESC")
+    fun pending(): Flow<List<UnassignedWeighInEntity>>
+
+    @Query("SELECT * FROM unassigned_weigh_ins WHERE id = :id")
+    suspend fun byId(id: Long): UnassignedWeighInEntity?
+
+    /** Pending or rejected rows in [fromMs]..[toMs] (the duplicate check for a record the scale sends again). */
+    @Query("SELECT * FROM unassigned_weigh_ins WHERE timestampMs BETWEEN :fromMs AND :toMs")
+    suspend fun near(fromMs: Long, toMs: Long): List<UnassignedWeighInEntity>
+
+    /** "Not me": keeps a tombstone without the other person's impedance or the scale's own numbers. */
+    @Query(
+        "UPDATE unassigned_weigh_ins SET status = 'REJECTED', impedanceOhm = NULL, vendorBmi = NULL, vendorFatPct = NULL, " +
+            "decidedAtMs = :atMs WHERE id = :id AND status = 'PENDING'",
+    )
+    suspend fun reject(id: Long, atMs: Long): Int
+
+    @Query("DELETE FROM unassigned_weigh_ins WHERE id = :id AND status = 'PENDING'")
+    suspend fun deletePending(id: Long): Int
+
+    @Query("SELECT COUNT(*) FROM unassigned_weigh_ins WHERE status = :status")
+    suspend fun count(status: String): Int
+}
+
+@Dao
+interface CoachDao {
+    /** Returns -1 when that kind was already done that day. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCompletion(c: ActionCompletionEntity): Long
+
+    @Query("SELECT * FROM action_completions WHERE day >= :fromDay ORDER BY day")
+    fun completionsFrom(fromDay: Long): Flow<List<ActionCompletionEntity>>
+
+    @Query("SELECT day FROM action_completions WHERE kind = :kind AND day >= :fromDay ORDER BY day")
+    suspend fun daysDone(kind: String, fromDay: Long): List<Long>
+
+    @Query("SELECT COUNT(*) > 0 FROM action_completions WHERE kind = :kind AND day BETWEEN :fromDay AND :toDay")
+    suspend fun doneBetween(kind: String, fromDay: Long, toDay: Long): Boolean
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertStreak(s: StreakEntity)
+
+    @Query("SELECT * FROM streaks WHERE kind = :kind")
+    suspend fun streak(kind: String): StreakEntity?
+
+    @Query("SELECT * FROM streaks")
+    fun streaks(): Flow<List<StreakEntity>>
+
+    @Query("SELECT COUNT(*) FROM action_completions")
+    suspend fun completionCount(): Int
+
+    /** Server sync: completions from [fromDay] on, by day. */
+    @Query("SELECT * FROM action_completions WHERE day >= :fromDay ORDER BY day, kind")
+    suspend fun completionsFromNow(fromDay: Long): List<ActionCompletionEntity>
+
+    @Query("SELECT * FROM streaks ORDER BY kind")
+    suspend fun streaksNow(): List<StreakEntity>
+}
+

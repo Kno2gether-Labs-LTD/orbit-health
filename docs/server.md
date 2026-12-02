@@ -1,25 +1,28 @@
 # Orbit Server
 
-Orbit Server is the self-hosted companion to the Orbit Health app. You run it on a machine you control: your Mac, a home server or a small VPS. Once you pair the phone, it pushes your ring data to the server over HTTPS. The phone pins the server's certificate, and it keeps its own copy of everything. The server then gives you:
+**Just want it running?** [self-hosting.md](self-hosting.md) is the 5-minute quick start: `cd deploy && ./install.sh`. This page is the full reference.
+
+Orbit Server is the self-hosted companion to the Orbit Health app. You run it on a machine you control: your Mac, a home server or a small VPS. Once you pair the phone, it pushes your ring data to the server over HTTPS, plus, if you switch them on, your weigh-ins, food log, goals and streaks, and night-breathing summary. The phone pins the server's certificate, and it keeps its own copy of everything. The server then gives you:
 
 - **A dashboard** at `https://<host>:8443/`. It shows your latest readings, devices, agent settings, agent tokens, the access log and a JSON export.
-- **An agent** that answers questions you ask in the app's Ask tab, using your data. It calls read-only tools such as `get_metric`, `get_sleep`, `daily_summary` and `compare_to_baseline`, and every answer says what it was based on. You choose the model: the Claude API, or a local model through Ollama or LM Studio.
+- **An agent** that answers questions you ask in the app's Ask tab, using your data. It calls read-only tools such as `get_metric`, `get_sleep`, `daily_summary`, `compare_to_baseline`, `get_weight_trend` and `get_nutrition`, and every answer says what it was based on.
+- **Food estimates**: the app's Food log can send a meal photo, or a few words describing the meal, to the server. The server asks your model (a vision model, for photos) for the foods and grams and returns a draft you confirm. See [Food-photo estimates](#food-photo-estimates). You choose the model: the Claude API, any OpenAI-compatible gateway such as OpenRouter or Inworld, or a local model through Ollama or LM Studio.
 - **An MCP endpoint** at `https://<host>:8443/mcp` and a small REST data API at `/v1/data/*`. With these, your own agents can read your data: Claude Code, Claude Desktop, Cursor, scripts. Each one gets its own scoped token, which you can revoke.
 - **An access log** of every read of your data by the agent, an MCP client, the data API or the dashboard. The phone shows it too, under Me → Agent & sync.
 
-Nothing leaves the server unless you set it up that way. If you choose the Claude API, the agent sends the tool results it needs for that one question to Anthropic. A local model keeps everything on your network.
+Nothing leaves the server unless you set it up that way. With a hosted model (the Claude API or a gateway), the agent sends the tool results it needs for that one question to that provider, and a food photo goes to the vision model. A local model keeps everything on your network.
 
 Everything lives in one folder: `~/.orbit-server/`, or `$ORBIT_SERVER_HOME` if you set it. The folder is mode 0700 and each file in it is 0600.
 
 | File | What it is |
 |---|---|
-| `orbit.db` (+ `-wal`, `-shm`) | SQLite database: samples, sleep, devices, token hashes, settings, access log |
+| `orbit.db` (+ `-wal`, `-shm`) | SQLite database: samples, sleep, weigh-ins, food log, coach and breathing data, devices, token hashes, settings, access log |
 | `tls.p12`, `tls.pass` | The self-signed TLS certificate and key. Phones pin its SHA-256 fingerprint. |
 | `master.key` | 32-byte key that encrypts saved model API keys (AES-256-GCM) |
 
 ## Install
 
-Orbit Server needs Java 17 or newer.
+The quickest way is the Compose bundle in `deploy/` with `./install.sh` (see [self-hosting.md](self-hosting.md)): it needs only Docker and git, because the image builds the server from source. To run the server without Docker, you need Java 17 or newer.
 
 ### From source (installDist)
 
@@ -34,16 +37,22 @@ The examples below use `orbit-server` for `~/orbit-server/bin/orbit-server`.
 
 ### Docker
 
-The `Dockerfile` in the repository root packages the `installDist` output. No Gradle runs inside Docker. The image:
+There are two Dockerfiles in the repository root. Both produce the same image:
+
+- **`Dockerfile`** (the default) is a multi-stage build. Its first stage runs `./gradlew :server:installDist` with the repository's Gradle wrapper inside `eclipse-temurin:17-jdk`, so the host needs no JDK. `.dockerignore` sends only the Gradle wrapper and settings, `server/`, `sync-protocol/` and `ring-core/` (the modules the server depends on), never the app, `local.properties`, keystores or `.env`. The Gradle distribution and dependencies are kept in a BuildKit cache mount, so rebuilds only recompile. The Gradle heap defaults to 1 GB, which fits a 2 GB VPS; raise it with `--build-arg GRADLE_HEAP=2g`.
+- **`Dockerfile.prebuilt`** packages a distribution you built yourself with `./gradlew :server:installDist`, and runs no Gradle. Its context is limited by `Dockerfile.prebuilt.dockerignore` to `server/build/install/orbit-server/`. With the Compose bundle, set `ORBIT_DOCKERFILE=Dockerfile.prebuilt` in `deploy/.env`, and run `installDist` before every `docker compose up -d --build`.
+
+The image:
 
 - is based on `eclipse-temurin:17-jre`
 - runs as the unprivileged user `orbit` (uid 10001)
+- installs the server in `/opt/orbit-server`
 - keeps its data in the volume `/data`, which is `ORBIT_SERVER_HOME`
 - exposes port 8443 (self-signed HTTPS, the default) and 8080 (plain HTTP behind a reverse proxy)
 
 ```sh
-./gradlew :server:installDist
-docker build -t orbit-server .
+docker build -t orbit-server .                                                   # from source
+./gradlew :server:installDist && docker build -f Dockerfile.prebuilt -t orbit-server .   # prebuilt
 ```
 
 For a VPS, prefer the Compose bundle with Caddy: see [VPS with a domain (recommended)](#vps-with-a-domain-recommended). The rest of this page describes the self-signed setup (a Mac, a LAN server, or a VPS reached over a VPN).
@@ -76,17 +85,23 @@ Rootless Docker is not supported: its port forwarding hides the real client addr
 
 ### 3. Build and start
 
-On the VPS, with a checkout of this repository (or a copy of `deploy/`, `Dockerfile`, `.dockerignore` and `server/build/install/orbit-server/`):
+On the VPS, with a checkout of this repository:
 
 ```sh
-./gradlew :server:installDist          # or build on another machine and copy server/build/install/orbit-server
+cd deploy
+./install.sh --domain orbit.example.com --email you@example.com
+```
+
+`install.sh` checks Docker and Compose, writes `deploy/.env` (mode 600), runs `docker compose up -d --build`, waits for the health check and prints the setup code (step 4). See [Deploy scripts](#deploy-scripts). By hand, the same is:
+
+```sh
 cd deploy
 cp .env.example .env                   # set ORBIT_DOMAIN and ACME_EMAIL
 chmod 600 .env
-docker compose up -d --build
+docker compose up -d --build           # builds the server from source inside Docker
 ```
 
-The image only packages the `installDist` output; no Gradle runs inside Docker.
+To deploy a distribution built elsewhere instead (for example on a machine with more memory), copy `deploy/`, `Dockerfile.prebuilt`, `Dockerfile.prebuilt.dockerignore` and `server/build/install/orbit-server/` to the VPS, keeping the same layout, and set `ORBIT_DOCKERFILE=Dockerfile.prebuilt` in `deploy/.env`.
 
 **Check that the server sees real client addresses.** Orbit Server keys its login, setup and pairing rate limits on the client address Caddy reports. Docker normally passes the real address through to Caddy, but this bundle has not been tested on a public VPS, so check once. Open the dashboard from your own computer, and while the page is open, run:
 
@@ -115,7 +130,7 @@ There is no default password. On its first start the server prints a one-time se
 docker compose logs --tail 30 orbit
 ```
 
-Each start before setup prints a new banner and the older codes stop working, so use the most recent banner in the output.
+Each start before setup prints a new banner and the older codes stop working, so use the most recent banner in the output. `install.sh` prints a fresh code for you.
 
 Open `https://orbit.example.com/` (it redirects to `/setup`), enter the code and choose the admin password (10 to 72 bytes). The code works once and expires after 24 hours. For a new one, run `docker compose exec orbit /opt/orbit-server/bin/orbit-server setup-code`, or restart the container (`docker compose restart orbit`); each start before setup prints a fresh code and the old one stops working.
 
@@ -140,27 +155,27 @@ claude mcp add --transport http orbit https://orbit.example.com/mcp \
 
 ```sh
 cd deploy
-docker compose stop orbit
-mkdir -p ~/orbit-backups && cd ~/orbit-backups
-(umask 077 && docker run --rm -v orbit_orbit-data:/data:ro eclipse-temurin:17-jre \
-  tar -czf - -C /data . > orbit-server-backup-$(date +%F).tgz)
-cd - && docker compose start orbit
+./backup.sh
 ```
 
-Run these in `deploy/`, so that `docker compose` reads `.env` (and, on Tailscale, its `COMPOSE_FILE` line). The archive is written by your shell, not the container, so it belongs to you and is created mode 0600. The volume name is `<project>_orbit-data`; the bundle's project is `orbit`. See [Backups](#backups) for what to keep and how to restore.
+`backup.sh` stops `orbit`, archives its volume to `deploy/backups/orbit-server-backup-<date-time>.tgz` and starts `orbit` again, even when the archive step fails. `--dir DIR` writes the archive somewhere else.
+
+**Who owns the archive.** It holds `master.key`, the TLS key and your health data. An archive written from inside a container (`tar -czf /backup/x.tgz` onto a bind mount) is created by the container's root user, with the default umask, so it is root-owned and world-readable on the host. `backup.sh` avoids that: `tar` runs in a throwaway container from the server's own image, as its unprivileged user, with no network, and only streams the archive to your shell. The shell writes the file with `umask 077`, then the script sets mode 600 on the file and 700 on `backups/`, and, if you ran it with `sudo`, hands both to the user who ran `sudo`. `deploy/backups/` is in `.gitignore`. `doctor.sh` flags any backup that other users can read.
+
+If you write an archive by hand, do the same: stream it out of the container into a file your shell creates with `umask 077`, or `chown` and `chmod 600` it afterwards. See [Backups](#backups) for what to keep and how to restore. The volume name is `<project>_orbit-data`, and the bundle's project is `orbit`, so it is `orbit_orbit-data`.
 
 ### Upgrades
 
 ```sh
-git pull && ./gradlew :server:installDist   # or copy the new server/build/install/orbit-server
 cd deploy
-docker compose up -d --build
-# Caddy: the image is pinned to a minor version (caddy:2.11). To move on, edit the tag in
-# docker-compose.yml, then:
-docker compose pull caddy && docker compose up -d caddy
+./upgrade.sh --pull     # backup.sh, git pull --ff-only, docker compose up -d --build orbit, health check, doctor.sh
 ```
 
-Data, certificates and pairings live in the volumes and survive upgrades. Take a backup first. Run the commands in `deploy/`; on the Tailscale variant, the `COMPOSE_FILE` line in `.env` keeps the override in effect (check with `docker compose ps` that the ports still show only the Tailscale address).
+Without `--pull` it rebuilds the code you have checked out. `--no-backup` skips the backup, which is not recommended. With `ORBIT_DOCKERFILE=Dockerfile.prebuilt`, run `./gradlew :server:installDist` first, because the image packages whatever distribution is there.
+
+Data, certificates and pairings live in the volumes and survive upgrades. Database migrations run by themselves on the first start. They only add tables and columns (see [Upgrading an existing server](#what-the-phone-shares-scopes)), but back up first anyway: a backup is the only way back. Run the commands in `deploy/`; on the Tailscale variant, the `COMPOSE_FILE` line in `.env` keeps the override in effect (check with `docker compose ps` that the ports still show only the Tailscale address).
+
+Caddy is left alone, because its image is pinned to a minor version (`caddy:2.11`). To move on, edit the tag in `docker-compose.yml`, then run `docker compose pull caddy && docker compose up -d caddy`.
 
 ## Private server on Tailscale
 
@@ -178,11 +193,13 @@ Before you start:
 
 The override replaces the base file's ports with `ports: !override`, which needs Docker Compose 2.24.4 or newer (`docker compose version`). With an older Compose, don't rely on the override: check that `docker compose config` shows `host_ip: 100.x.y.z` on every published port before you run `up`.
 
+`./install.sh --tailscale` does all of this: it checks that `/var/run/tailscale/tailscaled.sock` exists, reads the address and the name, writes the four lines below, checks that `docker compose config` publishes on the Tailscale address only, and starts the bundle. By hand:
+
 Put all four lines in `deploy/.env`. The `COMPOSE_FILE` line is what makes every plain `docker compose` command in `deploy/` (up, logs, exec, the backup and upgrade commands above) use the override:
 
 ```sh
 COMPOSE_FILE=docker-compose.yml:docker-compose.tailscale.yml
-ORBIT_DOMAIN=myserver.tail1234.ts.net
+ORBIT_DOMAIN=myserver.tailnet-name.ts.net
 ACME_EMAIL=you@example.com     # required by the Caddyfile, unused for ts.net certificates
 TAILSCALE_IP=100.x.y.z
 ```
@@ -196,7 +213,18 @@ docker compose ps                             # PORTS: 100.x.y.z:443->443 only
 
 **Without the `COMPOSE_FILE` line, `docker compose up -d` uses the base file alone and publishes 80 and 443 on every address of the machine, which bypasses `ufw`.** Don't drop that line, and don't run the base file on a Tailscale-only machine. If you did, run `docker compose down` and start again with the line in place.
 
-Then follow steps 4 to 6 above with `https://myserver.tail1234.ts.net/`. Phones and computers must be on your tailnet to reach it.
+Then follow steps 4 to 6 above with `https://myserver.tailnet-name.ts.net/`. Phones and computers must be on your tailnet to reach it.
+
+### After tailscaled restarts: restart Caddy
+
+The socket is bind-mounted into Caddy's container by inode. When tailscaled restarts on the host (a Tailscale upgrade, `systemctl restart tailscaled`), it creates a new socket file, and the container keeps the old, dead one. Caddy can then no longer get or renew its `*.ts.net` certificate, and TLS handshakes fail, typically with a TLS "internal error" alert in clients and tailscale socket errors in `docker compose logs caddy`. The fix:
+
+```sh
+cd deploy
+docker compose restart caddy
+```
+
+`./doctor.sh` detects this by comparing the socket's inode on the host with the one inside Caddy's container, and `./doctor.sh --fix` runs the restart for you. The certificate-file setup below doesn't have this problem.
 
 ### After a reboot
 
@@ -367,6 +395,7 @@ Then, on the phone:
 1. Open Orbit Health → Me → **Agent & sync**.
 2. Choose what to share: heart, sleep, activity, stress, SpO₂, ring & profile. You can change this later, and the server enforces it.
 3. Tap **Scan pairing code** and scan the QR code.
+4. Optional: under **More you can share**, switch on body (weigh-ins, body composition, waist), food (food log and water), goals & streaks, or night breathing. These are off until you switch them on, for new and existing pairings alike.
 
 The app pins the certificate fingerprint from the code, so it talks only to *this* server and never trusts other certificates. After pairing, it pushes your data after each ring sync. **Sync now** pushes at once.
 
@@ -375,6 +404,26 @@ The terminal's QR code says the same: "Me → Agent & sync → Scan pairing code
 **One person, one phone.** The server keeps a single "newest stored time" per metric, shared by everything that pushes to it, and each phone sends only data newer than that. It is built for one person syncing from one phone. If a second phone pushes to the same server, or the ring's clock ran ahead (the server accepts timestamps up to a day in the future), the mark moves past readings this phone has not sent yet, and those readings are not pushed (only activity totals from the last 24 hours are re-sent). The phone keeps its own copy either way. Use one server per person and one phone per server.
 
 If the server's certificate changes, for example after `--regenerate-cert`, a restore onto a new machine without `tls.p12`, or someone in the middle, the app stops and shows **"Server identity changed — re-pair"**. It sends nothing until you scan a new code. After re-pairing, remove the old entry under **Devices** in the dashboard, because the app can't revoke it through the changed identity.
+
+## What the phone shares (scopes)
+
+| Scope | What | Granted at pairing |
+|---|---|---|
+| `heart`, `sleep`, `activity`, `stress`, `spo2`, `profile` | Ring samples, sleep stages, ring battery and firmware | Yes |
+| `body` | Weigh-ins: raw weight and impedance, the phone's body-composition estimates, the waist check-in | No, switch on in the app |
+| `nutrition` | The food log (with source: manual, barcode or photo estimate, and for photo estimates the grams and whether they were estimated, edited or weighed) and water | No |
+| `coach` | Goals and targets (including the phone's kcal guide), plan completions and streaks | No |
+| `breathing` | The night-breathing summary (overnight SpO₂ per night, never a diagnosis) | No |
+
+The four new scopes are opt-in. A pairing keeps exactly the scopes it had; nothing new is sent until you switch a scope on, and the phone asks the server for it then.
+
+**Compatibility.** The app and server speak protocol 2 (`GET /v1/state` reports `protocol` and `supportedScopes`). Every new field is optional, both sides ignore fields they don't know, and a protocol-1 server refuses the new scope names (`400 unknown_scope`), which the app explains ("Your Orbit Server needs an update"). So an older server keeps working with the new app, minus the new data, and this server accepts older apps unchanged.
+
+**How it syncs.** Every weigh-in and food entry has a random id made on the phone, and the server keys rows by (phone, id), so one phone never overwrites or removes another's rows. The first push of a pairing only adds. After that the phone re-sends its last 7 days, and the server removes that phone's own rows in that span that were not re-sent. A deletion of any age also travels as a tombstone with the next push and is cleared on the phone once the server has answered. Completions are only ever added. Goals, streaks and the breathing summary are small snapshots, sent when they change.
+
+**Upgrading an existing server.** The database moves to schema 4 on the first start. The migration only creates new tables (`weigh_ins`, `waist_checkins`, `food_entries`, `coach_completions`, `breathing_nights`, `snapshots`) and adds a per-phone key column to two of them (existing rows get a unique legacy key); existing rows are never deleted. Take a backup first anyway. Downgrading afterwards is safe: an older server ignores the new tables.
+
+**Export.** The dashboard's JSON export (format version 2) includes all of this: `weighIns`, `waistCheckins`, `foodEntries`, `coachCompletions`, `breathingNights` and `snapshots`.
 
 ## Choose a model
 
@@ -387,6 +436,10 @@ Open **Agent** in the dashboard:
   - **From the Docker image:** use `http://host.docker.internal:11434/v1`. On Linux, also add `--add-host=host.docker.internal:host-gateway` to `docker run`.
   - A key is optional; it is sent only if you set one.
   - Plain `http://` is accepted only for this machine (`localhost`, `127.0.0.1`, `::1`), private network addresses (`10.x`, `172.16–31.x`, `192.168.x`, IPv6 `fc00::/7`) and `.local` names. Any other host needs `https://`, because the key and your health data would otherwise cross the network unencrypted. Names are taken as written, not resolved.
+
+**Vision model (photo estimates).** Optional. Food-photo estimates use this model, or the model above when it is blank. It must accept images. On OpenRouter (`https://openrouter.ai/api/v1`), `google/gemini-3.5-flash` did best on portion size in 2026 benchmarks; `google/gemini-3.1-flash-lite` is cheaper. With the Anthropic provider, Claude Sonnet or Haiku models work. Inworld (`https://api.inworld.ai/v1`) and other OpenAI-compatible hosts work unchanged.
+
+**Zero data retention.** For OpenRouter base URLs the server adds `"provider": {"zdr": true}` to every request (chat and photos), so OpenRouter routes only to endpoints that keep nothing. It is on by default for a newly configured provider; a provider saved before this setting existed keeps it off, so a working chat isn't changed by the upgrade. If a model call fails while it is on, the app and the dashboard's test name the switch, because the model may have no such endpoint. Other hosts never get this field.
 
 **Test** asks "What was my resting heart rate yesterday?" and shows the answer, the tools it used and the model. It reads only what your paired (not revoked) phones share with the server, the same data a phone's question could reach. Changing the provider or host removes the saved key, so a key never travels to a host it wasn't entered for.
 
@@ -431,7 +484,7 @@ How the endpoint behaves:
 
 - It is MCP Streamable HTTP with JSON responses, and it is stateless.
 - It supports protocol versions 2024-11-05 to 2025-11-25.
-- There are five read-only tools: `list_metrics`, `get_metric`, `get_sleep`, `daily_summary` and `compare_to_baseline`.
+- There are ten read-only tools: `list_metrics`, `get_metric`, `get_sleep`, `daily_summary`, `compare_to_baseline`, and, for the opt-in data, `get_weight_trend` and `get_body_composition` (scope `body`), `get_nutrition` (`nutrition`; with `coach` too it includes the kcal target), `get_streaks` (`coach`) and `get_breathing` (`breathing`).
 - Each token is limited to 120 requests per minute.
 
 For scripts, the REST data API takes the same tokens:
@@ -441,7 +494,87 @@ curl --cacert ~/orbit-server.pem -H "Authorization: Bearer <token>" \
   "https://studio.local:8443/v1/data/samples?metric=HEART_RATE&from=today&agg=hourly"
 ```
 
+The opt-in data has matching endpoints returning the same JSON as the tools: `/v1/data/body?days=30&kind=weight|composition`, `/v1/data/nutrition?date=today` (or `?days=7`), `/v1/data/coach` and `/v1/data/breathing`. A token needs the matching scope; `--scopes all` includes them.
+
 Revoke a token with `orbit-server token revoke <id>`, or in the dashboard. Revocation takes effect on the next request.
+
+## Food-photo estimates
+
+In the app's Food log, **Photo with your Orbit agent** takes or picks a photo and walks through three steps: what the agent sees (rename, remove or add foods; hidden oils and sauces as toggles), how much (grams pre-filled with the best guess), and the result. Nothing is logged until you tap **Log**.
+
+What happens on the way:
+
+1. **Phone.** The photo is downscaled to 1024 px on its long edge and re-encoded as JPEG (quality 80), and any metadata segments are removed, so no EXIF, GPS or camera details leave the phone. Only your paired server receives it.
+2. **Server.** `POST /v1/food/estimate` (device token; also served as `/api/v1/food/estimate`) makes one call to the vision model with a strict JSON schema: foods, grams with low and high bounds, per-100 g values and a USDA search phrase, and at most one clarifying question. The reply is validated and clamped (grams 0–3,000, per-100 g values to what food can hold). The server computes the totals and the range.
+3. **USDA (optional).** With `USDA_FDC_API_KEY` set, each item's search phrase is looked up in USDA FoodData Central (Foundation and SR Legacy foods); on a confident match its per-100 g values replace the model's. A description in a different preparation state (raw, cooked, boiled, fried, dry...) is not a match, and a match more than 2× away from the model's kcal per 100 g is dropped in favour of the model's value. Only the search words are sent, never the photo. `POST /v1/food/lookup` uses the same lookup for foods you rename or add in the app; without a key it answers `409 no_lookup` and the app keeps the model's values or asks you for the kcal.
+4. **Nothing is kept.** The image is never written to disk and request and reply bodies are never logged. The access log gets one row per estimate with its outcome and model, without food names.
+
+Errors the app explains: `409 no_model` (no model configured), `422 no_vision` (the model refused the image: set a vision model), `504 model_timeout` (over 90 s), `502 model_error` or `bad_estimate`, `400 bad_image` (not a JPEG, or over about 1.5 MB), `429 rate_limited` (10 estimates and 30 lookups a minute per phone).
+
+### Describe your meal (text)
+
+Next to the photo, **Describe it** sends a few words instead ("two eggs on toast with butter and a latte", up to 300 characters) to `POST /v1/food/estimate-text` (device token; also `/api/v1/food/estimate-text`; Orbit Server 0.3 and later, older servers answer 404 and the app falls back to typing the food in). It uses the chat model, not the vision model, and returns the same JSON as a photo estimate, with the same schema, clamping, USDA lookups and server-side totals. The description is handed to the model as quoted data, is never stored or logged, and shares the photo's rate limit (10 a minute per phone). An empty description is `400 bad_description`. The access log row is `food_estimate_text`. No database change: the server stores nothing for an estimate.
+
+Estimates are drafts: published 2026 studies put photo-only calorie error at roughly 30–55%, mostly from portion size. Typing a weight ("I weighed it") is the accuracy upgrade, and each logged item records whether its grams were estimated, edited or weighed.
+
+## Content packs (exercises, programmes, meals)
+
+The app's coach works from a **content pack**: the exercise catalogue with tags and cues, programme and meal templates, the device storefront and the exercise loops and stills. Packs hold no user data. The app ships a small starter pack (no media) and downloads the newest pack from your server.
+
+Build a pack from the exercise library, then install it:
+
+```sh
+python3 -I tools/build_content_pack.py --library <exercise-library> --out /tmp/pack-2 --version 2
+orbit-server content import /tmp/pack-2            # verifies every file's size and sha256 first
+# Docker: copy the directory into the container (docker compose cp /tmp/pack-2 orbit:/tmp/pack-2), then
+docker compose exec orbit /opt/orbit-server/bin/orbit-server content import /tmp/pack-2
+```
+
+The pack lands in the data directory under `content/<version>_<stamp>/` (`manifest.json` and `media/`), and `content/current` names the version phones get. Import refuses a version that is not newer than the installed one; `--force` replaces it or rolls back to an older one. Old versions stay on disk until you delete them. The dashboard's **Devices** page shows the installed version and size. Backups include the packs (they are in the data directory).
+
+Phones fetch them with their device token (also under `/api/v1/...`):
+
+- `GET /v1/content/manifest` returns the manifest with an `ETag` that hashes it (a forced re-import of the same version gets a new one); with `If-None-Match` set to the same tag the answer is `304`. Phones take a higher version, or a different pack at the same version, never a lower one. Before any import it is `404 no_content`.
+- `GET /v1/content/media/<file>` returns one file from `media/` (a manifest path `media/x.mp4` is fetched as `/v1/content/media/x.mp4`), with `Content-Type` and single byte ranges (`Range: bytes=a-b` → `206`). Paths with `..`, backslashes or an absolute path are `400 bad_path`.
+
+## Environment variables
+
+| Variable | Default | What |
+|---|---|---|
+| `ORBIT_SERVER_HOME` | `~/.orbit-server` (`/data` in Docker) | The data folder |
+| `USDA_FDC_API_KEY` | unset | Optional. A data.gov key ([sign up](https://fdc.nal.usda.gov/api-key-signup)) for USDA FoodData Central lookups in food-photo estimates. Sent in the `X-Api-Key` header only. In the Compose bundle, set it in `deploy/.env`; the `orbit` service passes it through. |
+| `ORBIT_SCRIPTED_AGENT` | unset | `1` enables the scripted debug model (tests and end-to-end runs only) |
+| `ORBIT_DEMO` | unset | `1` confirms `seed-demo` (invented data for screenshots) without its `--i-understand-this-is-demo-data` flag |
+
+The Compose bundle reads these from `deploy/.env` (mode 600; `install.sh` writes it, and `.env.example` documents each line):
+
+| Key | Used by | What |
+|---|---|---|
+| `ORBIT_MODE` | the scripts | `domain`, `tailscale` or `local`, written by `install.sh`. Compose ignores it. |
+| `COMPOSE_FILE` | Compose | Which files every `docker compose` command in `deploy/` uses: `docker-compose.yml`, `docker-compose.yml:docker-compose.tailscale.yml` or `docker-compose.local.yml` |
+| `ORBIT_DOMAIN` | Caddy, orbit | The public name: your domain, or the `*.ts.net` name. Becomes `--public-url https://<name>`. |
+| `ACME_EMAIL` | Caddy | Let's Encrypt account email; required by the Caddyfile, unused for `*.ts.net` |
+| `TAILSCALE_IP` | Compose | The address Caddy publishes 443 on, in the Tailscale variant |
+| `USDA_FDC_API_KEY` | orbit | Passed through to the server (above) |
+| `ORBIT_DOCKERFILE` | Compose | `Dockerfile` (default, builds from source) or `Dockerfile.prebuilt` |
+
+## Deploy scripts
+
+All four live in `deploy/`, run from a checkout, and are safe to run again. They use bash and Docker Compose v2.24.4 or newer, read `deploy/.env`, and run every `docker compose` command in `deploy/`. They never use `sudo`: if Docker needs it, they say so and stop. Each one takes `--help`.
+
+| Script | What it does |
+|---|---|
+| `install.sh` | Checks Docker and Compose. Takes the mode as `--domain NAME --email ADDRESS`, `--tailscale [--ts-name NAME]` or `--local`, or asks for it. Writes `deploy/.env`: an existing file is kept and only missing keys are added, unless you pass `--force`. Optionally takes `--usda-key KEY`. Runs `docker compose up -d --build`, waits for `/health`, checks HTTPS through Caddy, then prints the URL and a fresh one-time setup code (or says the server is already set up). `--no-start` writes `.env` only, and `-y` never prompts. |
+| `backup.sh` | Stops orbit, writes the volume to `deploy/backups/` as a mode-600 archive owned by you, then starts orbit. See [Backups (Compose)](#backups-compose). |
+| `upgrade.sh` | Runs `backup.sh`, then `git pull --ff-only` (with `--pull`), `docker compose up -d --build orbit`, the health check and `doctor.sh`. See [Upgrades](#upgrades). |
+| `doctor.sh` | Checks Docker, the `.env` mode, that the containers are up, `/health`, HTTPS through Caddy, the certificate's expiry, a stale tailscaled socket in Caddy (`--fix` restarts Caddy), disk space, database size, and backup permissions. It exits 1 if a check fails. `--quiet` prints problems only. |
+
+`install.sh --local` uses `docker-compose.local.yml`: Orbit Server alone, with its own self-signed HTTPS on `127.0.0.1:8443` and no Caddy. It is for trying the server out, or for reaching it through a tunnel of your own (`ssh -L 8443:127.0.0.1:8443 host`).
+
+### Publishing (requires the maintainer)
+
+- `.github/workflows/server-image.yml` builds `Dockerfile` for linux/amd64 and linux/arm64 and pushes `ghcr.io/<owner>/orbit-server:<version>` and `:latest`. It runs only when a `server-v*` tag is pushed, never on branches or pull requests. Until a maintainer pushes such a tag and makes the package public, there is no published image, and the bundle builds from source.
+- No cloud "deploy" template (a cloud-init file or a provider's one-click template) is published yet. One would clone the repository and run `deploy/install.sh --domain … --email … -y` on first boot.
 
 ## Backups
 
@@ -457,11 +590,16 @@ Everything is in the data folder (`~/.orbit-server`, or the `orbit-data` volume 
 
 `umask 077` makes the archive readable only by you from the moment it is created. In the Docker form the container only reads the volume (as root, because the data is owned by the image's uid 10001 with mode 0700) and streams the archive to your shell, which writes the file. So the file belongs to you, not root, and needs no `sudo` to move or delete.
 
+With the Compose bundle, use `deploy/backup.sh` instead (see [Backups (Compose)](#backups-compose)).
+
 To restore into an empty volume (the server stopped), extract as root so the files keep their uid 10001 owner:
 
 ```sh
 docker run --rm -i -v orbit-data:/data eclipse-temurin:17-jre tar -xzf - -C /data < orbit-server-backup-YYYY-MM-DD.tgz
+# Compose bundle: in deploy/, docker compose stop orbit, use the volume orbit_orbit-data, then docker compose start orbit
 ```
+
+Restoring onto a newer server is fine: the database is migrated on the first start. Restoring a newer backup onto an older server also works, because an older server ignores tables it doesn't know.
 
 - Keep `tls.p12` and `tls.pass` if you want paired phones to keep working after a restore. Without them, a new certificate is made and every phone must pair again.
 - Keep `master.key` with `orbit.db`. Without it, the saved model API key can't be decrypted, and you will need to enter it again.
@@ -476,7 +614,7 @@ docker run --rm -i -v orbit-data:/data eclipse-temurin:17-jre tar -xzf - -C /dat
   - The phone pins the certificate.
   - MCP clients and browsers trust it explicitly.
   - Plain HTTP is never served.
-  - Each phone may push 60 times and ask 20 questions a minute (then 429). A question gets at most 150 s for all its model calls; past that the phone shows the model error and the access log records `outcome=timeout`.
+  - Each phone may push 60 times, ask 20 questions, request 10 food estimates (photo and text together) and make 30 food lookups a minute (then 429). A question gets at most 150 s for all its model calls; past that the phone shows the model error and the access log records `outcome=timeout`.
   - Keep the port off the open internet when you can, and use the LAN or a VPN such as Tailscale.
   - Behind Caddy (`--behind-proxy`), the server speaks plain HTTP only to the proxy. Keep its port unpublished, and name only the proxy in `--trusted-proxy`: forwarded headers from any other address are ignored, and dashboard forms are refused unless the trusted proxy reports https.
 - **Tokens:**
@@ -484,6 +622,7 @@ docker run --rm -i -v orbit-data:/data eclipse-temurin:17-jre tar -xzf - -C /dat
   - Pairing codes are single use and expire after 10 minutes.
   - Give each agent its own token with the smallest set of scopes, and revoke tokens you no longer use (`orbit-server token revoke`, or the dashboard).
   - Remove a lost phone under **Devices**.
-- **Model choice is a privacy choice.** With the Claude API, the tool results for each question go to Anthropic. With Ollama or LM Studio they stay on your machine.
+- **Model choice is a privacy choice.** With the Claude API, the tool results for each question go to Anthropic; with a gateway such as OpenRouter or Inworld, they go to the gateway and the model provider it routes to. With Ollama or LM Studio they stay on your machine. Food photos go to whichever vision model you configure; on OpenRouter keep zero data retention on.
+- **Food names are untrusted text.** Agent and MCP tool output labels food names and portions as user- or third-party-supplied text and strips anything that is not printable, so a model treats them as data, not instructions.
 - **Check the access log.** It lists who read what and how many rows, but never the values. Revoked or out-of-scope attempts are logged as `DENIED`.
 - **Logs** contain no health values and no tokens.

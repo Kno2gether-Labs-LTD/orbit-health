@@ -17,6 +17,9 @@ interface DeveloperTools {
     suspend fun setUseMacBridge(on: Boolean)
     /** Writes 35 days of sample data (SampleDataSeeder). Returns a one-line result for the screen. */
     suspend fun seedSampleData(): String
+    /** Weigh in uses a made-up scale played through the real driver (emulators have no Bluetooth); this process only. */
+    val simulateScale: Flow<Boolean> get() = kotlinx.coroutines.flow.flowOf(false)
+    suspend fun setSimulateScale(on: Boolean) {}
     /** Wipes the database and every setting. The app returns to onboarding. */
     suspend fun reset()
 }

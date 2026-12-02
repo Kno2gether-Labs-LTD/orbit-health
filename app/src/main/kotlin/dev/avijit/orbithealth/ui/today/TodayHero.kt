@@ -388,7 +388,7 @@ private fun BoxScope.ActivityContent(state: TodayUiState, pageOffset: () -> Floa
     val fmt = remember { NumberFormat.getIntegerInstance(Locale.US) }
     // Sized once for the final count so 10,000+ stays inside the 220dp arc (tokens §4 hero: the numeral box sits 50dp
     // below the circle's top, where the arc is ~196dp across).
-    val numeralStyle = rememberFittedStyle(fmt.format(steps), OrbitTypography.NumXl, HeroDefaults.NumeralMaxWidth, minSp = 48f)
+    val numeralStyle = rememberFittedStyle(fmt.format(steps), OrbitTypography.NumXl, HeroDefaults.NumeralMaxWidth, minSp = 40f)
     ArcBlock(
         HeroMetric.ACTIVITY,
         fraction = fraction,

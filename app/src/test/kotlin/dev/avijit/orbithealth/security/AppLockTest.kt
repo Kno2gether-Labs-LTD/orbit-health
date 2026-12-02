@@ -113,4 +113,31 @@ class AppLockTest {
         lock.onForegrounded()
         assertTrue(lock.locked.value)
     }
+
+    @Test fun ringFreeUsersAreLockedOnceOnboarded() {
+        val none = dev.avijit.orbithealth.prefs.SettingsSnapshot()
+        assertFalse(lockOnboarded(none))
+        assertTrue(lockOnboarded(none.copy(onboarded = true)))
+        assertTrue(lockOnboarded(none.copy(ringAddress = "AA:BB")))
+    }
+
+    @Test fun aFreshUserWhoTapsFinishLaterIsBehindTheLock() = runTest {
+        // Fresh install, nothing stored: Welcome is never locked.
+        val fresh = dev.avijit.orbithealth.prefs.SettingsSnapshot()
+        assertFalse(lockOnboarded(fresh))
+        prefs.value = prefs.value.copy(onboarded = lockOnboarded(fresh))
+        val lock = lock()
+        assertFalse(lock.locked.value)
+        // Finish later: Today is reachable, so the lock counts it as onboarded.
+        val later = fresh.copy(onboardingPostponed = true)
+        assertTrue(lockOnboarded(later))
+        prefs.value = prefs.value.copy(onboarded = lockOnboarded(later))
+        runCurrent()
+        assertFalse(lock.locked.value) // counts as an unlock, like finishing
+        lock.onBackgrounded()
+        clock.advance(61)
+        lock.onForegrounded()
+        assertTrue(lock.locked.value) // the lock engages
+        assertTrue(lockOnboarded(fresh.copy(onboardingVersion = 2)))
+    }
 }

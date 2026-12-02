@@ -146,7 +146,7 @@ class McpServer(private val deps: ServerDeps) {
         const val LATEST_VERSION = "2025-11-25"
         val SUPPORTED_VERSIONS = listOf("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
         const val SERVER_NAME = "orbit-server"
-        const val SERVER_VERSION = "0.1.0"
+        const val SERVER_VERSION = "0.9.0"
 
         const val PARSE_ERROR = -32700
         const val INVALID_REQUEST = -32600
@@ -158,9 +158,10 @@ class McpServer(private val deps: ServerDeps) {
         const val RATE_LIMITED = -32000
 
         private const val INSTRUCTIONS =
-            "Read-only access to the user's Orbit Health ring data (heart rate, HRV, SpO2, sleep, activity, stress). " +
+            "Read-only access to the user's Orbit Health ring data (heart rate, HRV, SpO2, sleep, activity, stress) and, when " +
+                "granted, weight and body composition, the food log, goals and streaks, and the night-breathing summary. " +
                 "Only the metric groups this token was granted are visible; every call is logged for the user. " +
-                "Blood pressure and stress are estimates. Do the maths with the tools, not by hand."
+                "Blood pressure, stress, body composition and kcal targets are estimates; breathing data is never a diagnosis. Do the maths with the tools, not by hand."
 
         fun result(id: JsonElement, result: JsonObject) = buildJsonObject {
             put("jsonrpc", "2.0"); put("id", id); put("result", result)

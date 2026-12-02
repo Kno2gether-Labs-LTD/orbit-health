@@ -11,7 +11,8 @@ import kotlinx.serialization.json.JsonPrimitive
 /** One turn of a provider-neutral conversation. */
 sealed interface Msg {
     data class System(val text: String) : Msg
-    data class User(val text: String) : Msg
+    /** [images]: photos sent with the text (vision models only). */
+    data class User(val text: String, val images: List<ImagePart> = emptyList()) : Msg
 
     /**
      * A model turn. [raw] is the provider's own content as received (e.g. Anthropic content blocks with thinking
@@ -23,6 +24,14 @@ sealed interface Msg {
 }
 
 data class ToolCall(val id: String, val name: String, val args: JsonObject)
+
+/** An image for a vision model, base64 without a data-URL prefix. [toString] never shows the bytes. */
+data class ImagePart(val mediaType: String, val base64: String) {
+    override fun toString() = "ImagePart($mediaType, ${base64.length} chars)"
+}
+
+/** Ask for a JSON reply matching [schema] (structured output where the provider supports it). */
+data class OutputFormat(val name: String, val schema: JsonObject)
 
 /** A tool the model may call; [parameters] is a JSON Schema object. */
 data class ToolSpec(val name: String, val description: String, val parameters: JsonObject)
@@ -46,13 +55,40 @@ interface ModelProvider {
     val model: String
 
     suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>): ModelReply
+
+    /**
+     * A reply in [format] (structured JSON) when the provider supports it; providers that do not, or that refuse the
+     * format, answer as plain [chat] and the caller validates the text.
+     */
+    suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>, format: OutputFormat?): ModelReply = chat(messages, tools)
 }
 
 /**
  * A provider call failed (HTTP error, network, unparseable reply). The message is safe to log: it never contains
  * the response body, request content or API key, only a status code or an exception type.
  */
-class ProviderException(message: String) : RuntimeException(message)
+class ProviderException(message: String, val kind: Kind = Kind.OTHER) : RuntimeException(message) {
+    enum class Kind {
+        /** The request timed out. */
+        TIMEOUT,
+        /** The provider refused an image: the model has no vision. */
+        NO_VISION,
+        OTHER,
+    }
+
+    companion object {
+        /**
+         * The exception for a failed HTTP reply. [body] is inspected (never logged or kept) only to tell a model without
+         * vision from other errors when the request carried [hadImage].
+         */
+        fun http(status: Int, body: String, hadImage: Boolean): ProviderException {
+            val b = body.take(4_000).lowercase()
+            val noVision = hadImage && status in 400..422 &&
+                listOf("image", "vision", "multimodal", "modalit").any { it in b }
+            return ProviderException("HTTP $status from provider", if (noVision) Kind.NO_VISION else Kind.OTHER)
+        }
+    }
+}
 
 /** Builds a provider for the configured settings. Tests substitute their own. */
 fun interface ProviderFactory {
@@ -80,8 +116,9 @@ object ProviderHttp {
         throw e
     } catch (e: kotlinx.coroutines.CancellationException) {
         // Ktor's request timeout is a CancellationException subclass; a real cancellation is rethrown as is.
-        if (e::class.simpleName?.contains("Timeout") == true) throw ProviderException("provider timed out") else throw e
+        if (e::class.simpleName?.contains("Timeout") == true) throw ProviderException("provider timed out", ProviderException.Kind.TIMEOUT) else throw e
     } catch (e: Exception) {
+        if (e::class.simpleName?.contains("Timeout") == true) throw ProviderException("provider timed out", ProviderException.Kind.TIMEOUT)
         throw ProviderException("provider request failed: ${e::class.simpleName}")
     }
 }

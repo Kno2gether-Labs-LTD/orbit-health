@@ -30,7 +30,7 @@ import org.junit.Test
 class AgentSyncViewModelTest {
     private val now = Instant.parse("2026-11-06T09:00:00Z")
     private val clock = Clock.fixed(now, ZoneOffset.UTC)
-    private val home = ServerInfo("https://orbit.home.lan:8443", "Home Mac", "ab".repeat(32), "d1", Scope.entries.toSet())
+    private val home = ServerInfo("https://orbit.home.lan:8443", "Home Mac", "ab".repeat(32), "d1", Scope.PAIRING_DEFAULT)
 
     private inner class Fake {
         val paired = MutableStateFlow<ServerInfo?>(null)
@@ -72,14 +72,14 @@ class AgentSyncViewModelTest {
         val s = vm.state.value
         assertTrue(s.loaded)
         assertNull(s.server)
-        assertEquals("every group is shared unless you switch it off", Scope.entries.toSet(), s.scopes)
+        assertEquals("every group is shared unless you switch it off", Scope.PAIRING_DEFAULT, s.scopes)
 
         vm.toggleScope(Scope.PROFILE, false)
         runCurrent()
         assertTrue("no server call before pairing", f.scopeCalls.isEmpty())
         vm.pair("  orbit://pair?u=x  ")
         runCurrent()
-        assertEquals(listOf("orbit://pair?u=x" to (Scope.entries.toSet() - Scope.PROFILE)), f.pairCalls)
+        assertEquals(listOf("orbit://pair?u=x" to (Scope.PAIRING_DEFAULT - Scope.PROFILE)), f.pairCalls)
         assertEquals(home.name, vm.state.value.server?.name)
         assertNull(vm.state.value.notice)
         assertNull(vm.state.value.busy)
@@ -90,13 +90,13 @@ class AgentSyncViewModelTest {
         val vm = vm(f)
         vm.toggleScope(Scope.SLEEP, false)
         runCurrent()
-        assertEquals(listOf(Scope.entries.toSet() - Scope.SLEEP), f.scopeCalls)
-        assertEquals(Scope.entries.toSet() - Scope.SLEEP, vm.state.value.scopes)
+        assertEquals(listOf(Scope.PAIRING_DEFAULT - Scope.SLEEP), f.scopeCalls)
+        assertEquals(Scope.PAIRING_DEFAULT - Scope.SLEEP, vm.state.value.scopes)
 
         vm.toggleScope(Scope.SLEEP, true)
         runCurrent()
-        assertEquals(Scope.entries.toSet(), f.scopeCalls.last())
-        assertEquals(Scope.entries.toSet(), vm.state.value.scopes)
+        assertEquals(Scope.PAIRING_DEFAULT, f.scopeCalls.last())
+        assertEquals(Scope.PAIRING_DEFAULT, vm.state.value.scopes)
     }
 
     @Test fun scopeToggleShowsThePendingChoiceThenFallsBackToWhatIsStoredOnFailure() = runTest {
@@ -109,10 +109,10 @@ class AgentSyncViewModelTest {
         runCurrent()
         vm.toggleScope(Scope.HEART, false)
         runCurrent()
-        assertEquals("the switch moves at once", Scope.entries.toSet() - Scope.HEART, vm.state.value.scopes)
+        assertEquals("the switch moves at once", Scope.PAIRING_DEFAULT - Scope.HEART, vm.state.value.scopes)
         gate.complete(Unit)
         runCurrent()
-        assertEquals("then shows what the phone really holds", Scope.entries.toSet(), vm.state.value.scopes)
+        assertEquals("then shows what the phone really holds", Scope.PAIRING_DEFAULT, vm.state.value.scopes)
         assertEquals(AgentSyncCopy.UNREACHABLE, vm.state.value.notice)
     }
 
@@ -252,15 +252,15 @@ class AgentSyncViewModelTest {
         vm.toggleScope(Scope.HEART, false)
         vm.toggleScope(Scope.SLEEP, false)
         runCurrent()
-        assertEquals("the second tap keeps the first", Scope.entries.toSet() - Scope.HEART - Scope.SLEEP, vm.state.value.scopes)
+        assertEquals("the second tap keeps the first", Scope.PAIRING_DEFAULT - Scope.HEART - Scope.SLEEP, vm.state.value.scopes)
         assertEquals("one update at a time", 1, f.scopeCalls.size)
         gate.complete(Unit)
         runCurrent()
         assertEquals(
-            listOf(Scope.entries.toSet() - Scope.HEART, Scope.entries.toSet() - Scope.HEART - Scope.SLEEP),
+            listOf(Scope.PAIRING_DEFAULT - Scope.HEART, Scope.PAIRING_DEFAULT - Scope.HEART - Scope.SLEEP),
             f.scopeCalls,
         )
-        assertEquals(Scope.entries.toSet() - Scope.HEART - Scope.SLEEP, vm.state.value.scopes)
+        assertEquals(Scope.PAIRING_DEFAULT - Scope.HEART - Scope.SLEEP, vm.state.value.scopes)
     }
 
     @Test fun pairingNeedsAtLeastOneScope() = runTest {
@@ -283,5 +283,31 @@ class AgentSyncViewModelTest {
         vm.pair("orbit://pair?z")
         runCurrent()
         assertEquals(setOf(Scope.SLEEP), f.pairCalls.single().second)
+    }
+
+    @Test fun optInGroupsAreOffAndOnlyOfferedOncePaired() = runTest {
+        val f = Fake()
+        val vm = vm(f)
+        vm.toggleScope(Scope.BODY, true)
+        runCurrent()
+        assertTrue("body is not part of pairing", Scope.BODY !in vm.state.value.scopes)
+        vm.pair("orbit://pair?u=x")
+        runCurrent()
+        assertEquals(Scope.PAIRING_DEFAULT, f.pairCalls.single().second)
+    }
+
+    @Test fun grantingANewGroupAsksTheServerAndAnOldServerIsExplained() = runTest {
+        val f = Fake().apply { paired.value = home }
+        val vm = vm(f)
+        vm.toggleScope(Scope.NUTRITION, true)
+        runCurrent()
+        assertEquals(Scope.PAIRING_DEFAULT + Scope.NUTRITION, f.scopeCalls.single())
+        assertTrue(Scope.NUTRITION in vm.state.value.scopes)
+
+        f.scopesResult = { throw dev.avijit.orbithealth.server.ScopeUnsupported() }
+        vm.toggleScope(Scope.BODY, true)
+        runCurrent()
+        assertTrue(Scope.BODY !in vm.state.value.scopes)
+        assertEquals(AgentSyncCopy.SERVER_TOO_OLD, vm.state.value.notice)
     }
 }

@@ -54,12 +54,12 @@ data class Licence(val name: String, val use: String, val licence: String, val c
 
 val Licences = listOf(
     Licence(
-        name = "Fraunces", use = "Typeface", licence = "SIL Open Font License 1.1",
-        copyright = "Copyright 2018 The Fraunces Project Authors", text = R.raw.fraunces_ofl,
+        name = "Unbounded", use = "Typeface (display)", licence = "SIL Open Font License 1.1",
+        copyright = "Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)", text = R.raw.unbounded_ofl,
     ),
     Licence(
-        name = "Manrope", use = "Typeface", licence = "SIL Open Font License 1.1",
-        copyright = "Copyright 2018 The Manrope Project Authors", text = R.raw.manrope_ofl,
+        name = "Inter", use = "Typeface (text)", licence = "SIL Open Font License 1.1",
+        copyright = "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)", text = R.raw.inter_ofl,
     ),
     Licence(
         name = "Haze", use = "Glass blur", licence = "Apache License 2.0",

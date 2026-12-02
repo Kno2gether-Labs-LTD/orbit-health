@@ -145,7 +145,7 @@ class ServerSyncTest {
         val info = server.pair(link())
         assertEquals("Home Mac", info.name)
         assertEquals(pin, info.fingerprint)
-        assertEquals(Scope.entries.toSet(), info.scopes)
+        assertEquals(Scope.PAIRING_DEFAULT, info.scopes)
 
         // Stored sealed: the token is not on disk in plaintext, and a fresh store (a new process) reads it back.
         val raw = File(dir, "server.bin").readBytes().toString(Charsets.ISO_8859_1)

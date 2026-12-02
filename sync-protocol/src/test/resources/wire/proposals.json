@@ -1,0 +1,15 @@
+{
+  "today": "2026-11-23",
+  "note": "Shared contract fixture: each server proposal payload as ProposalRules.build emits it (server test) and as the phone must accept it (app test). Synthetic.",
+  "proposals": [
+    {"kind": "SWAP_SESSION", "summary": "Swap Wednesday and Thursday", "payload": {"fromDate": "2026-11-25", "toDate": "2026-11-26"}},
+    {"kind": "REPLACE_EXERCISE", "summary": "Try wall sits instead", "payload": {"sessionId": "s1", "fromId": "bodyweight_squat", "toId": "wall_sit"}},
+    {"kind": "CHANGE_LOAD", "summary": "A little heavier", "payload": {"exerciseId": "db_goblet_squat", "loadKg": 12.5}},
+    {"kind": "ADD_REST_DAY", "summary": "Rest on Wednesday", "payload": {"date": "2026-11-25"}},
+    {"kind": "MOVE_MEAL", "summary": "Salad for lunch tomorrow", "payload": {"date": "2026-11-24", "meal": "lunch", "mealTemplateId": "chicken_salad"}},
+    {"kind": "REMEMBER_FACT", "summary": "Remember that Sam trains before work", "payload": {"text": "Trains before work"}},
+    {"kind": "UPDATE_KIT", "summary": "Add Treadmill to Home?", "payload": {"placeId": "home", "placeKind": "HOME", "add": ["treadmill", "kettlebell", "custom:peloton_tread"], "remove": ["band"]}},
+    {"kind": "ADD_TREADMILL_SESSION", "summary": "A brisk treadmill walk on Wednesday?", "payload": {"date": "2026-11-25", "programmeId": "brisk_intervals_25"}},
+    {"kind": "REPLACE_PROGRAM", "summary": "A new plan", "payload": {"program": {"id": "sam_plan", "templateId": "home_no_kit", "name": "Sam's plan", "startDate": "2026-11-23", "weeks": 6, "sessions": [{"id": "s1", "name": "Full body", "dayOfWeek": 3, "where": "HOME", "items": [{"exerciseId": "bodyweight_squat", "sets": 3, "reps": "8-12", "restSec": 60}, {"exerciseId": "push_up", "sets": 3, "reps": "8-12", "restSec": 60}, {"exerciseId": "glute_bridge", "sets": 3, "reps": "10", "restSec": 60}]}], "version": 1}}}
+  ]
+}

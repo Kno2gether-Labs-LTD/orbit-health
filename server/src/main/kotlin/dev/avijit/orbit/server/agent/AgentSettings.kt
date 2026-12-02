@@ -18,8 +18,9 @@ enum class ProviderKind(val wire: String) {
 }
 
 /** The configured model. [toString] never shows the key. */
-data class ProviderConfig(val kind: ProviderKind, val baseUrl: String?, val model: String, val apiKey: String?) {
-    override fun toString() = "ProviderConfig(kind=${kind.wire}, baseUrl=$baseUrl, model=$model, apiKey=${if (apiKey == null) "none" else "***"})"
+/** The configured model. [zdr]: OpenRouter zero data retention (`provider.zdr`). [toString] never shows the key. */
+data class ProviderConfig(val kind: ProviderKind, val baseUrl: String?, val model: String, val apiKey: String?, val zdr: Boolean = false) {
+    override fun toString() = "ProviderConfig(kind=${kind.wire}, baseUrl=$baseUrl, model=$model, zdr=$zdr, apiKey=${if (apiKey == null) "none" else "***"})"
 }
 
 /**
@@ -60,12 +61,40 @@ class AgentSettings(private val store: Store, private val masterKey: MasterKey?,
             }
         }
         val model = store.getSetting(MODEL) ?: return null
-        val cfg = ProviderConfig(kind, store.getSetting(BASE_URL), model, apiKey)
+        val baseUrl = store.getSetting(BASE_URL)
+        val cfg = ProviderConfig(kind, baseUrl, model, apiKey, zdr = kind == ProviderKind.OPENAI_COMPAT && isOpenRouter(baseUrl) && zdrWanted())
         if (kind == ProviderKind.ANTHROPIC && cfg.apiKey.isNullOrBlank()) return null
         return cfg
     }
 
     fun hasApiKey(): Boolean = store.getSetting(API_KEY) != null
+
+    /** The config for photo estimates: [load] with the vision model when one is set (else the chat model). */
+    fun loadVision(): ProviderConfig? = load()?.let { c -> visionModel()?.let { c.copy(model = it) } ?: c }
+
+    /** The separate vision model, or null to use the chat model. */
+    fun visionModel(): String? = store.getSetting(VISION_MODEL)?.takeIf { it.isNotBlank() }
+
+    /**
+     * The admin's zero-data-retention choice. Only OpenRouter hosts use it. New setups start with it on ([save] stores
+     * "1" for a first provider); a provider saved before this setting existed has none stored and stays off, so a chat
+     * that already works is never broken by the upgrade.
+     */
+    fun zdrWanted(): Boolean = store.getSetting(ZDR) == "1"
+
+    /** What the dashboard's switch shows: on for a server with no provider yet, else the stored choice. */
+    fun zdrShown(): Boolean = if (store.getSetting(PROVIDER) == null && store.getSetting(ZDR) == null) true else zdrWanted()
+
+    /**
+     * Saves the photo-estimate options: [visionModel] (blank: use the chat model) and [zdr] (OpenRouter's zero data
+     * retention, for chat and photos alike). Throws [IllegalArgumentException] for an invalid model name.
+     */
+    fun saveVision(visionModel: String?, zdr: Boolean) {
+        val m = visionModel?.trim().orEmpty()
+        require(m.length <= 200 && m.none { it.isISOControl() }) { "invalid vision model name" }
+        if (m.isEmpty()) store.deleteSetting(VISION_MODEL) else store.putSetting(VISION_MODEL, m)
+        store.putSetting(ZDR, if (zdr) "1" else "0")
+    }
 
     /** Why the stored provider is not used even though one is saved (for a dashboard notice), or null. */
     fun loadRefusal(): String? {
@@ -111,6 +140,8 @@ class AgentSettings(private val store: Store, private val masterKey: MasterKey?,
             (masterKey ?: throw IllegalStateException("no master key loaded")).encrypt(keyAfter)
         } else null
 
+        // First provider on this server: zero data retention starts on. A provider from before the setting existed: off.
+        if (store.getSetting(ZDR) == null) store.putSetting(ZDR, if (store.getSetting(PROVIDER) == null) "1" else "0")
         store.putSetting(PROVIDER, kind.wire)
         store.putSetting(MODEL, when {
             m.isNotEmpty() -> m
@@ -126,7 +157,7 @@ class AgentSettings(private val store: Store, private val masterKey: MasterKey?,
     }
 
     fun clear() {
-        for (k in listOf(PROVIDER, BASE_URL, MODEL, API_KEY)) store.deleteSetting(k)
+        for (k in listOf(PROVIDER, BASE_URL, MODEL, API_KEY, VISION_MODEL, ZDR)) store.deleteSetting(k)
     }
 
     /** True when the stored provider is [kind] and, for openai_compat, its base URL has the same scheme, host and port. */
@@ -173,7 +204,19 @@ class AgentSettings(private val store: Store, private val masterKey: MasterKey?,
             val b = addr.address
             return addr is java.net.Inet6Address && (b[0].toInt() and 0xFE) == 0xFC
         }
+        /** openrouter.ai or a subdomain of it: the hosts that understand `provider.zdr`. */
+        fun isOpenRouter(url: String?): Boolean {
+            val host = try { URI(url ?: return false).host?.lowercase() } catch (e: Exception) { null } ?: return false
+            return host == "openrouter.ai" || host.endsWith(".openrouter.ai")
+        }
+
         const val SCRIPTED_ENV = "ORBIT_SCRIPTED_AGENT"
+        const val VISION_MODEL = "agent.vision_model"
+        const val ZDR = "agent.zdr"
+
+        /** Shown when a model call fails while zero data retention is on: it may be the cause. */
+        const val ZDR_HINT = "Zero data retention is on (dashboard › Agent). The model may have no endpoint that keeps nothing: " +
+            "switch \"Zero data retention\" off, or choose another model."
         const val PROVIDER = "agent.provider"
         const val BASE_URL = "agent.base_url"
         const val MODEL = "agent.model"
@@ -185,7 +228,7 @@ class AgentSettings(private val store: Store, private val masterKey: MasterKey?,
 class DefaultProviderFactory(private val http: () -> HttpClient, private val clock: Clock, private val zone: ZoneId) : ProviderFactory {
     override fun create(config: ProviderConfig): ModelProvider = when (config.kind) {
         ProviderKind.ANTHROPIC -> AnthropicProvider(http(), config.apiKey!!, config.model)
-        ProviderKind.OPENAI_COMPAT -> OpenAiCompatProvider(http(), config.baseUrl!!, config.model, config.apiKey)
+        ProviderKind.OPENAI_COMPAT -> OpenAiCompatProvider(http(), config.baseUrl!!, config.model, config.apiKey, config.zdr)
         ProviderKind.SCRIPTED -> ScriptedProvider(clock, zone)
     }
 }

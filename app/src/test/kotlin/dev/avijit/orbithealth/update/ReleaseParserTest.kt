@@ -81,9 +81,34 @@ class ReleaseParserTest {
         assertTrue(SemVer.parse("1.0.0")!! > SemVer.parse("0.99.99")!!)
         assertTrue(SemVer.parse("0.6.1")!! > SemVer.parse("0.6.0")!!)
         assertEquals("0.7.1", SemVer(0, 7, 1).toString())
-        for (bad in listOf("", "v", "1", "1.2.3.4", "1.x.0", "-1.0.0", "1.2.3-beta", "1..2", " 1.2.3", "99999999999.0.0")) {
+        for (bad in listOf("", "v", "1", "1.2.3.4", "1.x.0", "-1.0.0", "1..2", " 1.2.3", "99999999999.0.0")) {
             assertNull(bad, SemVer.parse(bad))
         }
+    }
+
+    @Test fun preReleasesParseAndSortBelowTheirRelease() {
+        val alpha1 = SemVer.parse("0.8.0-alpha1")!!
+        assertEquals(SemVer(0, 8, 0, "alpha1"), alpha1)
+        assertEquals("0.8.0-alpha1", alpha1.toString())
+        assertTrue(alpha1 < SemVer.parse("0.8.0")!!)
+        assertTrue(SemVer.parse("0.8.0")!! < SemVer.parse("0.8.1")!!)
+        assertTrue(alpha1 > SemVer.parse("0.7.9")!!)
+        assertTrue(alpha1 < SemVer.parse("0.8.0-alpha2")!!)
+        assertTrue(SemVer.parse("0.8.0-alpha")!! < SemVer.parse("0.8.0-alpha.1")!!)
+        assertTrue(SemVer.parse("0.8.0-alpha.2")!! < SemVer.parse("0.8.0-alpha.10")!!)
+        assertTrue(SemVer.parse("0.8.0-1")!! < SemVer.parse("0.8.0-alpha")!!)
+        assertTrue(SemVer.parse("0.8.0-beta")!! > alpha1)
+        assertNull(SemVer.parse("0.8.0-"))
+        assertNull(SemVer.parse("0.8.0-al pha"))
+    }
+
+    @Test fun aPreReleaseBuildIsOfferedItsReleaseAndLater() {
+        val r = ReleaseParser.parse(release())!! // v0.7.1
+        assertTrue(UpdateDecision.of(r, "0.7.1-alpha1") is UpdateDecision.Available)
+        assertTrue(UpdateDecision.of(r, "0.8.0-alpha1") is UpdateDecision.UpToDate)
+        val newer = r.copy(version = SemVer(0, 8, 0))
+        assertTrue(UpdateDecision.of(newer, "0.8.0-alpha1") is UpdateDecision.Available)
+        assertTrue(UpdateDecision.of(newer, "0.8.0") is UpdateDecision.UpToDate)
     }
 
     @Test fun checksumFileGivesTheHexDigest() {

@@ -82,7 +82,7 @@ class HapticsTest {
         }
         rule.onNodeWithText("Today").performClick()
         assertEquals(emptyList<HapticEvent>(), fired)
-        rule.onNodeWithText("Sleep").performClick()
+        rule.onNodeWithText("Plan").performClick()
         assertEquals(listOf(HapticEvent.TabChange), fired)
     }
 

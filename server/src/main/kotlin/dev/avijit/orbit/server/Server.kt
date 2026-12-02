@@ -10,8 +10,17 @@ import dev.avijit.orbit.server.agent.ProviderFactory
 import dev.avijit.orbit.server.agent.ProviderHttp
 import dev.avijit.orbit.server.api.AgentGate
 import dev.avijit.orbit.server.api.agentRoutes
+import dev.avijit.orbit.server.api.coachRoutes
+import dev.avijit.orbit.server.api.momentRoutes
+import dev.avijit.orbit.server.api.proofRoutes
 import dev.avijit.orbit.server.api.dataRoutes
 import dev.avijit.orbit.server.api.mcpRoutes
+import dev.avijit.orbit.server.api.foodRoutes
+import dev.avijit.orbit.server.api.contentRoutes
+import dev.avijit.orbit.server.content.ContentStore
+import dev.avijit.orbit.server.food.FoodEstimator
+import dev.avijit.orbit.server.food.NutrientLookup
+import dev.avijit.orbit.server.food.UsdaFdc
 import io.ktor.http.HttpHeaders
 import io.ktor.server.response.header
 import dev.avijit.orbit.server.api.deviceBearer
@@ -46,6 +55,8 @@ import java.time.ZoneId
 
 @Serializable data class HealthResponse(val ok: Boolean, val fingerprint: String?)
 @Serializable data class ErrorResponse(val error: String)
+/** An error with a [hint] the app shows (e.g. that zero data retention may be the cause). */
+@Serializable data class HintedErrorResponse(val error: String, val hint: String)
 
 private val log = LoggerFactory.getLogger("dev.avijit.orbit.server.Server")
 
@@ -55,6 +66,8 @@ data class Limits(
     val maxSamples: Int = 50_000,
     val maxSleepSessions: Int = 1_000,
     val maxSegments: Int = 50_000,
+    /** Protocol-2 items per ingest (weigh-ins, food entries, completions, streaks, breathing nights together). */
+    val maxExtraItems: Int = 20_000,
     val pairAttemptsPerMinute: Int = 10,
     /** `/v1/agent/ask` per device: bounds model spend if a phone (or a stolen token) loops. */
     val asksPerMinute: Int = 20,
@@ -74,6 +87,31 @@ data class Limits(
     val maxMcpBatch: Int = 10,
     /** Failed dashboard logins per client address (IPv6 by /64) in 15 minutes; successful logins are not counted. */
     val loginFailuresPer15Min: Int = 5,
+    /** `/v1/food/estimate` per device: each one is a paid vision call. */
+    val foodEstimatesPerMinute: Int = 10,
+    /** A ~1.5 MB JPEG as base64 plus the hint. */
+    val maxEstimateBytes: Int = 2_200_000,
+    /** Whole-estimate deadline (the vision call and the USDA lookups), below the phone's timeout. */
+    val estimateTimeoutMs: Long = 90_000,
+    val foodLookupsPerMinute: Int = 30,
+    /** 0.9 coach brain: `/v1/coach/program` and `/v1/coach/review` per device (each may be a model call). */
+    val coachCallsPerMinute: Int = 10,
+    /** 0.9: memory edits, proposal reads and acks per device. */
+    val coachWritesPerMinute: Int = 60,
+    /** A coach context with a large eligible list and template. */
+    val maxCoachBytes: Int = 256 * 1024,
+    /** Model deadline for a coach call; past it the deterministic fallback (or the review rules) answer instead. */
+    val coachTimeoutMs: Long = 120_000,
+    /** 0.9 modes: `/v1/coach/proof` per device per hour (each is a vision call). */
+    val proofsPerHour: Int = 30,
+    /** The proof photo (JPEG) at most; the multipart body may add a little for the meta part. */
+    val maxProofPhotoBytes: Int = 4 * 1024 * 1024,
+    /** Past this the proof is stored unjudged (never a miss) and the phone gets `judged=false`. */
+    val proofTimeoutMs: Long = 20_000,
+    /** 0.9 proactive coach: `/v1/coach/moment` per device per day (each is a model call). */
+    val momentsPerDay: Int = 60,
+    /** Past this the moment is 204 and the phone uses its template. */
+    val momentTimeoutMs: Long = 15_000,
 )
 
 /**
@@ -98,6 +136,8 @@ class ServerDeps(
     val certPem: String? = null,
     /** Set for `run --behind-proxy`: forwarded-header trust and the public URL (pairing then uses trust mode `ca`). */
     val proxy: ProxyMode? = null,
+    /** Food lookups for photo estimates; default: USDA FoodData Central when `USDA_FDC_API_KEY` is set, else none. */
+    nutrientLookup: NutrientLookup? = null,
 ) {
     val pairing = Pairing(store, clock)
     val setupCode = SetupCode(store, clock)
@@ -106,6 +146,10 @@ class ServerDeps(
     val agentTokens = AgentTokens(store, clock)
     private val http by lazy { ProviderHttp.client() }
     val providerFactory: ProviderFactory = providerFactory ?: DefaultProviderFactory({ http }, clock, zone)
+    val nutrientLookup: NutrientLookup? = nutrientLookup
+        ?: env[UsdaFdc.ENV]?.trim()?.takeIf { it.isNotEmpty() }?.let { key -> UsdaFdc({ http }, key) }
+    val foodEstimator = FoodEstimator(this.nutrientLookup)
+    val proofJudge = dev.avijit.orbit.server.food.ProofJudge()
 
     /**
      * The user's zone for local days: [requested] (the phone's zone on this request) when valid, else the zone from the
@@ -141,7 +185,8 @@ fun Application.orbitModule(deps: ServerDeps) {
     install(StatusPages) {
         exception<ApiError> { call, cause ->
             if (cause.status == HttpStatusCode.Unauthorized) call.response.header(HttpHeaders.WWWAuthenticate, "Bearer realm=\"orbit\"")
-            call.respond(cause.status, ErrorResponse(cause.code))
+            val hint = cause.hint
+            if (hint == null) call.respond(cause.status, ErrorResponse(cause.code)) else call.respond(cause.status, HintedErrorResponse(cause.code, hint))
         }
         exception<Throwable> { call, cause ->
             // Only the exception type and path: messages can carry request data (tokens, health values).
@@ -153,6 +198,8 @@ fun Application.orbitModule(deps: ServerDeps) {
     val ingest = Ingest(deps.store, deps.clock, deps.limits)
     val askLimiter = RateLimiter(deps.limits.asksPerMinute, 60_000, deps.clock)
     val ingestLimiter = RateLimiter(deps.limits.ingestsPerMinute, 60_000, deps.clock)
+    val estimateLimiter = RateLimiter(deps.limits.foodEstimatesPerMinute, 60_000, deps.clock)
+    val lookupLimiter = RateLimiter(deps.limits.foodLookupsPerMinute, 60_000, deps.clock)
     val agentGate = AgentGate(deps.agentTokens, deps.accessLog, RateLimiter(deps.limits.agentRequestsPerMinute, 60_000, deps.clock))
     routing {
         get("/health") { call.respond(HealthResponse(ok = true, fingerprint = deps.fingerprint)) }
@@ -165,6 +212,20 @@ fun Application.orbitModule(deps: ServerDeps) {
             ingestRoutes(ingest, deps.limits, ingestLimiter)
             deviceRoutes(deps.store, deps.accessLog)
             agentRoutes(deps, askLimiter)
+            foodRoutes(deps, estimateLimiter, lookupLimiter)
+            contentRoutes(ContentStore.forStore(deps.store))
+        }
+        // 0.9 coach brain (Lane C): its own block, so other lanes' route additions merge cleanly.
+        authenticate(DEVICE_AUTH) {
+            coachRoutes(deps, RateLimiter(deps.limits.coachCallsPerMinute, 60_000, deps.clock))
+        }
+        // 0.9 modes (Lane S): proof judging.
+        authenticate(DEVICE_AUTH) {
+            proofRoutes(deps, RateLimiter(deps.limits.proofsPerHour, 3_600_000, deps.clock))
+        }
+        // 0.9 proactive coach: moment wording.
+        authenticate(DEVICE_AUTH) {
+            momentRoutes(deps, RateLimiter(deps.limits.momentsPerDay, 86_400_000, deps.clock))
         }
     }
 }

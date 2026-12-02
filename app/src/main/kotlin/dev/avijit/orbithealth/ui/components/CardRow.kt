@@ -50,13 +50,14 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import dev.avijit.orbithealth.ui.theme.OrbitPalette
 import dev.avijit.orbithealth.ui.theme.OrbitTypography
 import dev.avijit.orbithealth.ui.theme.lineBox
 
-/** List row text (tokens §3 body: Manrope 500 15/20, ink). */
+/** List row text (tokens §3 body: Inter 500 15/20, ink). */
 val RowStyle = OrbitTypography.Body
 
 /** List cards (tokens §2): 2dp vertical and 18dp horizontal padding around 52dp rows. */
@@ -212,6 +213,8 @@ fun StepperRow(
     last: Boolean = false,
     onDone: () -> Unit = {},
     readOnly: Boolean = false,
+    /** Room for the typed value (a four-digit year needs more than a height). */
+    fieldWidth: Dp = 56.dp,
 ) {
     Column {
         CardRow(first = first) {
@@ -241,7 +244,7 @@ fun StepperRow(
                                 imeAction = if (last) ImeAction.Done else ImeAction.Next,
                             ),
                             keyboardActions = KeyboardActions(onDone = { onDone() }),
-                            modifier = Modifier.width(56.dp).semantics { contentDescription = "$label in $unit" },
+                            modifier = Modifier.width(fieldWidth).semantics { contentDescription = if (unit.isEmpty()) label else "$label in $unit" },
                         )
                     }
                     if (unit.isNotEmpty()) {

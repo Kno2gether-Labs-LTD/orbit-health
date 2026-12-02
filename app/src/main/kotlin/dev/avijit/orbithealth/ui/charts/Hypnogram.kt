@@ -307,7 +307,7 @@ fun StageSplitBar(session: SleepSession, modifier: Modifier = Modifier) {
     }
 }
 
-/** Legend times: Manrope 600 14/18, tabular. */
+/** Legend times: Inter 600 14/18, tabular. */
 private val SplitValue = OrbitTypography.BodyStrong.copy(fontSize = 14.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum")
 
 /** "26m" under an hour, "1h 48m" above (the mockup's legend). */

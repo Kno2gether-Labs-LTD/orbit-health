@@ -113,4 +113,53 @@ class StoreTest {
         }
         Store(file).use { s -> assertEquals("reopening is idempotent", "Asia/Kolkata", s.device("d1")!!.zone) }
     }
+
+    @Test fun v2DatabaseUpgradesToV3WithoutLosingData() = withTempDir { dir ->
+        val file = ServerHome(dir).dbFile
+        Store(file).use { s ->
+            s.insertDevice(device())
+            s.insertSamples(listOf(SampleDto("HEART_RATE", 1_000, 60.0, "HISTORY")), "d1")
+            s.putSetting("server.name", "Sam's Mac")
+        }
+        // Make it look like a v2 database: no protocol-2 tables, user_version 2.
+        java.sql.DriverManager.getConnection("jdbc:sqlite:$file").use { c ->
+            c.createStatement().use { st ->
+                for (t in listOf("weigh_ins", "waist_checkins", "food_entries", "coach_completions", "breathing_nights", "snapshots")) st.execute("DROP TABLE $t")
+                st.execute("PRAGMA user_version = 2")
+            }
+        }
+        Store(file).use { s ->
+            assertEquals(listOf(60.0), s.samples("HEART_RATE", 0, 10_000).map { it.value })
+            assertEquals("Sam's Mac", s.getSetting("server.name"))
+            assertEquals(setOf("heart", "activity"), s.device("d1")!!.scopes)
+            assertEquals(0, s.weighInCount())
+            assertEquals(0, s.foodCount())
+            assertNull(s.snapshot("coach"))
+        }
+        java.sql.DriverManager.getConnection("jdbc:sqlite:$file").use { c ->
+            c.createStatement().use { st -> st.executeQuery("PRAGMA user_version").use { rs -> rs.next(); assertEquals(Store.SCHEMA_VERSION, rs.getInt(1)) } }
+        }
+        assertEquals(Store.SCHEMA_VERSION, 5)
+    }
+
+    @Test fun v3DatabaseGetsPerDeviceKeysWithoutLosingRows() = withTempDir { dir ->
+        val file = ServerHome(dir).dbFile
+        Store(file).use { s ->
+            s.insertDevice(device())
+            s.syncWeighIns("d1", 0, Long.MAX_VALUE, listOf(dev.avijit.orbithealth.sync.WeighInDto(1_000, 72.0)), replace = false)
+        }
+        java.sql.DriverManager.getConnection("jdbc:sqlite:$file").use { c ->
+            c.createStatement().use { st ->
+                for (t in listOf("weigh_ins", "food_entries")) { st.execute("DROP INDEX ${t}_ukey"); st.execute("ALTER TABLE $t DROP COLUMN ukey") }
+                st.execute("PRAGMA user_version = 3")
+            }
+        }
+        Store(file).use { s ->
+            assertEquals(1, s.weighInCount())
+            // The legacy row keeps a unique key, so a phone's uid-keyed upsert never collides with or deletes it by accident.
+            s.syncWeighIns("d1", 0, Long.MAX_VALUE, listOf(dev.avijit.orbithealth.sync.WeighInDto(2_000, 72.5, uid = "sam-weigh-0002")), replace = false)
+            assertEquals(2, s.weighInCount())
+        }
+        assertEquals(5, Store.SCHEMA_VERSION)
+    }
 }

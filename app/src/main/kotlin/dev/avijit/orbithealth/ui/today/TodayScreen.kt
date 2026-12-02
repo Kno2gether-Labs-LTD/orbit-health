@@ -1,6 +1,7 @@
 package dev.avijit.orbithealth.ui.today
 
 import dev.avijit.orbithealth.ui.components.rememberMotionEnabled
+import dev.avijit.orbithealth.ui.theme.OrbitAccent
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.animation.core.RepeatMode
@@ -19,6 +20,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -97,8 +101,27 @@ val CoexistenceCopy = VendorAppCopy.bannerBody("SmartHealth")
 
 private val Gutter = 24.dp
 
+/** From this width Today lays out in two panes (the Fold's inner screen, tablets). */
+val TwoPaneMinWidth = 600.dp
+
+/** Room the floating next-action button takes above the tab bar (52dp pill and its gap). */
+private val PrimaryHeight = 64.dp
+
 @Composable
-fun TodayScreen(vm: TodayViewModel, onOpen: (HeroMetric) -> Unit = {}, onMeasure: () -> Unit = {}) {
+fun TodayScreen(
+    vm: TodayViewModel,
+    onOpen: (HeroMetric) -> Unit = {},
+    onMeasure: () -> Unit = {},
+    setup: (@Composable (Modifier) -> Unit)? = null,
+    plan: (@Composable (Modifier) -> Unit)? = null,
+    primary: (@Composable (Modifier) -> Unit)? = null,
+    headerAction: (@Composable () -> Unit)? = null,
+    top: (@Composable (Modifier) -> Unit)? = null,
+    progress: (@Composable (Modifier) -> Unit)? = null,
+    cards: (@Composable (Modifier) -> Unit)? = null,
+    ringPaired: Boolean = true,
+    ringInvite: (@Composable (Modifier) -> Unit)? = null,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     TodayContent(
@@ -115,11 +138,20 @@ fun TodayScreen(vm: TodayViewModel, onOpen: (HeroMetric) -> Unit = {}, onMeasure
         onOpen = onOpen,
         onMeasure = onMeasure,
         onAnswerEstimate = vm::answer,
+        setup = setup,
+        plan = plan,
+        primary = primary,
+        headerAction = headerAction,
+        top = top,
+        progress = progress,
+        cards = cards,
+        ringPaired = ringPaired,
+        ringInvite = ringInvite,
     )
 }
 
 /**
- * Today, Living Skies (mockups screen-03/04/05): the date and sync line, a Fraunces greeting and the day in a sentence,
+ * Today, Living Skies (mockups screen-03/04/05): the date and sync line, an Unbounded greeting and the day in a sentence,
  * the swipeable hero (Readiness · Sleep · Activity skies), Heart / HRV / SpO₂ mini cards, today's goals as warm progress
  * rows and the stress ribbon. Pull down to sync now. The whole screen is the bottom bar's blur source.
  */
@@ -136,13 +168,31 @@ fun TodayContent(
     onMeasure: () -> Unit = {},
     /** Yes / Adjust / No on an estimated night or nap. */
     onAnswerEstimate: (EstimateAnswer) -> Unit = {},
+    /** The coach's one-time "Your goals" card, above the hero. */
+    setup: (@Composable (Modifier) -> Unit)? = null,
+    /** Today's plan, under the mini cards. */
+    plan: (@Composable (Modifier) -> Unit)? = null,
+    /** The big next-action button, floating above the tab bar within thumb reach. */
+    primary: (@Composable (Modifier) -> Unit)? = null,
+    /** Beside the greeting: the Ask Orbit orb. */
+    headerAction: (@Composable () -> Unit)? = null,
+    /** First under the header: the daily check-in (and What's new, once). */
+    top: (@Composable (Modifier) -> Unit)? = null,
+    /** "Your orbit": streaks and the week, under the plan. */
+    progress: (@Composable (Modifier) -> Unit)? = null,
+    /** The scale and food cards. */
+    cards: (@Composable (Modifier) -> Unit)? = null,
+    /** False: the ring's hero, mini cards, goals and stress give way to [ringInvite]. */
+    ringPaired: Boolean = true,
+    ringInvite: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val pull = rememberPullToRefreshState()
     val scroll = rememberScrollState()
     val pager = rememberPagerState { TodayCopy.HeroPages.size }
     val haze = LocalHazeState.current
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomClear = OrbitBottomBarDefaults.Clearance + max(0.dp, navInset - OrbitBottomBarDefaults.Bottom) + 24.dp
+    val barClear = OrbitBottomBarDefaults.Clearance + max(0.dp, navInset - OrbitBottomBarDefaults.Bottom)
+    val bottomClear = barClear + 24.dp + (if (primary != null) PrimaryHeight else 0.dp)
 
     Box(
         modifier
@@ -165,40 +215,78 @@ fun TodayContent(
                 )
             },
         ) {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Fold inner screen and tablets: you and your plan on the left, the ring's readings on the right.
+            val twoPane = maxWidth >= TwoPaneMinWidth
             Column(Modifier.fillMaxSize().verticalScroll(scroll).statusBarsPadding().padding(bottom = bottomClear)) {
-                Header(state, Modifier.graphicsLayer {
+                Header(state, headerAction, ringPaired, Modifier.graphicsLayer {
                     // The greeting fades out over the first 120dp of scroll.
                     alpha = 1f - (scroll.value / (120.dp.toPx())).coerceIn(0f, 1f)
                 })
-                AnimatedVisibility(state.showCoexistenceBanner, exit = fadeOut() + shrinkVertically()) {
+                AnimatedVisibility(ringPaired && state.showCoexistenceBanner, exit = fadeOut() + shrinkVertically()) {
                     CoexistenceBanner(state.vendorAppName, onUninstall, onDismissBanner, Modifier.padding(start = Gutter, end = Gutter, top = 20.dp))
                 }
-                // Sleep the ring missed: asked about above the hero, where last night's answer is wanted.
-                state.nightSuggestion?.let { s ->
-                    key(s.id) {
-                        NightSuggestionCard(s, onAnswerEstimate, Modifier.padding(start = Gutter, end = Gutter, top = 20.dp).livingEnter(90))
+                val you: @Composable ColumnScope.() -> Unit = {
+                    top?.invoke(Modifier.padding(start = Gutter, end = Gutter, top = 20.dp).livingEnter(60))
+                    // Sleep the ring missed: asked about near the top, where last night's answer is wanted.
+                    state.nightSuggestion?.let { s ->
+                        key(s.id) {
+                            NightSuggestionCard(s, onAnswerEstimate, Modifier.padding(start = Gutter, end = Gutter, top = 20.dp).livingEnter(90))
+                        }
+                    }
+                    state.napSuggestion?.let { s ->
+                        key(s.id) {
+                            NapSuggestionCard(s, onAnswerEstimate, Modifier.padding(start = Gutter, end = Gutter, top = 12.dp).livingEnter(100))
+                        }
+                    }
+                    setup?.invoke(Modifier.padding(start = Gutter, end = Gutter, top = 20.dp).livingEnter(100))
+                    plan?.invoke(Modifier.padding(start = Gutter, end = Gutter, top = 28.dp).livingEnter(160))
+                }
+                val built: @Composable ColumnScope.() -> Unit = {
+                    progress?.invoke(Modifier.padding(start = Gutter, end = Gutter, top = 28.dp).livingEnter(220))
+                    cards?.invoke(Modifier.padding(start = Gutter, end = Gutter, top = 28.dp).livingEnter(260))
+                }
+                val ring: @Composable ColumnScope.() -> Unit = {
+                    if (ringPaired) {
+                        Text(
+                            "From your ring", style = OrbitTypography.H2,
+                            modifier = Modifier.padding(start = Gutter, end = Gutter, top = if (twoPane) 20.dp else 32.dp).semantics { heading() },
+                        )
+                        HeroPager(
+                            state, pager,
+                            scrollPx = { scroll.value },
+                            onOpen = onOpen,
+                            modifier = Modifier.padding(top = 14.dp).livingEnter(120),
+                        )
+                        PlanetDots(
+                            TodayCopy.HeroPages.size, pager.currentPage,
+                            Modifier.align(Alignment.CenterHorizontally).padding(top = 14.dp, bottom = 16.dp).livingEnter(180),
+                        )
+                        Minis(state, onMeasure)
+                        Goals(state, Modifier.padding(start = Gutter, end = Gutter, top = 30.dp).livingEnter(380))
+                        Stress(state, Modifier.padding(start = Gutter, end = Gutter, top = 30.dp).livingEnter(440))
+                    } else {
+                        ringInvite?.invoke(Modifier.padding(start = Gutter, end = Gutter, top = if (twoPane) 20.dp else 28.dp).livingEnter(300))
                     }
                 }
-                state.napSuggestion?.let { s ->
-                    key(s.id) {
-                        NapSuggestionCard(s, onAnswerEstimate, Modifier.padding(start = Gutter, end = Gutter, top = 12.dp).livingEnter(100))
+                if (twoPane) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Column(Modifier.weight(1f)) { you(); built() }
+                        Column(Modifier.weight(1f), content = ring)
                     }
+                } else {
+                    // The ring's sky right after the plan (its readings are the daily "wow"), then what you've built.
+                    you()
+                    ring()
+                    built()
                 }
-                HeroPager(
-                    state, pager,
-                    scrollPx = { scroll.value },
-                    onOpen = onOpen,
-                    modifier = Modifier.padding(top = 20.dp).livingEnter(120),
-                )
-                PlanetDots(
-                    TodayCopy.HeroPages.size, pager.currentPage,
-                    Modifier.align(Alignment.CenterHorizontally).padding(top = 14.dp, bottom = 16.dp).livingEnter(180),
-                )
-                Minis(state, onMeasure)
-                Goals(state, Modifier.padding(start = Gutter, end = Gutter, top = 30.dp).livingEnter(380))
-                Stress(state, Modifier.padding(start = Gutter, end = Gutter, top = 30.dp).livingEnter(440))
+            }
             }
         }
+        primary?.invoke(
+            Modifier.align(Alignment.BottomCenter).padding(start = Gutter, end = Gutter, bottom = barClear - 4.dp)
+                .widthIn(max = OrbitBottomBarDefaults.MaxWidth - 32.dp),
+        )
         // Top scrim (tokens §5): fades in over the first 40dp of scroll so content slides under the status bar.
         val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         Spacer(
@@ -212,15 +300,18 @@ fun TodayContent(
 }
 
 @Composable
-private fun Header(state: TodayUiState, modifier: Modifier) {
+private fun Header(state: TodayUiState, action: (@Composable () -> Unit)?, ringPaired: Boolean, modifier: Modifier) {
     Column(modifier.padding(start = Gutter, end = Gutter, top = 14.dp)) {
         Row(Modifier.fillMaxWidth().livingEnter(0), verticalAlignment = Alignment.CenterVertically) {
             Text(state.dateLabel, style = OrbitTypography.Eyebrow, maxLines = 1, modifier = Modifier.weight(1f).lineBox(OrbitTypography.Eyebrow))
             val dot = if (state.syncing || state.refreshing) OrbitPalette.Good else if (state.syncedAgo.isEmpty()) OrbitPalette.Ink2 else OrbitPalette.Optimal
-            SyncDot(dot, breathing = state.syncing || state.refreshing)
+            // No ring: nothing syncs, so no sync line (it would only say "not synced").
+            if (ringPaired) SyncDot(dot, breathing = state.syncing || state.refreshing)
             Spacer(Modifier.width(7.dp))
-            Text(state.syncLine, style = OrbitTypography.Eyebrow, maxLines = 1, modifier = Modifier.lineBox(OrbitTypography.Eyebrow))
+            if (ringPaired) Text(state.syncLine, style = OrbitTypography.Eyebrow, maxLines = 1, modifier = Modifier.lineBox(OrbitTypography.Eyebrow))
         }
+        Row(verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f)) {
         Text(
             buildAnnotatedString {
                 val name = state.greetingName
@@ -228,13 +319,19 @@ private fun Header(state: TodayUiState, modifier: Modifier) {
                 val at = if (name != null) g.lastIndexOf(name) else -1
                 if (at < 0) append(g) else {
                     append(g.substring(0, at))
-                    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(g.substring(at)) }
+                    withStyle(OrbitAccent) { append(g.substring(at)) }
                 }
             },
             style = OrbitTypography.Greeting,
             modifier = Modifier.padding(top = 10.dp).livingEnter(0).semantics { heading() },
         )
-        Text(state.daySentence, style = OrbitTypography.Lead, modifier = Modifier.padding(top = 8.dp).livingEnter(60))
+        Text(if (ringPaired) state.daySentence else TodayCopy.NO_RING_SENTENCE, style = OrbitTypography.Lead, modifier = Modifier.padding(top = 8.dp).livingEnter(60))
+        }
+        if (action != null) {
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.padding(top = 8.dp).livingEnter(120)) { action() }
+        }
+        }
     }
 }
 

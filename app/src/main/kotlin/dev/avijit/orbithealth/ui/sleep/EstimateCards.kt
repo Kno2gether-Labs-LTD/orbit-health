@@ -135,7 +135,7 @@ object EstimateCopy {
 }
 
 /**
- * The night suggestion on Today (and Sleep): the estimate badge and why, the question in Fraunces, what was measured, and
+ * The night suggestion on Today (and Sleep): the estimate badge and why, the question in Unbounded, what was measured, and
  * Yes · Adjust · No. Adjust opens [AdjustSleepSheet].
  */
 @Composable

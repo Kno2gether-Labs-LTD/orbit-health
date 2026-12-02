@@ -101,6 +101,17 @@ class FakeRingDriver(private val family: FakeFamily) : RingDriver {
     var accept: (MonitoringConfig) -> MonitoringConfig = { it }
     val applied = mutableListOf<MonitoringConfig>()
     val cleared = mutableListOf<HistoryBatch>()
+    /**
+     * What [readBattery] does: null (the default) leaves the base contract's answer (no level between handshakes) and
+     * records nothing; otherwise each call is recorded as "readBattery" and answers with this (it may throw).
+     */
+    var battery: (() -> Int?)? = null
+
+    override suspend fun readBattery(): Int? {
+        val read = battery ?: return super.readBattery()
+        calls += "readBattery"
+        return read()
+    }
 
     override suspend fun handshake(profile: UserProfile): Pair<DeviceInfo, RingCapabilities> {
         calls += "handshake"

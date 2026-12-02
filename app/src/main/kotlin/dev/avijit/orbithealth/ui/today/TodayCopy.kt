@@ -32,6 +32,9 @@ enum class Status(val word: String) { OPTIMAL("Optimal"), GOOD("Good"), ATTENTIO
 
 /** Today's words. Pure functions, so every sentence the screen shows is pinned by a unit test. */
 object TodayCopy {
+    /** Today's line without a ring (0.8: onboarding no longer needs one). */
+    const val NO_RING_SENTENCE = "Your plan, food and check-ins live here. A ring adds sleep and recovery whenever you like."
+
     val HeroPages: List<HeroMetric> = listOf(HeroMetric.READINESS, HeroMetric.SLEEP, HeroMetric.ACTIVITY)
 
     /** Morning before 12, afternoon before 18, evening after. No name: "Good morning." (no comma). */

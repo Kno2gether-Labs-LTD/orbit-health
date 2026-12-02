@@ -359,7 +359,7 @@ class CliTest {
         // "all" grants every scope.
         val (ac, allOut) = cli(home, "token", "create", "--name", "everything", "--scopes", "all", "--host", "localhost")
         assertEquals(allOut, 0, ac)
-        assertTrue(allOut, allOut.contains("activity, heart, profile, sleep, spo2, stress"))
+        assertTrue(allOut, allOut.contains("activity, body, breathing, coach, coach_memory, heart, insights, nutrition, profile, sleep, spo2, stress, training"))
     }
 
     @Test fun certExportWritesThePemWithItsFingerprint() = withTempDir { dir ->

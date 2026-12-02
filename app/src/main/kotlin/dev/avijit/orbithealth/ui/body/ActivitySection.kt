@@ -147,7 +147,7 @@ private fun EmberHero(st: ActivityUiState, modifier: Modifier) {
         )
         Column(Modifier.align(Alignment.TopCenter).padding(top = 96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             // Fitted to the final count so four- and five-digit days clear the 176dp arc's stroke.
-            val numeral = rememberFittedStyle(BodyMath.formatThousands(st.steps), OrbitTypography.NumLg, ActivityNumeralMaxWidth, minSp = 40f)
+            val numeral = rememberFittedStyle(BodyMath.formatThousands(st.steps), OrbitTypography.NumLg, ActivityNumeralMaxWidth, minSp = 34f)
             Text(BodyMath.formatThousands(steps), style = numeral, maxLines = 1, modifier = Modifier.lineBox(OrbitTypography.NumLg))
             if (st.goal > 0) {
                 Text(

@@ -13,7 +13,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import dev.avijit.orbithealth.ui.theme.Manrope
+import dev.avijit.orbithealth.ui.theme.Inter
 import dev.avijit.orbithealth.ui.theme.OrbitColors
 import dev.avijit.orbithealth.ui.theme.OrbitPalette
 import dev.avijit.orbithealth.ui.theme.OrbitTypography
@@ -28,7 +28,7 @@ internal fun smoothPath(points: List<Offset>): Path = Path().apply {
 }
 
 /** Chart caption text style (axis labels, lane names) of the older glass charts. */
-internal val AxisStyle = TextStyle(fontFamily = Manrope, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp, color = OrbitColors.TextPrimary.copy(alpha = 0.45f))
+internal val AxisStyle = TextStyle(fontFamily = Inter, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp, color = OrbitColors.TextPrimary.copy(alpha = 0.45f))
 
 /** Calm empty state laid over a chart's dim track ([message] empty: the track alone). */
 @Composable

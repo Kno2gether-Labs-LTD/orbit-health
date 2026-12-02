@@ -63,7 +63,7 @@ class NetworkLogMigrationTest {
             db.networkLogDao().insert(NetworkLogEntity(atMs = 2, host = "api.github.com", purpose = "update_check", bytesUp = 300, bytesDown = 9000, ok = true))
             assertEquals(10L, db.networkLogDao().bytesUpSince(0).first())
             // Room runs every later step too (2 → 3: sleep_estimates).
-            assertEquals(3, db.openHelper.readableDatabase.version)
+            assertEquals(OrbitDatabase.VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
         }

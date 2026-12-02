@@ -24,7 +24,7 @@ class ServerUnauthorized : ServerException("device token rejected")
 class NoModel : ServerException("no model configured on the server")
 
 /** `/v1/agent/ask` 502: the server's model provider failed. */
-class ModelError : ServerException("the server's model failed")
+class ModelError(val hint: String? = null) : ServerException("the server's model failed")
 
 /** `/v1/agent/ask` 413: the question plus its history is larger than the server accepts; start a new conversation. */
 class AskTooLarge : ServerException("question and history too large")
@@ -32,8 +32,23 @@ class AskTooLarge : ServerException("question and history too large")
 /** 429: too many requests; try again shortly. */
 class RateLimited : ServerException("rate limited")
 
+/** The server's (vision) model refused the photo: it has no vision. */
+class NoVision : ServerException("the server's model can't read images")
+
+/** The server's model took too long. */
+class ModelTimeout : ServerException("the server's model timed out")
+
+/** The server has no food database configured (no USDA key). */
+class NoLookup : ServerException("no food lookup on the server")
+
+/** The server is too old to know a scope (protocol 1 refuses the new ones). */
+class ScopeUnsupported : ServerException("the server doesn't know this scope")
+
 /** No paired server. */
 class NotPaired : ServerException("no Orbit Server paired")
+
+/** A feature the paired server predates (it answered 404), e.g. `/v1/food/estimate-text` before Orbit Server 0.3. */
+class ServerOutdated : ServerException("the server is too old for this")
 
 /** Any other HTTP failure; [code] is the server's `{"error": code}` when it sent one. */
 class ServerHttpError(val status: Int, val code: String?) : ServerException("HTTP $status${code?.let { " ($it)" } ?: ""}")

@@ -6,7 +6,6 @@ import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import dev.avijit.orbithealth.ui.sky.LocalSkyForceFallback
 import android.os.Build
-import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -31,6 +30,7 @@ import dev.avijit.orbithealth.security.LockScreen
 import dev.avijit.orbithealth.sync.SyncService
 import dev.avijit.orbithealth.ui.components.GrainOverlay
 import dev.avijit.orbithealth.ui.components.LivingBackdrop
+import dev.avijit.orbithealth.ui.cycle.SecureFlag
 import dev.avijit.orbithealth.ui.nav.OrbitNavHost
 import dev.avijit.orbithealth.ui.nav.Routes
 import dev.avijit.orbithealth.ui.theme.OrbitTheme
@@ -40,10 +40,45 @@ import kotlinx.coroutines.launch
 
 /** A FragmentActivity because BiometricPrompt (the app lock) needs one. */
 class MainActivity : FragmentActivity() {
+    /** A route a reminder asked to open (validated by [Routes.isOpenable] before use); consumed once. */
+    private val openRoute = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        takeShared(intent, restored = false)
+        dev.avijit.orbithealth.coach.ReminderScheduler.openRouteOf(
+            intent.getStringExtra(dev.avijit.orbithealth.coach.ReminderScheduler.EXTRA_OPEN), intent.flags,
+        )?.let { openRoute.value = it; momentFrom(intent) }
+    }
+
+    /**
+     * Text shared to Orbit (a partner update): taken out of the Intent straight away, held only in memory, and read by
+     * the partner screen once the app is unlocked. Never logged.
+     */
+    private fun takeShared(intent: android.content.Intent?, restored: Boolean) {
+        val text = dev.avijit.orbithealth.ui.cycle.SharedText.take(intent, restored) ?: return
+        (application as OrbitApp).graph.sharedText.value = text
+        openRoute.value = Routes.PARTNER
+    }
+
+    /**
+     * A coach notification: scroll the chat to its moment, and apply a quick reply that needed a screen (a photo,
+     * typing a meal, the plan) before that screen opens.
+     */
+    private fun momentFrom(intent: android.content.Intent) {
+        val graph = (application as OrbitApp).graph
+        val moment = intent.getStringExtra(dev.avijit.orbithealth.coach.moments.AndroidMomentNotifier.EXTRA_MOMENT) ?: return
+        val reply = intent.getStringExtra(dev.avijit.orbithealth.coach.moments.AndroidMomentNotifier.EXTRA_REPLY)
+        if (reply == null) graph.focusMoment.value = moment
+        else graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { graph.coachMoments.answer(moment, reply, fromNotification = true) }
+    }
+
     /** App-open sync trigger: (re)start the sync service once a ring is paired and BT access granted. No prompts here. */
     override fun onStart() {
         super.onStart()
         val graph = (application as OrbitApp).graph
+        // The proactive coach checks for due moments whenever the app opens (as well as every 15 minutes).
+        graph.checkMomentsSoon()
         lifecycleScope.launch {
             val paired = graph.settings.current().ringAddress != null
             val granted = ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.BLUETOOTH_CONNECT) ==
@@ -62,6 +97,17 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         val graph = (application as OrbitApp).graph
+        if (savedInstanceState == null) {
+            openRoute.value = dev.avijit.orbithealth.coach.ReminderScheduler.openRouteOf(
+                intent.getStringExtra(dev.avijit.orbithealth.coach.ReminderScheduler.EXTRA_OPEN), intent.flags,
+            )
+            if (openRoute.value != null) momentFrom(intent)
+        }
+        takeShared(intent, restored = savedInstanceState != null)
+        // A share opened Orbit inside the sending app's task: the text is already in memory, so leave first, then open
+        // the partner screen in Orbit's own task, so no second Orbit stays behind in the other app. A share that started
+        // Orbit as its own task's root stays as it is.
+        if (dev.avijit.orbithealth.ui.cycle.SharedText.handOffAndFinish(this, intent, isTaskRoot)) return
         val lock = graph.appLock
         val unlocker = BiometricUnlocker(this, lock)
         lifecycleScope.launch {
@@ -79,11 +125,11 @@ class MainActivity : FragmentActivity() {
                 // One base gradient behind every route (the Haze source for the bottom bar), so screens cross-fade
                 // over a still background.
                 LivingBackdrop {
-                    // Read once: onboarding until a ring is saved, then Today. Nothing is drawn but the sky until known
+                    // Read once: setup until it is finished or put off (existing installs see it once, prefilled), then Today. Nothing is drawn but the sky until known
                     // (and until the lock has read its settings, so the lock screen never flashes when it is off).
                     val start by produceState<String?>(null) {
                         lock.awaitReady()
-                        value = Routes.start(graph.settings.current().ringAddress)
+                        value = graph.settings.current().let { Routes.start(it) }
                     }
                     val locked by lock.locked.collectAsStateWithLifecycle()
                     val lockEnabled by remember { graph.settings.values.map { it.appLockEnabled } }
@@ -94,7 +140,10 @@ class MainActivity : FragmentActivity() {
                             LockGate(
                                 locked = locked,
                                 lockScreen = { LockScreen(unlocker, onBack = { moveTaskToBack(true) }) },
-                            ) { OrbitNavHost(startDestination = it) }
+                            ) {
+                                val open by openRoute.collectAsStateWithLifecycle()
+                                OrbitNavHost(startDestination = it, openRoute = open, onOpened = { openRoute.value = null })
+                            }
                         }
                     }
                 }
@@ -112,10 +161,9 @@ class MainActivity : FragmentActivity() {
     private fun applyRecentsPrivacy(lockEnabled: Boolean) {
         if (Build.VERSION.SDK_INT >= 33) {
             setRecentsScreenshotEnabled(!lockEnabled)
-        } else if (lockEnabled) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            // Private screens use the same flag, so it stays on while one is shown, even when the lock is off.
+            SecureFlag.setAppLock(window, lockEnabled)
         }
     }
 }

@@ -192,4 +192,60 @@ class ProvidersTest {
             }
         }
     }
+
+    // ---- vision and structured output ----
+
+    private val img = ImagePart("image/jpeg", "/9j/4AAQ")
+    private val format = OutputFormat("food_estimate", buildJsonObject { put("type", "object") })
+
+    @Test fun openAiCompatSendsTheImageAsADataUrlWithSchemaAndZdr() = runBlocking {
+        val m = Mock(ok to oaText)
+        val p = OpenAiCompatProvider(m.client, "https://openrouter.ai/api/v1", "google/gemini-3.5-flash", "sk-or", zdr = true)
+        p.chat(listOf(Msg.System("s"), Msg.User("what's this?", listOf(img))), emptyList(), format)
+        val b = m.body(0)
+        assertEquals("true", b["provider"]!!.jsonObject["zdr"]!!.jsonPrimitive.content)
+        assertEquals("json_schema", b["response_format"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+        val content = b["messages"]!!.jsonArray[1].jsonObject["content"]!!.jsonArray
+        assertEquals("text", content[0].jsonObject["type"]!!.jsonPrimitive.content)
+        assertEquals("data:image/jpeg;base64,/9j/4AAQ", content[1].jsonObject["image_url"]!!.jsonObject["url"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun inworldAndOtherHostsGetNoProviderField() = runBlocking {
+        val m = Mock(ok to oaText)
+        OpenAiCompatProvider(m.client, "https://api.inworld.ai/v1", "some-model", "k").chat(listOf(Msg.User("x", listOf(img))), emptyList(), null)
+        assertFalse("provider" in m.body(0))
+        assertFalse("response_format" in m.body(0))
+    }
+
+    @Test fun aHostThatRefusesTheSchemaIsAskedAgainWithout() = runBlocking {
+        val m = Mock(HttpStatusCode.BadRequest to """{"error":"response_format not supported"}""", ok to oaText)
+        val r = OpenAiCompatProvider(m.client, "http://localhost:11434/v1", "llava", null).chat(listOf(Msg.User("x", listOf(img))), emptyList(), format)
+        assertEquals(2, m.requests.size)
+        assertFalse("response_format" in m.body(1))
+        assertTrue(r is ModelReply.Text)
+    }
+
+    @Test fun aModelWithoutVisionIsNamedAsSuch() = runBlocking {
+        val m = Mock(HttpStatusCode.BadRequest to """{"error":"x"}""", HttpStatusCode.BadRequest to """{"error":{"message":"model does not support image input"}}""")
+        try {
+            OpenAiCompatProvider(m.client, "http://localhost:11434/v1", "llama3.1", null).chat(listOf(Msg.User("x", listOf(img))), emptyList(), format)
+            fail("expected a failure")
+        } catch (e: ProviderException) {
+            assertEquals(ProviderException.Kind.NO_VISION, e.kind)
+            assertFalse("the body never reaches the message", e.message!!.contains("image"))
+        }
+    }
+
+    @Test fun anthropicSendsAnImageBlockAndOutputFormat() = runBlocking {
+        val m = Mock(ok to """{"content":[{"type":"text","text":"{}"}],"stop_reason":"end_turn"}""")
+        AnthropicProvider(m.client, "sk-ant", "claude-sonnet-5-5").chat(listOf(Msg.User("meal?", listOf(img))), emptyList(), format)
+        val b = m.body(0)
+        val oc = b["output_config"]!!.jsonObject
+        assertEquals("medium", oc["effort"]!!.jsonPrimitive.content)
+        assertEquals("json_schema", oc["format"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+        val blocks = b["messages"]!!.jsonArray[0].jsonObject["content"]!!.jsonArray
+        assertEquals("image", blocks[0].jsonObject["type"]!!.jsonPrimitive.content)
+        assertEquals("base64", blocks[0].jsonObject["source"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+        assertEquals("text", blocks[1].jsonObject["type"]!!.jsonPrimitive.content)
+    }
 }

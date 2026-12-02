@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Meal photos from the camera (Food log › Photo): app cache only, deleted once read. -->
+<paths>
+    <cache-path name="photos" path="photos/" />
+    <!-- 0.9: You › Coach › Your record's JSON export (the user's own, shared through the share sheet). -->
+    <cache-path name="exports" path="exports/" />
+</paths>

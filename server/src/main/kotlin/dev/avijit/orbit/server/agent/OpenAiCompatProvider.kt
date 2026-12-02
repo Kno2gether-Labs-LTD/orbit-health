@@ -33,30 +33,59 @@ class OpenAiCompatProvider(
     baseUrl: String,
     override val model: String,
     private val apiKey: String?,
+    /** OpenRouter: ask for zero-data-retention endpoints only (`provider.zdr`). */
+    private val zdr: Boolean = false,
 ) : ModelProvider {
     private val endpoint = baseUrl.trimEnd('/') + "/chat/completions"
 
-    override suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>): ModelReply {
-        val body = requestBody(messages, tools).toString()
-        val (status, text) = ProviderHttp.guard {
-            val r = http.post(endpoint) {
-                if (!apiKey.isNullOrBlank()) header(HttpHeaders.Authorization, "Bearer $apiKey")
-                setBody(TextContent(body, ContentType.Application.Json))
-            }
-            r.status to r.bodyAsText()
+    override suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>): ModelReply = chat(messages, tools, null)
+
+    /** With [format], `response_format: json_schema`; a host that refuses it (HTTP 400) is asked once more without. */
+    override suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>, format: OutputFormat?): ModelReply {
+        val hadImage = messages.any { it is Msg.User && it.images.isNotEmpty() }
+        val (status, text) = post(requestBody(messages, tools, format).toString())
+        if (status.value == 400 && format != null) {
+            val (s2, t2) = post(requestBody(messages, tools, null).toString())
+            if (!s2.isSuccess()) throw ProviderException.http(s2.value, t2, hadImage)
+            return parse(t2)
         }
-        if (!status.isSuccess()) throw ProviderException("HTTP ${status.value} from provider")
+        if (!status.isSuccess()) throw ProviderException.http(status.value, text, hadImage)
         return parse(text)
     }
 
-    internal fun requestBody(messages: List<Msg>, tools: List<ToolSpec>): JsonObject = buildJsonObject {
+    private suspend fun post(body: String) = ProviderHttp.guard {
+        val r = http.post(endpoint) {
+            if (!apiKey.isNullOrBlank()) header(HttpHeaders.Authorization, "Bearer $apiKey")
+            setBody(TextContent(body, ContentType.Application.Json))
+        }
+        r.status to r.bodyAsText()
+    }
+
+    internal fun requestBody(messages: List<Msg>, tools: List<ToolSpec>, format: OutputFormat? = null): JsonObject = buildJsonObject {
         put("model", model)
         put("stream", false)
+        if (zdr) putJsonObject("provider") { put("zdr", true) }
+        format?.let { f ->
+            putJsonObject("response_format") {
+                put("type", "json_schema")
+                putJsonObject("json_schema") { put("name", f.name); put("strict", true); put("schema", f.schema) }
+            }
+        }
         putJsonArray("messages") {
             for (m in messages) addJsonObject {
                 when (m) {
                     is Msg.System -> { put("role", "system"); put("content", m.text) }
-                    is Msg.User -> { put("role", "user"); put("content", m.text) }
+                    is Msg.User -> {
+                        put("role", "user")
+                        if (m.images.isEmpty()) put("content", m.text) else putJsonArray("content") {
+                            // Text first, then the images (OpenRouter's recommended order).
+                            addJsonObject { put("type", "text"); put("text", m.text) }
+                            for (img in m.images) addJsonObject {
+                                put("type", "image_url")
+                                putJsonObject("image_url") { put("url", "data:${img.mediaType};base64,${img.base64}") }
+                            }
+                        }
+                    }
                     is Msg.Assistant -> {
                         put("role", "assistant")
                         put("content", m.text?.let(::JsonPrimitive) ?: JsonNull)

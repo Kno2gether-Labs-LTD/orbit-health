@@ -7,17 +7,49 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** A plain release version, `MAJOR.MINOR.PATCH` (PATCH may be omitted). Pre-release suffixes are not versions here. */
-data class SemVer(val major: Int, val minor: Int, val patch: Int) : Comparable<SemVer> {
-    override fun compareTo(other: SemVer): Int = compareValuesBy(this, other, SemVer::major, SemVer::minor, SemVer::patch)
-    override fun toString() = "$major.$minor.$patch"
+data class SemVer(val major: Int, val minor: Int, val patch: Int, val pre: String? = null) : Comparable<SemVer> {
+    /** Semver ordering: numbers first; then a pre-release sorts below its release (0.8.0-alpha1 < 0.8.0 < 0.8.1). */
+    override fun compareTo(other: SemVer): Int {
+        val n = compareValuesBy(this, other, SemVer::major, SemVer::minor, SemVer::patch)
+        if (n != 0) return n
+        return when {
+            pre == other.pre -> 0
+            pre == null -> 1
+            other.pre == null -> -1
+            else -> comparePre(pre, other.pre)
+        }
+    }
+
+    override fun toString() = "$major.$minor.$patch" + (pre?.let { "-$it" } ?: "")
 
     companion object {
-        private val PATTERN = Regex("""[vV]?(\d{1,9})\.(\d{1,9})(?:\.(\d{1,9}))?""")
+        private val PATTERN = Regex("""[vV]?(\d{1,9})\.(\d{1,9})(?:\.(\d{1,9}))?(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?""")
 
-        /** "v0.7.1", "0.7.1" or "0.7"; anything else (pre-releases, words, extra parts) is null. */
+        /** "v0.7.1", "0.7.1", "0.7" or "0.8.0-alpha1"; anything else (words, extra parts) is null. */
         fun parse(text: String): SemVer? {
             val m = PATTERN.matchEntire(text) ?: return null
-            return SemVer(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].ifEmpty { "0" }.toInt())
+            return SemVer(
+                m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].ifEmpty { "0" }.toInt(),
+                m.groupValues[4].ifEmpty { null },
+            )
+        }
+
+        /** Semver §11: dot-separated identifiers; numeric ones numerically and below alphanumeric; a shorter prefix is lower. */
+        private fun comparePre(a: String, b: String): Int {
+            val x = a.split('.')
+            val y = b.split('.')
+            for (i in 0 until minOf(x.size, y.size)) {
+                val xn = x[i].toLongOrNull()
+                val yn = y[i].toLongOrNull()
+                val c = when {
+                    xn != null && yn != null -> xn.compareTo(yn)
+                    xn != null -> -1
+                    yn != null -> 1
+                    else -> x[i].compareTo(y[i])
+                }
+                if (c != 0) return c
+            }
+            return x.size.compareTo(y.size)
         }
     }
 }
@@ -73,7 +105,8 @@ object ReleaseParser {
         }
         if (r.draft || r.prerelease) return null
         val tag = r.tag ?: return null
-        val version = SemVer.parse(tag) ?: return null
+        // Only stable releases are offered as updates (a pre-release tag is never "latest").
+        val version = SemVer.parse(tag)?.takeIf { it.pre == null } ?: return null
         val apk = r.assets.firstOrNull { it.name == APK_ASSET }?.takeIf { it.url.isHttps() } ?: return null
         val sha = r.assets.firstOrNull { it.name == SHA_ASSET }?.takeIf { it.url.isHttps() } ?: return null
         return ReleaseInfo(
@@ -97,7 +130,7 @@ sealed interface UpdateDecision {
     data class Available(val release: ReleaseInfo) : UpdateDecision
 
     companion object {
-        /** [release] is an update only when both versions read as plain versions and it is strictly higher. */
+        /** [release] is an update only when both versions parse and it is strictly higher (a build's pre-release counts as below its release). */
         fun of(release: ReleaseInfo?, currentVersion: String): UpdateDecision {
             val current = SemVer.parse(currentVersion) ?: return UpToDate
             return if (release != null && release.version > current) Available(release) else UpToDate

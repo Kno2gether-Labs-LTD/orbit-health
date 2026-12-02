@@ -41,38 +41,54 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Where the conversation is kept between app starts (the coach thread); [load] only returns [deviceId]'s turns. */
+interface ChatPersistence {
+    fun load(deviceId: String): List<AskMessage>
+    fun save(deviceId: String, messages: List<AskMessage>)
+    fun clear()
+}
+
 /**
- * The conversation for this app session, kept in memory only (never stored) and tied to one pairing (the paired
- * device id): it outlives the Ask screen leaving the back stack, and is dropped as soon as the pairing changes (another
- * server, a re-pair, or none), so one server's conversation is never sent as history to another.
+ * The conversation, tied to one pairing (the paired device id): it outlives the Ask screen leaving the back stack, and
+ * is dropped as soon as the pairing changes (another server, a re-pair, or none), so one server's conversation is never
+ * sent as history to another. With [persist] (0.9 proactive coach: one ongoing thread) it also survives restarts,
+ * restored only to the same pairing; an [follow]ed "no server" forgets the stored one.
  */
-class AskSession {
+class AskSession(private val persist: ChatPersistence? = null) {
     private var pairing: String? = null
     private var messages: List<AskMessage> = emptyList()
     @Volatile var nextId: Long = 0
 
-    /** Binds to [deviceId] (null: not paired); a different pairing drops the conversation. Returns its messages. */
+    /**
+     * Binds to [deviceId] (null: not paired); a different pairing drops the conversation. Returns its messages.
+     * [authoritative]: [deviceId] is the stored pairing as read (not a "not loaded yet" null), so a null forgets the kept chat.
+     */
     @Synchronized
-    fun bind(deviceId: String?): List<AskMessage> {
+    fun bind(deviceId: String?, authoritative: Boolean = false): List<AskMessage> {
         if (deviceId != pairing) {
             pairing = deviceId
-            messages = emptyList()
+            messages = if (deviceId != null) runCatching { persist?.load(deviceId) }.getOrNull().orEmpty() else emptyList()
+            messages.maxOfOrNull { it.id }?.let { if (it >= nextId) nextId = it + 1 }
         }
+        if (deviceId == null && authoritative) runCatching { persist?.clear() }
         return messages
     }
 
     /** Saves [list] as the conversation with [deviceId], unless the session has moved to another pairing meanwhile. */
     @Synchronized
     fun save(deviceId: String?, list: List<AskMessage>) {
-        if (deviceId != null && deviceId == pairing) messages = list
+        if (deviceId != null && deviceId == pairing) {
+            if (list != messages) runCatching { persist?.save(deviceId, list) }
+            messages = list
+        }
     }
 
     @Synchronized
     fun messages(): List<AskMessage> = messages
 
     /** App wiring: follow the paired device id (null: none) whether or not an Ask screen is alive. */
-    fun follow(deviceIds: Flow<String?>, scope: CoroutineScope): Job =
-        scope.launch { deviceIds.distinctUntilChanged().collect { bind(it) } }
+    fun follow(deviceIds: Flow<String?>, scope: CoroutineScope, authoritative: Boolean = false): Job =
+        scope.launch { deviceIds.distinctUntilChanged().collect { bind(it, authoritative) } }
 }
 
 /** What Ask needs: the paired server, its agent (only via ServerRepository), and the local database for charts. */
@@ -85,6 +101,10 @@ class AskDeps(
     val clock: Clock,
     val zone: ZoneId,
     val session: AskSession = AskSession(),
+    /** Asks with a topic hint (the open coach moment's kind, `AskRequest.topic`); falls back to [ask] when absent. */
+    val askTopic: (suspend (question: String, history: List<ChatTurn>, topic: String?) -> AskResponse)? = null,
+    /** After an answer (the coach may offer a permission ask inline). Never throws into the conversation. */
+    val afterAnswer: suspend (question: String, topic: String?) -> Unit = { _, _ -> },
 )
 
 enum class AskConnection { LOADING, NOT_PAIRED, PAIRED }
@@ -94,6 +114,8 @@ enum class AskProblem(val message: String) {
     UNREACHABLE("Can't reach your Orbit Server right now. Check that it's running, then try again."),
     NO_MODEL(AgentSyncCopy.NO_MODEL),
     MODEL_ERROR(AgentSyncCopy.MODEL_ERROR),
+    /** The model failed while the server's "Zero data retention" switch is on, which may be the cause. */
+    MODEL_ERROR_ZDR(AgentSyncCopy.MODEL_ERROR_ZDR),
     RATE_LIMITED("You've asked a lot in a short time. Try again in a minute."),
     IDENTITY(AgentSyncCopy.IDENTITY),
     UNAUTHORIZED(AgentSyncCopy.UNAUTHORIZED),
@@ -111,7 +133,7 @@ enum class AskProblem(val message: String) {
         fun of(e: Throwable): AskProblem = when (e) {
             is ServerUnreachable -> UNREACHABLE
             is NoModel -> NO_MODEL
-            is ModelError -> MODEL_ERROR
+            is ModelError -> if (e.hint != null) MODEL_ERROR_ZDR else MODEL_ERROR
             is RateLimited -> RATE_LIMITED
             is AskTooLarge -> TOO_LONG
             is ServerIdentityChanged -> IDENTITY
@@ -127,12 +149,13 @@ data class AskChart(val metric: Metric, val label: String, val values: List<Floa
 sealed interface AskMessage {
     val id: Long
 
-    data class User(override val id: Long, val text: String) : AskMessage
+    /** [at]: when it was said (epoch ms; 0 for older ones), placing it among the coach's moments. */
+    data class User(override val id: Long, val text: String, val at: Long = 0) : AskMessage
 
     /** [provenance]: "Based on: HRV, resting HR · 3–5 Nov"; [chart] when the agent read a metric. */
-    data class Agent(override val id: Long, val text: String, val provenance: String?, val chart: AskChart?) : AskMessage
+    data class Agent(override val id: Long, val text: String, val provenance: String?, val chart: AskChart?, val at: Long = 0) : AskMessage
 
-    data class Problem(override val id: Long, val problem: AskProblem, val question: String) : AskMessage
+    data class Problem(override val id: Long, val problem: AskProblem, val question: String, val at: Long = 0) : AskMessage
 }
 
 data class AskUiState(
@@ -210,6 +233,12 @@ class AskProvenance(private val clock: Clock, private val zone: ZoneId) {
         "get_sleep" -> "sleep"
         "daily_summary" -> "daily summary"
         "list_metrics" -> "your list of metrics"
+        "get_sleep_range" -> "sleep"
+        "get_weight_trend" -> "weight"
+        "get_body_composition" -> "body composition"
+        "get_nutrition" -> "food log"
+        "get_streaks" -> "goals and streaks"
+        "get_breathing" -> "night breathing"
         else -> null
     }
 
@@ -324,13 +353,13 @@ class AskViewModel(private val deps: AskDeps, scope: CoroutineScope? = null) : V
         this.scope.launch { local.collect { session.save(it.pairing, it.messages) } }
     }
 
-    fun send(raw: String) {
+    fun send(raw: String, topic: String? = null) {
         val question = raw.trim().take(MAX_QUESTION)
         if (question.isEmpty() || local.value.sending || state.value.connection != AskConnection.PAIRED) return
         val history = history(local.value.messages)
-        local.update { it.copy(messages = it.messages + AskMessage.User(nextId++, question), sending = true) }
+        local.update { it.copy(messages = it.messages + AskMessage.User(nextId++, question, deps.clock.millis()), sending = true) }
         val pairing = boundTo
-        scope.launch { answer(question, history, pairing) }
+        scope.launch { answer(question, history, pairing, topic) }
     }
 
     /** Starts over: drops this conversation (in the session too), so the next question goes without history. */
@@ -349,17 +378,18 @@ class AskViewModel(private val deps: AskDeps, scope: CoroutineScope? = null) : V
         send(p.question)
     }
 
-    private suspend fun answer(question: String, history: List<ChatTurn>, pairing: String?) {
+    private suspend fun answer(question: String, history: List<ChatTurn>, pairing: String?, topic: String? = null) {
         val reply: AskMessage = try {
-            val r = deps.ask(question, history)
-            AskMessage.Agent(nextId++, r.answer, provenance.label(r.provenance), chart(r.provenance))
+            val ask = deps.askTopic
+            val r = if (topic != null && ask != null) ask(question, history, topic) else deps.ask(question, history)
+            AskMessage.Agent(nextId++, r.answer, provenance.label(r.provenance), chart(r.provenance), deps.clock.millis())
         } catch (e: CancellationException) {
             throw e
         } catch (e: NotPaired) {
             local.update { it.copy(sending = false, lostPairing = true) }
             return
         } catch (e: Exception) {
-            AskMessage.Problem(nextId++, AskProblem.of(e), question)
+            AskMessage.Problem(nextId++, AskProblem.of(e), question, deps.clock.millis())
         }
         if (boundTo != pairing) {
             // Paired with another server while waiting: this answer belongs to the old conversation.
@@ -367,6 +397,15 @@ class AskViewModel(private val deps: AskDeps, scope: CoroutineScope? = null) : V
             return
         }
         local.update { it.copy(messages = it.messages + reply, sending = false) }
+        if (reply is AskMessage.Agent) {
+            try {
+                deps.afterAnswer(question, topic)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // An optional extra (the inline permission ask); the answer stands.
+            }
+        }
     }
 
     /** From the first metric the agent read: the same metric and range, read again from this phone's database. */

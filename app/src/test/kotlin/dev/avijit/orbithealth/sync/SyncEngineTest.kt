@@ -78,6 +78,13 @@ class SyncEngineTest {
         var measureFlow: (MeasureKind) -> Flow<MeasureEvent> = { emptyFlow() }
         override fun measure(kind: MeasureKind): Flow<MeasureEvent> = measureFlow(kind)
         override suspend fun readMonitoring(): MonitoringConfig? = null
+        /** Null: the base contract (no level between handshakes, nothing recorded). Else recorded as "battery". */
+        var battery: (suspend () -> Int?)? = null
+        override suspend fun readBattery(): Int? {
+            val read = battery ?: return super.readBattery()
+            events += "battery"
+            return read()
+        }
         var monitorGate: CompletableDeferred<Unit>? = null
         override suspend fun applyMonitoring(config: MonitoringConfig): MonitoringConfig {
             events += "monitor"
@@ -229,6 +236,123 @@ class SyncEngineTest {
         e.syncOnce(); events.clear()
         e.syncOnce()
         assertEquals(listOf("sync", "store", "clear"), events)
+    }
+
+    private val reported = mutableListOf<Int>()
+    private var attempts = 0
+    private fun batteryEngine(mode: SyncMode, vendorApp: Boolean = false) = SyncEngine(
+        connector, store, { mode }, clock, { profile }, { vendorApp },
+        onBattery = { reported += it }, onSyncAttempt = { attempts++ },
+    )
+
+    @Test fun readsTheBatteryOnEverySyncOverAHeldLink() = runTest {
+        driver.battery = { 42 }
+        val e = batteryEngine(SyncMode.EXCLUSIVE)
+        e.syncOnce()
+        // A full handshake reports its own reading and doesn't read it again.
+        assertEquals(listOf("connect", "handshake", "sync", "store", "clear"), events)
+        assertEquals(listOf(90), reported)
+        events.clear()
+        driver.battery = { 38 }
+        e.syncOnce()
+        // No new handshake over the held link: one read-only battery read, then the usual sync.
+        assertEquals(listOf("battery", "sync", "store", "clear"), events)
+        assertEquals(listOf(90, 38), reported)
+        assertTrue(e.linked.value)
+    }
+
+    @Test fun aFailedBatteryReadNeverFailsTheSyncOrDropsTheLink() = runTest {
+        val e = batteryEngine(SyncMode.EXCLUSIVE)
+        e.syncOnce(); events.clear()
+        driver.battery = { throw IOException("no reply to 0x0200") }
+        e.syncOnce()
+        assertEquals(listOf("battery", "sync", "store", "clear"), events)
+        assertTrue(e.state.value is SyncState.Synced)
+        assertTrue(e.linked.value)
+        assertEquals(listOf(90), reported) // the stored reading (and its time) stay as they were
+        events.clear()
+        driver.battery = { null }
+        e.syncOnce()
+        assertEquals(listOf("battery", "sync", "store", "clear"), events)
+        assertEquals(listOf(90), reported)
+    }
+
+    @Test fun batteryValuesOutside0To100AreIgnored() = runTest {
+        val e = batteryEngine(SyncMode.EXCLUSIVE)
+        e.syncOnce()
+        for (bad in listOf(101, -1, 255)) { driver.battery = { bad }; e.syncOnce() }
+        driver.battery = { 0 }; e.syncOnce()
+        driver.battery = { 100 }; e.syncOnce()
+        assertEquals(listOf(90, 0, 100), reported)
+    }
+
+    @Test fun coexistenceReportsEachHandshakeReadingOnce() = runTest {
+        driver.battery = { 11 }
+        val e = batteryEngine(SyncMode.COEXISTENCE)
+        e.syncOnce(); e.syncOnce()
+        // Every COEXISTENCE sync handshakes on a new link: its reading, never an extra read.
+        assertFalse("battery" in events)
+        assertEquals(listOf(90, 90), reported)
+    }
+
+    @Test fun everySyncAttemptIsReportedWhateverItsOutcome() = runTest {
+        val e = batteryEngine(SyncMode.EXCLUSIVE)
+        connectError = IOException("BLE connect timed out")
+        e.syncOnce()
+        assertEquals(1, attempts)
+        connectError = null
+        e.syncOnce()
+        assertEquals(2, attempts)
+        assertTrue(e.state.value is SyncState.Synced)
+    }
+
+    @Test fun theLinkIsUpBeforeTheHandshakesReadingIsReported() = runTest {
+        // So a low alert from a fresh handshake can say "is at X%".
+        var linkedAtReport: Boolean? = null
+        lateinit var e: SyncEngine
+        e = SyncEngine(
+            connector, store, { SyncMode.EXCLUSIVE }, clock, { profile }, { false },
+            onBattery = { linkedAtReport = e.linked.value },
+        )
+        e.syncOnce()
+        assertEquals(true, linkedAtReport)
+    }
+
+    @Test fun aBatteryReadThatTimesOutWithWithTimeoutNeverCancelsTheSync() = runTest {
+        // A family whose readBattery uses withTimeout: its TimeoutCancellationException is a failed read, not a cancel.
+        val e = batteryEngine(SyncMode.EXCLUSIVE)
+        e.syncOnce(); events.clear()
+        driver.battery = { kotlinx.coroutines.withTimeout(10) { kotlinx.coroutines.awaitCancellation() } }
+        assertTrue(e.syncOnce())
+        assertEquals(listOf("battery", "sync", "store", "clear"), events)
+        assertTrue(e.state.value is SyncState.Synced)
+        assertTrue(e.linked.value)
+        assertEquals(listOf(90), reported)
+    }
+
+    @Test fun aSyncCancelledWhileTheDriverSitsInWithTimeoutStops() = runTest {
+        // The sync's own time-out fires while the driver waits inside its withTimeout: the read sees a
+        // TimeoutCancellationException, but this is our cancellation, so the sync must not carry on to the history.
+        val e = batteryEngine(SyncMode.EXCLUSIVE)
+        e.syncOnce(); events.clear()
+        driver.battery = { kotlinx.coroutines.withTimeout(60_000) { kotlinx.coroutines.awaitCancellation() } }
+        val finished = kotlinx.coroutines.withTimeoutOrNull(1_000) { e.syncOnce() }
+        assertEquals(null, finished)
+        assertTrue(events.toString(), "battery" in events)
+        assertFalse("never on to the history: $events", "sync" in events)
+    }
+
+    @Test fun aFamilyWithoutReadBatteryStillSyncsOverAHeldLink() = runTest {
+        val family = dev.avijit.orbithealth.ring.fake.FakeFamily()
+        val d = family.driver()
+        val e = SyncEngine(
+            { RingConnection(d, MutableStateFlow(true), allowsClear = true) {} }, store, { SyncMode.EXCLUSIVE }, clock, { profile }, { false },
+            onBattery = { reported += it },
+        )
+        e.syncOnce(); e.syncOnce()
+        assertEquals(listOf("handshake", "sync", "sync"), d.calls)
+        assertEquals(listOf(80), reported)
+        assertTrue(e.state.value is SyncState.Synced)
     }
 
     @Test fun reconnectsAndHandshakesAfterLinkDrop() = runTest {

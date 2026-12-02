@@ -72,6 +72,16 @@ class YcbtDriver(
         info to caps
     }
 
+    /**
+     * Sends the read-only 0x0200 (device info) again and returns its battery byte. Nothing else is sent: no time,
+     * profile or history change. Null when the answer is too short to hold a battery byte; throws [SyncFailed] when
+     * the ring doesn't answer.
+     */
+    override suspend fun readBattery(): Int? = session {
+        val p = command(Commands.deviceInfo()).payload
+        if (p.size < DEVICE_INFO_MIN_BYTES) null else decodeDeviceInfo(p).batteryPct
+    }
+
     /** The TK5 answers 0x0207 (GetDeviceUserConfig) with 0xFC, so YCBT can't read its schedule back. */
     override suspend fun readMonitoring(): MonitoringConfig? = null
 
@@ -363,6 +373,9 @@ class YcbtDriver(
     }
 
     companion object {
+        /** A 0x0200 answer holds the battery % at payload byte 5. */
+        private const val DEVICE_INFO_MIN_BYTES = 6
+
         /**
          * Whether SLEEP history may be deleted from the ring after a sync. The sleep layout has only been
          * checked against synthetic records (no real overnight capture yet), so it stays false and the ring

@@ -34,17 +34,17 @@ private val RhrLine = Color(0xFFFF8FB0)
 private val SleepBarRange = 360f to 480f
 
 @Composable
-internal fun TrendsSection(vm: BodyViewModel) {
+internal fun TrendsSection(vm: BodyViewModel, onWeight: (() -> Unit)? = null) {
     val st by vm.trends.collectAsStateWithLifecycle()
-    TrendsContent(st, onTab = vm::selectTab, onRange = vm::selectTrendsRange)
+    TrendsContent(st, onTab = vm::selectTab, onRange = vm::selectTrendsRange, onWeight = onWeight)
 }
 
 /**
- * Trends (mockup screen-10): one Fraunces sentence summing up the range, then soft rounded charts: resting heart rate
+ * Trends (mockup screen-10): one Inter sentence summing up the range, then soft rounded charts: resting heart rate
  * and HRV as curves with their fitted change, sleep duration as nightly bars (lavender from 7h), and steps. No sky.
  */
 @Composable
-internal fun TrendsContent(st: TrendsUiState, onTab: (BodyTab) -> Unit, onRange: (Range) -> Unit) {
+internal fun TrendsContent(st: TrendsUiState, onTab: (BodyTab) -> Unit, onRange: (Range) -> Unit, onWeight: (() -> Unit)? = null) {
     BodyPage(
         BodyTab.TRENDS, onTab,
         trailing = {
@@ -56,6 +56,16 @@ internal fun TrendsContent(st: TrendsUiState, onTab: (BodyTab) -> Unit, onRange:
     ) {
         val sentence = st.sentence.ifEmpty { if (st.loaded) BodyMath.NO_TRENDS else "" }
         Text(sentence, style = OrbitTypography.Insight, modifier = Modifier.padding(start = Gutter, end = Gutter, top = 6.dp).livingEnter(120))
+        // The scale's door: weigh in, or see the weight and body-fat trend.
+        onWeight?.let { open ->
+            dev.avijit.orbithealth.ui.components.ListCard(Modifier.padding(start = Gutter, end = Gutter, top = 14.dp).livingEnter(150)) {
+                dev.avijit.orbithealth.ui.components.ListRow(
+                    "Weight & body", first = true, chevron = true, caption = "Weigh in with your scale, and your trend",
+                    leading = { dev.avijit.orbithealth.ui.components.Symbol(dev.avijit.orbithealth.ui.components.OrbitSymbol.Gauge, size = 20.dp, tint = OrbitPalette.Optimal) },
+                    onClick = open,
+                )
+            }
+        }
         val axis = BodyMath.trendAxisPositions(st.axis.size).zip(st.axis)
         TrendCard(
             OrbitPalette.HeartA, "Resting heart rate", st.restingHr, "bpm avg", axis, 180,

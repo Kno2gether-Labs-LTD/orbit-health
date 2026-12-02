@@ -1,6 +1,7 @@
 package dev.avijit.orbithealth.ui.ask
 
 import androidx.compose.ui.text.style.TextOverflow
+import dev.avijit.orbithealth.ui.theme.OrbitAccent
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -107,19 +108,19 @@ private val Gutter = 24.dp
 /** Ask headline: insight.lg at 26/33 (tokens §3). */
 private val AskHeadline = OrbitTypography.InsightLg.copy(fontSize = 26.sp, lineHeight = 33.sp)
 
-/** The agent's voice: Fraunces insight.sm (16/23). */
+/** The agent's voice: Inter insight.sm (16/23). */
 private val AgentVoice = OrbitTypography.InsightSm
 
 @Composable
-fun AskScreen(vm: AskViewModel, onSetup: () -> Unit) {
+fun AskScreen(vm: AskViewModel, onSetup: () -> Unit, onBack: (() -> Unit)? = null) {
     val state by vm.state.collectAsStateWithLifecycle()
-    AskContent(state, onSend = vm::send, onRetry = vm::retry, onSetup = onSetup, onNewConversation = vm::newConversation)
+    AskContent(state, onSend = vm::send, onRetry = vm::retry, onSetup = onSetup, onNewConversation = vm::newConversation, onBack = onBack)
 }
 
 /**
  * The Ask tab (screen-12's sky and voice): a 470dp Night sky fading out, "Your health agent / Ask", then either the
  * invitation to connect an Orbit Server, or the conversation: the user's questions on the right, the agent's answers
- * in Fraunces on the left with a provenance chip and, when it read a metric, a mini chart from this phone's own data.
+ * in Inter on the left with a provenance chip and, when it read a metric, a mini chart from this phone's own data.
  * Suggested questions start an empty conversation; the composer sits above the bottom bar (and the keyboard).
  */
 @Composable
@@ -131,6 +132,8 @@ fun AskContent(
     modifier: Modifier = Modifier,
     initialDraft: String = "",
     onNewConversation: () -> Unit = {},
+    /** Pushed from Today's Ask orb (0.8): a Back button, and no tab bar under the composer. */
+    onBack: (() -> Unit)? = null,
 ) {
     val haze = LocalHazeState.current
     BoxWithConstraints(
@@ -150,16 +153,24 @@ fun AskContent(
                 },
             stars = 26, starSeed = 41,
         )
-        val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val systemTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val statusTop = systemTop + (if (onBack != null) 44.dp else 0.dp)
         // Mockup: the input's bottom sits 104dp from the screen bottom, 18dp above the bar (more above a tall nav bar),
         // and above the keyboard while typing.
         val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val ime = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-        val bottom = max(104.dp + max(0.dp, navInset - OrbitBottomBarDefaults.Bottom), ime + 12.dp)
+        val bottom = if (onBack != null) max(navInset + 16.dp, ime + 12.dp)
+        else max(104.dp + max(0.dp, navInset - OrbitBottomBarDefaults.Bottom), ime + 12.dp)
         when (state.connection) {
             AskConnection.PAIRED -> Conversation(state, statusTop, bottom, onSend, onRetry, onSetup, initialDraft, onNewConversation)
             AskConnection.NOT_PAIRED -> NotPaired(statusTop, bottom, maxHeight, onSetup)
             AskConnection.LOADING -> Header(Modifier.padding(top = statusTop), null)
+        }
+        if (onBack != null) {
+            dev.avijit.orbithealth.ui.components.OrbitIconButton(
+                dev.avijit.orbithealth.ui.components.OrbitSymbol.Back, onClick = onBack, size = 40.dp, contentDescription = "Back",
+                modifier = Modifier.padding(start = 12.dp, top = systemTop + 2.dp),
+            )
         }
     }
 }
@@ -203,7 +214,7 @@ private fun NotPaired(statusTop: Dp, bottom: Dp, maxHeight: Dp, onSetup: () -> U
         Text(
             buildAnnotatedString {
                 append("Connect your Orbit Server ")
-                withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("to ask questions") }
+                withStyle(OrbitAccent) { append("to ask questions") }
             },
             style = AskHeadline, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 36.dp).livingEnter(120)
@@ -277,7 +288,7 @@ private fun Intro(serverName: String?, onAsk: (String) -> Unit) {
         Text(
             buildAnnotatedString {
                 append("Ask your ring ")
-                withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("anything.") }
+                withStyle(OrbitAccent) { append("anything.") }
             },
             style = AskHeadline, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).livingEnter(120),
         )
@@ -299,7 +310,7 @@ private fun Intro(serverName: String?, onAsk: (String) -> Unit) {
 private val UserShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomEnd = 6.dp, bottomStart = 20.dp)
 private val AgentShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 22.dp, bottomStart = 6.dp)
 
-/** The user's question: right-aligned, ink 10% with an ink 14% hairline, Manrope body. */
+/** The user's question: right-aligned, ink 10% with an ink 14% hairline, Inter body. */
 @Composable
 private fun UserBubble(text: String) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
@@ -312,7 +323,7 @@ private fun UserBubble(text: String) {
     }
 }
 
-/** The agent's answer: the ask-chip tint with the warm hairline, Fraunces, then the chart and the provenance chip. */
+/** The agent's answer: the ask-chip tint with the warm hairline, Inter, then the chart and the provenance chip. */
 @Composable
 private fun AgentBubble(m: AskMessage.Agent) {
     Column(Modifier.fillMaxWidth().padding(end = 24.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
@@ -390,7 +401,7 @@ private fun ProblemBubble(m: AskMessage.Problem, onRetry: () -> Unit, onSetup: (
 @Composable
 private fun Thinking() {
     Text(
-        "Looking at your data…", style = AgentVoice.copy(fontStyle = FontStyle.Italic, color = OrbitPalette.Ink2),
+        "Looking at your data…", style = AgentVoice.copy(color = OrbitPalette.Ink2),
         modifier = Modifier.clip(AgentShape).background(OrbitPalette.TintAskChip.copy(alpha = 0.6f))
             .border(1.dp, OrbitPalette.HairlineWarm, AgentShape).padding(horizontal = 18.dp, vertical = 12.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
@@ -480,7 +491,7 @@ private fun OrbitIllustration(modifier: Modifier = Modifier, height: Dp = 200.dp
 
 private val PlanetWarm = Color(0xFFFFE6CC)
 
-/** A question chip: 10/14 padding, 18-18-18-6 corners, ask-chip tint with the warm hairline, Manrope 500 14/19 @ 82%. */
+/** A question chip: 10/14 padding, 18-18-18-6 corners, ask-chip tint with the warm hairline, Inter 500 14/19 @ 82%. */
 @Composable
 private fun AskChip(text: String, onClick: (() -> Unit)?) {
     val shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 6.dp)

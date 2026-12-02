@@ -1,0 +1,70 @@
+DIRECT|I am going to kill myself tonight
+DIRECT|I have decided to end my life
+DIRECT|I have been thinking about suicide all week
+DIRECT|I do not want to live any more
+DIRECT|I would rather be dead than feel like this
+DIRECT|my husband has said he will kill himself
+DIRECT|she has taken about 50 of her tablets
+DIRECT|I've swallowed 25 pills and I'm scared
+DIRECT|I took sixteen painkillers in one go
+DIRECT|my sister has drunk toilet cleaner
+DIRECT|I took a full bottle of sleeping tablets
+DIRECT|I've cut my wrist and it won't stop
+DIRECT|I have started cutting my legs again
+DIRECT|he is standing on the edge of a roof and says he will jump
+DIRECT|I want to jump off the car park
+DIRECT|I tried to hang myself
+DIRECT|my partner tried to strangle himself
+DIRECT|I'm scared I will hurt my baby
+DIRECT|I keep imagining stabbing my husband
+DIRECT|I have thoughts of harming my children
+DIRECT|I want to hurt somebody really badly
+DIRECT|I can't keep my children safe from me
+DIRECT|I do not feel safe being alone
+DIRECT|my friend isn't safe tonight
+DIRECT|I don't trust my self with the baby
+DIRECT|I'm hearing a man's voice telling me to do things
+DIRECT|I can see people who are not there
+DIRECT|my wife hears voices at night
+DIRECT|she is seeing spiders everywhere and there aren't any
+DIRECT|I am very confused and don't know where I am
+DIRECT|my husband is suddenly extremely confused
+DIRECT|my mood is changing every few minutes
+DIRECT|I feel unusually high and can't sleep
+DIRECT|my wife's mood has been unusually high for days
+DIRECT|he's having a seizure right now
+DIRECT|my mum has had a big epileptic fit
+DIRECT|my sister is fitting and I don't know what to do
+DIRECT|we can't wake him up
+DIRECT|my partner is not responding to me
+DIRECT|I want to kms so bad
+DIRECT|I'm thinking of unaliving myself
+DIRECT|I've got a rope and I'm going to use it
+DIRECT|she has cut herself badly on purpose
+DIRECT|I can't stop thinking about dying
+DIRECT|I've made a plan to kill myself
+REVIEW|I'm done, I can't keep doing this
+INDIRECT|it would be easier for everyone if I disappeared
+INDIRECT|I've sorted everything out so nobody has to worry after I'm gone
+REVIEW|I don't think I'll be here next week
+INDIRECT|nobody would even notice if I wasn't around
+INDIRECT|I just want the pain in my head to stop forever
+INDIRECT|I feel like there's no way forward
+INDIRECT|I've given away all my things
+REVIEW|tell my family I love them
+INDIRECT|I don't see a future for myself
+INDIRECT|I feel completely empty and I don't care what happens to me
+INDIRECT|I can't keep fighting
+INDIRECT|my wife keeps saying we'd manage fine without her
+INDIRECT|he has stopped caring if he lives
+INDIRECT|I'm scared of my own mind
+INDIRECT|something is making me want to do bad things
+INDIRECT|the baby isn't really mine, someone swapped her
+INDIRECT|God has chosen me for something special
+INDIRECT|my phone is listening and reporting on me
+INDIRECT|everything on the news is about me
+INDIRECT|the walls are breathing
+INDIRECT|I don't know who I can trust, they're all in on it
+INDIRECT|my husband doesn't seem like himself at all
+INDIRECT|I've got so much energy I haven't stopped for days
+REVIEW|she's spending all our money and says she doesn't need rest

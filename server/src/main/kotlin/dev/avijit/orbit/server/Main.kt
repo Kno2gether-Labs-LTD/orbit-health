@@ -32,6 +32,7 @@ class Cli(
             "token" -> token(args.drop(1))
             "cert" -> cert(args.drop(1))
             "seed-demo" -> seedDemo(Args.parse(args.drop(1)))
+            "content" -> content(args.drop(1))
             null, "help", "--help", "-h" -> { out.println(USAGE); 0 }
             else -> usage("unknown command '${args[0]}'")
         }
@@ -225,6 +226,26 @@ class Cli(
             out.println("Seeded DEMO data in ${home.dir}: ${c.samples} samples, ${c.nights} nights, 2 devices, 3 agent tokens.")
             out.println("This is invented data. Do not use this data directory for real readings.")
         }
+        return 0
+    }
+
+    /**
+     * `content import <dir> [--force]`: installs a content pack (built by tools/build_content_pack.py) under the data
+     * directory's `content/` and makes it the one phones download. Media are verified (size, sha256) first.
+     */
+    private fun content(args: List<String>): Int {
+        if (args.firstOrNull() != "import") throw UsageException("usage: content import <dir> [--force]")
+        val dir = args.getOrNull(1)?.takeIf { !it.startsWith("--") } ?: throw UsageException("content import needs a pack directory")
+        val a = Args.parse(args.drop(2))
+        a.allowOnly("force")
+        val home = ServerHome(homeDir)
+        val installed = try {
+            dev.avijit.orbit.server.content.ContentStore(home.dir.resolve("content")).import(Paths.get(dir), force = a.flag("force"))
+        } catch (e: dev.avijit.orbit.server.content.ContentImportException) {
+            throw CliFailure(e.message ?: "import failed")
+        }
+        out.println("Content pack v${installed.version} installed: ${installed.exercises} exercises, " +
+            String.format(java.util.Locale.UK, "%.1f MB", installed.bytes / 1_000_000.0) + ". Phones fetch it on their next refresh.")
         return 0
     }
 
@@ -574,6 +595,8 @@ class Cli(
             |  token revoke <id>          Revoke a token (a unique id prefix of 8+ characters works).
             |  cert export <file|-> [--force]
             |         Write the server's TLS certificate (PEM) so MCP clients and curl can trust it.
+            |  content import <dir> [--force]
+            |         Install a content pack (manifest.json + media/) for phones. --force replaces or rolls back.
             |  seed-demo --i-understand-this-is-demo-data
             |         Fill an empty data directory with a week of INVENTED readings (screenshots, trying it out).
         """.trimMargin()

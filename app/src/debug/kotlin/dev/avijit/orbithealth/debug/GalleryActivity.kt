@@ -26,7 +26,8 @@ import dev.avijit.orbithealth.ui.theme.OrbitTheme
  * hero, every sky, kit), `--es onboarding <screen>` for the onboarding screens over sample data (see
  * [OnboardingPreview]), or `--es lock prompting|lockedout|failed|noscreenlock` for the lock screen (this activity has
  * no FLAG_SECURE, so it can be screenshotted). `--ez fallback true` forces the API 31–32 static sky fallback;
- * `--es sky NIGHT --ei h 392 [--ef param 73]` shows one sky alone at a mockup size for compare crops.
+ * `--es sky NIGHT --ei h 392 [--ef param 73]` shows one sky alone at a mockup size for compare crops. `--es cycle <state>`
+ * shows a cycle screen state over made-up data (see [CyclePreview]).
  */
 class GalleryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +40,7 @@ class GalleryActivity : ComponentActivity() {
         val page = intent.getIntExtra("page", -1).takeIf { it >= 0 }
         val onboarding = intent.getStringExtra("onboarding")
         val lock = intent.getStringExtra("lock")
+        val cycle = intent.getStringExtra("cycle")
         val fallback = intent.getBooleanExtra("fallback", false)
         val sky = intent.getStringExtra("sky")
         val skyHeight = intent.getIntExtra("h", 392)
@@ -47,7 +49,9 @@ class GalleryActivity : ComponentActivity() {
             OrbitTheme {
                 CompositionLocalProvider(LocalSkyForceFallback provides fallback) {
                     Box(Modifier.fillMaxSize()) {
-                        if (sky != null) {
+                        if (cycle != null) {
+                            LivingBackdrop { CyclePreview(cycle) }
+                        } else if (sky != null) {
                             LivingBackdrop { LivingSkySolo(SkyKind.valueOf(sky), skyHeight.dp, skyParam) }
                         } else if (lock != null) {
                             val status = LockStatus.entries.firstOrNull { it.name.equals(lock, ignoreCase = true) } ?: LockStatus.Prompting

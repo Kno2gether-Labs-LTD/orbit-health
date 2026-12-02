@@ -510,4 +510,45 @@ class DashboardTest {
         Regex("""M(\d+) (\d+)h1v1h-1z""").findAll(svg).forEach { grid[it.groupValues[2].toInt()][it.groupValues[1].toInt()] = true }
         return grid
     }
+
+    @Test fun exportIncludesTheProtocol2Tables() = withDashboard {
+        val d = java.time.LocalDate.parse("2026-05-28")
+        store.syncWeighIns(null, 0, Long.MAX_VALUE, listOf(dev.avijit.orbithealth.sync.WeighInDto(T0 - 1_000, 72.4, uid = "sam-weigh-1")), replace = false)
+        store.upsertWaist(d, 84.0, null)
+        store.syncFood(null, d, d, listOf(dev.avijit.orbithealth.sync.FoodEntryDto(d.toString(), T0 - 2_000, "LUNCH", "Soup", "1 bowl", 210)), replace = false)
+        store.insertCompletions(listOf(dev.avijit.orbithealth.sync.CompletionDto("STEPS", d.toString(), T0)))
+        store.upsertBreathingNights(listOf(dev.avijit.orbithealth.sync.BreathingNightDto(T0 - 30_000_000, 95.0, 91.0, 12)))
+        store.putSnapshot("coach", "{\"updatedMs\":1}", T0, null)
+        val b = Browser(this)
+        b.login()
+        b.get("/export")
+        val json = Json.parseToJsonElement(b.post("/export", emptyMap()).bodyAsText()).jsonObject
+        assertEquals(4, json["version"]!!.jsonPrimitive.content.toInt())
+        for (k in listOf("weighIns", "waistCheckins", "foodEntries", "coachCompletions", "breathingNights")) assertEquals(k, 1, json[k]!!.jsonArray.size)
+        assertEquals("Soup", json["foodEntries"]!!.jsonArray[0].jsonObject["name"]!!.jsonPrimitive.content)
+        assertEquals(1, json["snapshots"]!!.jsonObject["coach"]!!.jsonObject["data"]!!.jsonObject["updatedMs"]!!.jsonPrimitive.content.toInt())
+        assertEquals(6, store.accessLog(10).single { it.action == "export" }.rows)
+    }
+
+    @Test fun exportIncludesTheCoachPlatformTables() = withDashboard {
+        store.insertDevice(dev.avijit.orbit.server.DeviceRow("d1", "Pixel", "h", setOf("training"), 1, null, false))
+        store.syncWorkouts("d1", listOf(dev.avijit.orbithealth.sync.WorkoutSessionDto("sam-sess-0001", T0 - 4_000_000, T0 - 1_000_000)),
+            listOf(dev.avijit.orbithealth.sync.WorkoutSetDto("sam-set-00001", "sam-sess-0001", "goblet_squat", 0, 10, 12.0, 7)))
+        store.upsertMemory(dev.avijit.orbithealth.sync.MemoryFactDto("sam-fact-0001", "Trains before work", "SCHEDULE", "USER", 1, 1), null)
+        store.forgetMemory("sam-fact-0002", T0)
+        store.insertProposal(dev.avijit.orbithealth.sync.ProposalDto("pr-1", "ADD_REST_DAY", "Rest tomorrow", false,
+            kotlinx.serialization.json.JsonObject(mapOf("date" to kotlinx.serialization.json.JsonPrimitive("2026-05-29"))), T0), null)
+        store.putSnapshot("program", "{\"id\":\"p1\"}", T0, null)
+        val b = Browser(this)
+        b.login()
+        b.get("/export")
+        val json = Json.parseToJsonElement(b.post("/export", emptyMap()).bodyAsText()).jsonObject
+        assertEquals(4, json["version"]!!.jsonPrimitive.content.toInt())
+        assertEquals(1, json["workouts"]!!.jsonArray.size)
+        assertEquals(1, json["workoutSets"]!!.jsonArray.size)
+        assertEquals(2, json["coachMemory"]!!.jsonArray.size) // the tombstone too
+        assertEquals("pr-1", json["coachProposals"]!!.jsonArray[0].jsonObject["id"]!!.jsonPrimitive.content)
+        assertEquals("p1", json["snapshots"]!!.jsonObject["program"]!!.jsonObject["data"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+        assertEquals(6, store.accessLog(10).single { it.action == "export" }.rows)
+    }
 }
