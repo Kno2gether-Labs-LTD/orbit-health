@@ -1,3 +1,20 @@
-# Only the server distribution goes into the build context (see Dockerfile).
+# Build context for the source build (Dockerfile): only what :server:installDist needs.
+# Never the app, captures, local.properties, keystores, .env or build output.
+# Dockerfile.prebuilt has its own list in Dockerfile.prebuilt.dockerignore.
 *
-!server/build/install/orbit-server/**
+!gradlew
+!gradle.properties
+!settings.gradle.kts
+!build.gradle.kts
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!ring-core/build.gradle.kts
+!ring-core/src/main/**
+!sync-protocol/build.gradle.kts
+!sync-protocol/src/main/**
+!content/build.gradle.kts
+!content/src/main/**
+!coach-engine/build.gradle.kts
+!coach-engine/src/main/**
+!server/build.gradle.kts
+!server/src/main/**

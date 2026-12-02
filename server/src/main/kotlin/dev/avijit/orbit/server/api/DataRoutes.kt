@@ -37,10 +37,15 @@ import java.time.ZoneId
  * - `GET /v1/data/sleep?from=&to=`: nights by the date each began (ISO date, `today`, `yesterday`), with stage
  *   totals and raw segments. Default: the last 7 nights.
  *
+ * - `GET /v1/data/body?days=30&kind=weight|composition` (body scope), `GET /v1/data/nutrition?date=` or `?days=`
+ *   (nutrition scope), `GET /v1/data/coach` (coach scope), `GET /v1/data/breathing` (breathing scope): the same JSON as
+ *   the agent tools `get_weight_trend`, `get_body_composition`, `get_nutrition`, `get_streaks` and `get_breathing`.
+ *
  * 400 `bad_request` (with a `message`), 403 `scope_denied`, 401 `invalid_token`, 429 `rate_limited`. Every
  * authenticated request leaves an access-log row under the token's name (DENIED / ERROR rows read nothing).
  */
 fun Route.dataRoutes(deps: ServerDeps, gate: AgentGate) {
+    lifestyleRoutes(deps, gate)
     get("/v1/data/samples") {
         val token = gate.require(call, "data_samples")
         call.withData(deps, token, action = "get_metric") { data, parse, zone ->
@@ -84,6 +89,40 @@ fun Route.dataRoutes(deps: ServerDeps, gate: AgentGate) {
                 }
             }
         }
+    }
+}
+
+/** The protocol-2 reads, mirroring the agent tools. */
+private fun Route.lifestyleRoutes(deps: ServerDeps, gate: AgentGate) {
+    fun days(q: io.ktor.http.Parameters, default: Int): Int =
+        q["days"]?.let { it.toIntOrNull() ?: throw IllegalArgumentException("days must be a number") } ?: default
+
+    get("/v1/data/body") {
+        val token = gate.require(call, "data_body")
+        call.withData(deps, token, action = "get_weight_trend") { data, _, _ ->
+            val q = call.request.queryParameters
+            when (q["kind"] ?: "weight") {
+                "weight" -> data.weightTrend(days(q, 30))
+                "composition" -> data.bodyComposition(days(q, 30))
+                else -> throw IllegalArgumentException("kind must be weight or composition")
+            }
+        }
+    }
+    get("/v1/data/nutrition") {
+        val token = gate.require(call, "data_nutrition")
+        call.withData(deps, token, action = "get_nutrition") { data, parse, _ ->
+            val q = call.request.queryParameters
+            if (q["days"] != null) data.nutritionDays(days(q, 7))
+            else data.nutritionDay(q["date"]?.takeIf { it.isNotBlank() }?.let(parse::parseDate) ?: parse.parseDate("today"))
+        }
+    }
+    get("/v1/data/coach") {
+        val token = gate.require(call, "data_coach")
+        call.withData(deps, token, action = "get_streaks") { data, _, _ -> data.streaks() }
+    }
+    get("/v1/data/breathing") {
+        val token = gate.require(call, "data_breathing")
+        call.withData(deps, token, action = "get_breathing") { data, _, _ -> data.breathing() }
     }
 }
 

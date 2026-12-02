@@ -31,10 +31,15 @@ data class ServerInfo(
     val deviceId: String,
     val scopes: Set<Scope>,
     val trustMode: ServerTrustMode = ServerTrustMode.PIN,
+    /** The scopes the server understands (empty until the first push read `/v1/state`). */
+    val supportedScopes: Set<Scope> = emptySet(),
 )
 
 private fun PairedServer.info() =
-    ServerInfo(url, serverName, fingerprint, deviceId, effectiveScopes.mapNotNull(Scope::fromWire).toSet(), trustMode)
+    ServerInfo(
+        url, serverName, fingerprint, deviceId, effectiveScopes.mapNotNull(Scope::fromWire).toSet(), trustMode,
+        supportedScopes?.mapNotNull(Scope::fromWire)?.toSet().orEmpty(),
+    )
 
 /** [NetworkRecorder] into Room; prunes rows older than [RETENTION_MS] at most once a day. Never throws. */
 class RoomNetworkRecorder(private val dao: NetworkLogDao, private val clock: Clock) : NetworkRecorder {
@@ -81,6 +86,8 @@ class ServerRepository(
     private val background: CoroutineScope? = null,
     /** The public-CA client for a server URL ([PublicCaTls.client]); used only for [ServerTrustMode.PUBLIC_CA]. */
     private val caHttp: (url: String) -> OkHttpClient = { PublicCaTls.client(it) },
+    /** After a new pairing is stored (the content pack is fetched from the new server). */
+    private val onPaired: () -> Unit = {},
 ) {
     /** The paired server, or null. (Loaded from storage on first use of the repository.) */
     val pairedServer: Flow<ServerInfo?> = store.paired.map { it?.info() }.distinctUntilChanged()
@@ -126,6 +133,7 @@ class ServerRepository(
         }
         sync.reset()
         sync.afterRingSync()
+        runCatching { onPaired() }
         if (previous != null && previous.deviceToken != server.deviceToken) {
             // The replaced pairing should not stay valid on its server.
             background?.launch { revokeQuietly(previous) } ?: withContext(NonCancellable) { revokeQuietly(previous) }
@@ -161,9 +169,25 @@ class ServerRepository(
         return revoked
     }
 
-    /** Asks the server's agent; [history] is earlier turns of this conversation. Sends the phone's time zone. */
-    suspend fun ask(question: String, history: List<ChatTurn> = emptyList()): AskResponse =
-        client(requirePaired()).ask(AskRequest(question, history, zone()))
+    /** Asks the server's agent; [history] is earlier turns of this conversation. Sends the phone's time zone and coach [mode]. */
+    suspend fun ask(
+        question: String, history: List<ChatTurn> = emptyList(), learn: Boolean = false, mode: dev.avijit.orbithealth.sync.CoachModeDto? = null,
+        /** The coach moment being replied to (its kind or get-to-know topic), so the agent follows the thread. */
+        topic: String? = null,
+    ): AskResponse = client(requirePaired()).ask(AskRequest(question, history, zone(), learn, mode, topic))
+
+    /** Estimates a meal photo on the paired server ([jpeg]: already downscaled, no metadata). */
+    suspend fun estimateFood(jpeg: ByteArray, hint: String?, meal: String?): dev.avijit.orbithealth.sync.FoodEstimateResponse =
+        client(requirePaired()).estimateFood(
+            dev.avijit.orbithealth.sync.FoodEstimateRequest(java.util.Base64.getEncoder().encodeToString(jpeg), hint?.takeIf { it.isNotBlank() }, meal),
+        )
+
+    /** Sends a meal description (no photo) for an estimate; nothing is stored on the server. */
+    suspend fun estimateFoodText(description: String, meal: String?): dev.avijit.orbithealth.sync.FoodEstimateResponse =
+        client(requirePaired()).estimateFoodText(dev.avijit.orbithealth.sync.FoodEstimateTextRequest(description.trim(), meal))
+
+    /** Looks a renamed or added food up on the server. */
+    suspend fun lookupFood(name: String): dev.avijit.orbithealth.sync.FoodLookupResponse = client(requirePaired()).lookupFood(name)
 
     /** Who read what on the server (newest first). */
     suspend fun accessLog(limit: Int = 100): List<AccessLogEntry> = client(requirePaired()).accessLog(limit)

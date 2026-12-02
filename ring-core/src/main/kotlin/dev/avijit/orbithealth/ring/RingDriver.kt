@@ -67,6 +67,14 @@ interface RingDriver {
      */
     fun measure(kind: MeasureKind): Flow<MeasureEvent>
 
+    /**
+     * The ring's battery % right now, over a link that is already handshaken, or null when the family can't read it
+     * without a full handshake. The app calls it on every sync over a held link, so the level shown is never older
+     * than the last sync. Must be read-only and cheap (no time, profile or history changes). It may throw on a link
+     * failure; the caller ignores the failure and any value outside 0..100.
+     */
+    suspend fun readBattery(): Int? = null
+
     /** The ring's current automatic-measurement schedule, or null when the family can't read it back. */
     suspend fun readMonitoring(): MonitoringConfig?
 

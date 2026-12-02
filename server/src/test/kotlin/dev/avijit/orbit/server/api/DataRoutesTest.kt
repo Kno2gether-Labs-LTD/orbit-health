@@ -134,4 +134,19 @@ class DataRoutesTest {
         val thrown = try { block(); false } catch (e: IllegalArgumentException) { true }
         assertTrue(msg, thrown)
     }
+
+    @Test fun lifestyleRoutesMirrorTheToolsAndNeedTheirScopes() = withApi {
+        val d = LocalDate.of(2026, 5, 28)
+        store.syncFood(null, d, d, listOf(dev.avijit.orbithealth.sync.FoodEntryDto(d.toString(), T0 - 1_000, "LUNCH", "Soup", "1 bowl", 210)), replace = true)
+        val token = agentToken("sam-script", setOf("nutrition"))
+        val ok = get("/v1/data/nutrition?date=2026-05-28", token)
+        assertEquals(ok.bodyAsText(), HttpStatusCode.OK, ok.status)
+        assertEquals(210, ok.json()["kcal"]!!.jsonPrimitive.int)
+        assertEquals(HttpStatusCode.Forbidden, get("/v1/data/body", token).status)
+        assertEquals(HttpStatusCode.Forbidden, get("/v1/data/coach", token).status)
+        assertEquals(HttpStatusCode.Forbidden, get("/v1/data/breathing", token).status)
+        assertEquals(HttpStatusCode.BadRequest, get("/v1/data/nutrition?days=abc", token).status)
+        assertEquals(listOf("get_nutrition", "get_weight_trend", "get_streaks", "get_breathing", "get_nutrition").sorted(),
+            store.accessLog(10).map { it.action }.sorted())
+    }
 }

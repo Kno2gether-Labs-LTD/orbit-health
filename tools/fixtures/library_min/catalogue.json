@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "count": 3,
+  "exercises": [
+    {
+      "id": "alpha_squat", "name": "Alpha squat", "category": "strength", "pattern": "squat",
+      "muscles": ["quads", "glutes"], "equipment": ["none"], "locations": ["gym", "home", "outdoor"],
+      "level": "beginner", "impact": "low", "knee_friendly": true, "back_friendly": true, "wrist_friendly": true,
+      "camera": "three_quarter",
+      "start_pose": "standing tall, feet shoulder-width (not too wide), arms extended FORWARD",
+      "motion": "keeping both arms straight out in front, lowers into a deep squat, then stands all the way back up",
+      "unilateral": false
+    },
+    {
+      "id": "beta_row", "name": "Beta row", "category": "strength", "pattern": "pull",
+      "muscles": ["back"], "equipment": ["dumbbell", "bench"], "locations": ["gym", "home"],
+      "level": "intermediate", "impact": "low", "knee_friendly": true, "back_friendly": false, "wrist_friendly": true,
+      "camera": "side",
+      "start_pose": "one knee and hand on a bench, dumbbell hanging, seen from the side",
+      "motion": "pulls the dumbbell to the hip then lowers",
+      "unilateral": true
+    },
+    {
+      "id": "gamma_plank", "name": "Gamma plank", "category": "core", "pattern": "core",
+      "muscles": ["core"], "equipment": ["mat"], "locations": ["gym", "home"],
+      "level": "beginner", "impact": "high", "knee_friendly": false, "back_friendly": true, "wrist_friendly": false,
+      "camera": "side",
+      "start_pose": "in a forearm plank, body in a straight line",
+      "motion": "holds steady with calm breathing",
+      "unilateral": false
+    }
+  ]
+}

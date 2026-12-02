@@ -165,5 +165,5 @@ private fun LivingZones(z: FloatArray, hasData: Boolean, modifier: Modifier, leg
     }
 }
 
-/** Legend share: Manrope 600 14/18, tabular. */
+/** Legend share: Inter 600 14/18, tabular. */
 private val LegendValue = OrbitTypography.BodyStrong.copy(fontSize = 14.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum")

@@ -17,7 +17,8 @@ This product uses the following third-party components:
 - bcrypt (https://github.com/patrickfav/bcrypt) - Apache License 2.0.
 - SQLite JDBC (https://github.com/xerial/sqlite-jdbc) - Apache License 2.0.
 - SLF4J (https://www.slf4j.org) - MIT License.
-- Fraunces and Manrope fonts - SIL Open Font License 1.1 (licence texts ship with the fonts).
+- Unbounded and Inter fonts (app) - SIL Open Font License 1.1 (licence texts ship in the app).
+- Fraunces and Manrope fonts (Orbit Server dashboard) - SIL Open Font License 1.1 (licence texts ship with the fonts).
 
 Orbit Health is an independent project, not affiliated with or endorsed by any ring
 maker or the makers of their apps. Product names are trademarks of their owners.

@@ -1,6 +1,7 @@
 package dev.avijit.orbithealth.ui.onboarding
 
 import androidx.compose.animation.core.LinearEasing
+import dev.avijit.orbithealth.ui.theme.OrbitAccent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -26,6 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,7 +49,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.avijit.orbithealth.ui.components.BrandMark
-import dev.avijit.orbithealth.ui.components.GhostButtonPair
+import dev.avijit.orbithealth.ui.design.CoachSecondaryPair
 import dev.avijit.orbithealth.ui.components.livingEnter
 import dev.avijit.orbithealth.ui.components.rememberMotionEnabled
 import dev.avijit.orbithealth.ui.sky.Sky
@@ -72,11 +75,8 @@ internal object Sunrise {
     const val CONNECTED = 0.74f
 }
 
-/** "Orbit *Health*" with the italic word, as on Welcome and Lock. */
-internal val BrandTitle = buildAnnotatedString {
-    append("Orbit ")
-    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("Health") }
-}
+/** The "Orbit Health" wordmark ("Orbit" bold white, "Health" light in the Health gradient), as on Welcome and Lock. */
+internal val BrandTitle = dev.avijit.orbithealth.ui.theme.brandWordmark()
 
 /**
  * Welcome and Pair share this frame, so moving between them only changes the card: the full-screen First light sky
@@ -87,47 +87,40 @@ internal val BrandTitle = buildAnnotatedString {
 @Composable
 internal fun OnboardingFrame(
     sun: Float,
+    promise: String = "Your body. Your data. On your phone, and nowhere else unless you say so.",
     card: @Composable ColumnScope.() -> Unit,
     bottom: @Composable ColumnScope.() -> Unit,
+    /** Pinned top-right over the sky (never scrolls away), e.g. Welcome's "Finish later". */
+    topEnd: (@Composable () -> Unit)? = null,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize().background(OrbitPalette.Base0)) {
-        val screen = maxHeight
-        Sky(
-            SkyKind.FIRST_LIGHT, Modifier.fillMaxSize(), param = sun, horizon = SkyDefaults.WelcomeHorizon,
-            stars = 22, starSeed = 3,
-        )
+    // RingPair.dc.html: the coach's night ground and glow, the coach orb, the title and promise, then the card.
+    dev.avijit.orbithealth.ui.design.CoachGround(glow = true) {
         val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val cardTop = screen * SkyDefaults.WelcomeHorizon + 45.dp
-        SplitColumn(
-            minHeight = screen,
-            bottomTop = cardTop,
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-            top = {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    // Mockup: the mark 92dp under the 36dp status bar.
-                    Spacer(Modifier.height(statusTop + 92.dp))
-                    BrandMark(112.dp, Modifier.livingEnter(0))
-                    Text(
-                        BrandTitle, style = OrbitTypography.TitleBrand, textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 30.dp).livingEnter(60).semantics { heading() },
-                    )
-                    Text(
-                        "Your ring. Your data. On your phone, and nowhere else unless you say so.",
-                        style = OrbitTypography.Lead.copy(fontSize = PromiseSize, lineHeight = PromiseLine, color = OrbitPalette.InkSky2),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(start = 40.dp, end = 40.dp, top = 12.dp).livingEnter(120),
-                    )
-                }
-            },
-            bottom = {
-                Column(Modifier.fillMaxWidth().padding(horizontal = OnboardingGutter).padding(top = 16.dp, bottom = navBottom + 24.dp)) {
-                    card()
-                    Spacer(Modifier.height(16.dp))
-                    bottom()
-                }
-            },
-        )
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()
+                .padding(top = statusTop + 56.dp, bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            dev.avijit.orbithealth.ui.orb.Orb(dev.avijit.orbithealth.ui.orb.OrbState.LISTENING, Modifier.livingEnter(0), size = 112.dp)
+            Text(
+                BrandTitle, style = dev.avijit.orbithealth.ui.design.CoachType.Title, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 24.dp).livingEnter(60).semantics { heading() },
+            )
+            Text(
+                promise,
+                style = dev.avijit.orbithealth.ui.design.CoachType.Body.copy(fontSize = PromiseSize, lineHeight = PromiseLine, color = dev.avijit.orbithealth.ui.design.CoachColors.Soft),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(start = 40.dp, end = 40.dp, top = 10.dp).livingEnter(120),
+            )
+            Column(Modifier.fillMaxWidth().padding(horizontal = OnboardingGutter).padding(top = 28.dp)) {
+                card()
+                Spacer(Modifier.heightIn(min = 16.dp))
+                bottom()
+            }
+        }
+        if (topEnd != null) {
+            Box(Modifier.align(Alignment.TopEnd).padding(top = statusTop + 4.dp, end = 8.dp)) { topEnd() }
+        }
     }
 }
 
@@ -163,11 +156,13 @@ private fun SplitColumn(
 /** The Welcome card surface: the mockup's translucent midnight glass on the sky. */
 @Composable
 internal fun OnboardingCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    // The coach card (#15133A, radius 24, hairline).
+    val shape = RoundedCornerShape(24.dp)
     Column(
         modifier
             .fillMaxWidth()
-            .background(OnboardingCardFill, OnboardingCardShape)
-            .border(1.dp, OnboardingCardBorder, OnboardingCardShape)
+            .background(dev.avijit.orbithealth.ui.design.CoachColors.Card, shape)
+            .border(1.dp, dev.avijit.orbithealth.ui.design.CoachColors.Hairline, shape)
             .padding(OnboardingCardPadding),
         content = content,
     )
@@ -175,10 +170,10 @@ internal fun OnboardingCard(modifier: Modifier = Modifier, content: @Composable 
 
 /** The quiet promise under the button (tokens meta, ink2). */
 @Composable
-internal fun Footer(text: String = "No account. No cloud. No sign-in.", color: Color = OrbitPalette.Ink2) {
+internal fun Footer(text: String = "No account. No cloud. No sign-in.", color: Color = dev.avijit.orbithealth.ui.design.CoachColors.Muted) {
     Text(
         text,
-        style = OrbitTypography.Meta.copy(color = color),
+        style = dev.avijit.orbithealth.ui.design.CoachType.Small.copy(color = color),
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
     )
@@ -195,7 +190,7 @@ internal fun ExplanationCard(
     OnboardingCard {
         Text(title, style = OrbitTypography.BodyStrong)
         Text(body, style = OrbitTypography.Meta, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
-        GhostButtonPair(first.first, first.second, second.first, second.second)
+        CoachSecondaryPair(first.first, first.second, second.first, second.second)
     }
 }
 
@@ -236,5 +231,5 @@ internal val RingNameWelcome = OrbitTypography.RingName.copy(
     lineHeight = OrbitTypography.RingName.lineHeight * (22f / 24f),
 )
 
-/** The right-hand figure on the ring card (Manrope 600 15/20). */
+/** The right-hand figure on the ring card (Inter 600 15/20). */
 internal val CardFigure = OrbitTypography.BodyStrong

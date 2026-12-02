@@ -450,4 +450,70 @@ class OnboardingViewModelTest {
         assertEquals(1, signalBars(-85))
         assertEquals(0, signalBars(-100))
     }
+
+    @Test
+    fun aboutYouSavesWithoutARingAndNeverConnects() = runTest(UnconfinedTestDispatcher()) {
+        val vm = viewModel()
+        vm.setName("  Sam ")
+        vm.setHeight("168")
+        vm.setWeight("64")
+        vm.setAge("34")
+
+        assertTrue(vm.saveAboutYou(java.time.LocalDate.of(1991, 1, 1)))
+
+        assertEquals("Sam", store.name)
+        assertEquals(UserProfile(168, 64, Sex.UNSPECIFIED, 34), store.profile)
+        assertNull(store.ringAddress)
+        assertTrue("no ring is touched", connectedTo.isEmpty())
+        assertEquals(0, syncStarts)
+    }
+
+    @Test
+    fun aboutYouRefusesOutOfRangeValuesAndShowsWhy() = runTest(UnconfinedTestDispatcher()) {
+        val vm = viewModel()
+        vm.setHeight("250")
+
+        assertEquals(false, vm.saveAboutYou(null))
+        assertEquals("Height must be 100–230 cm", vm.state.value.profileErrors.height)
+        assertNull(store.profile)
+    }
+
+    @Test
+    fun addingARingLaterHandshakesWithTheStoredProfile() = runTest(UnconfinedTestDispatcher()) {
+        val vm = viewModel()
+        vm.prefill(UserProfile(181, 77, Sex.MALE, 41), "Sam")
+        found.emit(FoundRing("TK5 A1B2", "AA:BB", -62, "ycbt", "TK5", 90))
+        vm.startScan()
+        vm.select("AA:BB")
+        vm.finish()
+        advanceUntilIdle()
+
+        assertEquals(UserProfile(181, 77, Sex.MALE, 41), driver.profiles.last())
+        assertEquals("AA:BB", store.ringAddress)
+    }
+
+    @Test
+    fun addingARingWithNothingStoredNeverSavesOrSendsTheDefaults() = runTest(UnconfinedTestDispatcher()) {
+        val vm = viewModel()
+        vm.prefill(null, null) // Today › Add a ring after Finish later, before Your profile
+        found.emit(FoundRing("TK5 A1B2", "AA:BB", -62, "ycbt", "TK5", 90))
+        vm.startScan()
+        vm.select("AA:BB")
+        val handshakes = driver.profiles.size // the pairing check uses the defaults, but nothing is saved
+        vm.finish()
+        advanceUntilIdle()
+
+        assertEquals(OnboardingViewModel.NO_PROFILE, vm.state.value.finishError)
+        assertNull(store.profile)
+        assertNull(store.ringAddress)
+        assertEquals(handshakes, driver.profiles.size)
+
+        // About you first, then the ring is set up with the real profile.
+        vm.setHeight("181"); vm.setWeight("77"); vm.setAge("41"); vm.setSex(Sex.MALE)
+        assertTrue(vm.saveAboutYou(java.time.LocalDate.of(1985, 5, 1)))
+        vm.finish()
+        advanceUntilIdle()
+        assertEquals(UserProfile(181, 77, Sex.MALE, 41), driver.profiles.last())
+        assertEquals("AA:BB", store.ringAddress)
+    }
 }

@@ -1,6 +1,8 @@
 package dev.avijit.orbithealth.ui.sleep
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.animateFloatAsState
+import dev.avijit.orbithealth.ui.theme.OrbitAccent
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -116,14 +118,20 @@ private val BackSpill = OrbitIconButtonDefaults.spill(40.dp)
 private val Edge = skySpec(SkyKind.NIGHT).stops.first().color
 
 @Composable
-fun SleepScreen(vm: SleepViewModel, onBack: () -> Unit = {}, focusNight: Long? = null, heroScore: Int? = null) {
+fun SleepScreen(
+    vm: SleepViewModel,
+    onBack: () -> Unit = {},
+    focusNight: Long? = null,
+    heroScore: Int? = null,
+    noRing: (@Composable (Modifier) -> Unit)? = null,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
-    SleepContent(state, onBack = onBack, focusNight = focusNight, heroScore = heroScore, onAnswerEstimate = vm::answer)
+    SleepContent(state, onBack = onBack, focusNight = focusNight, heroScore = heroScore, onAnswerEstimate = vm::answer, noRing = noRing)
 }
 
 /**
  * Sleep detail, Living Skies (mockup screen-06): a Night-sky header (back, the night's name, the 176dp orbit arc with
- * the score and status word, time asleep and the times), the insight as a Fraunces lead, the Stages card (hypnogram
+ * the score and status word, time asleep and the times), the insight as an Inter lead, the Stages card (hypnogram
  * in stage colours with the dotted heart-rate overlay, tap for stage and time; the stage split and its legend) and
  * Lowest HR / Avg HRV / Avg SpO₂ minis. Swipe for earlier nights.
  *
@@ -140,13 +148,15 @@ fun SleepContent(
     heroScore: Int? = null,
     /** Yes / Adjust / No on a night the ring missed. */
     onAnswerEstimate: (EstimateAnswer) -> Unit = {},
+    /** No ring paired: an invitation to add one instead of "wear your ring" (a dead end without one). */
+    noRing: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val haze = LocalHazeState.current
     Box(
         modifier
             .fillMaxSize()
             .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
-            .background(Brush.verticalGradient(listOf(OrbitPalette.Base0, OrbitPalette.Base1))),
+            .background(dev.avijit.orbithealth.ui.design.CoachColors.Ground), // Sleep.dc.html: the coach's night ground under the night sky header
     ) {
         when {
             !state.loaded -> NightHeader(
@@ -154,8 +164,8 @@ fun SleepContent(
                 word = heroScore?.let { TodayCopy.status(it).word } ?: "", wordColor = heroScore?.let { TodayCopy.status(it).color() } ?: Color.Transparent,
                 meta = "", shared = true, animateSky = true, onBack = onBack,
             )
-            state.nights.isEmpty() -> EmptySleep(onBack, state.suggestion, onAnswerEstimate)
-            else -> NightPager(state.nights, focusNight, onBack, state.suggestion, onAnswerEstimate)
+            state.nights.isEmpty() -> EmptySleep(onBack, state.suggestion, onAnswerEstimate, noRing)
+            else -> NightPager(state.nights, focusNight, onBack, state.suggestion, onAnswerEstimate, state.breathing)
         }
     }
 }
@@ -167,6 +177,7 @@ private fun NightPager(
     onBack: () -> Unit,
     suggestion: EstimateSuggestion?,
     onAnswerEstimate: (EstimateAnswer) -> Unit,
+    breathing: dev.avijit.orbithealth.insights.NightBreathing.Result? = null,
 ) {
     val focus = remember(nights, focusNight) {
         nights.indexOfFirst { it.session.start.toEpochMilli() == focusNight }.takeIf { it >= 0 } ?: nights.lastIndex
@@ -191,6 +202,8 @@ private fun NightPager(
             // A night the ring missed is asked about on the newest page, where you land.
             suggestion = suggestion.takeIf { page == nights.lastIndex },
             onAnswerEstimate = onAnswerEstimate,
+            // Across nights, so it sits under the newest one.
+            breathing = breathing.takeIf { page == nights.lastIndex },
         )
     }
 }
@@ -211,6 +224,7 @@ private fun NightPage(
     onNext: (() -> Unit)?,
     suggestion: EstimateSuggestion? = null,
     onAnswerEstimate: (EstimateAnswer) -> Unit = {},
+    breathing: dev.avijit.orbithealth.insights.NightBreathing.Result? = null,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottomClearance())) {
         val score = night.score?.value
@@ -240,6 +254,7 @@ private fun NightPage(
         if (night.estimated) EstimatedNightCard(Modifier.livingEnter(60).padding(start = Gutter, end = Gutter, top = 20.dp))
         else StagesCard(night, Modifier.livingEnter(60).padding(start = Gutter, end = Gutter, top = 20.dp))
         NightMinis(night, Modifier.padding(start = Gutter, end = Gutter, top = 12.dp))
+        breathing?.let { BreathingCard(it, Modifier.padding(start = Gutter, end = Gutter, top = 12.dp)) }
     }
 }
 
@@ -267,7 +282,7 @@ private fun NightHeader(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(SleepHeader.Height + inset)
+            .heightIn(min = SleepHeader.Height + inset)
             .then(if (shared) Modifier.sharedHero(HeroMetric.SLEEP.skyKey, bounds = true) else Modifier),
     ) {
         // Only the sky is clipped to the header shape; the controls sit unclipped above it (a clip with uneven corners
@@ -334,7 +349,7 @@ private fun BoxScope.HeaderArc(
             .then(if (description != null) Modifier.semantics(mergeDescendants = true) { contentDescription = description } else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.height(72.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = 72.dp), contentAlignment = Alignment.Center) {
             Text(
                 numeral(shown), style = OrbitTypography.NumLg, textAlign = TextAlign.Center, maxLines = 1,
                 color = if (fraction == null) OrbitPalette.Ink.copy(alpha = 0.55f) else OrbitPalette.Ink,
@@ -351,7 +366,7 @@ private fun BoxScope.HeaderArc(
 /** Stages card: title and the overlay legend, the hypnogram (tap for stage, time and heart rate), the stage split. */
 @Composable
 private fun StagesCard(night: SleepUiState, modifier: Modifier) {
-    TintedCard(
+    dev.avijit.orbithealth.ui.design.CoachTintCard(
         OrbitPalette.SleepA, modifier.fillMaxWidth(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp),
     ) {
@@ -377,7 +392,7 @@ private fun StagesCard(night: SleepUiState, modifier: Modifier) {
 /** In place of the Stages card for a confirmed estimate: plainly, why there are no stages. */
 @Composable
 private fun EstimatedNightCard(modifier: Modifier) {
-    TintedCard(OrbitPalette.SleepA, modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)) {
+    dev.avijit.orbithealth.ui.design.CoachTintCard(OrbitPalette.SleepA, modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 EstimateCopy.EstimatedNightTitle, style = OrbitTypography.BodyStrong,
@@ -428,7 +443,12 @@ private fun NightMinis(night: SleepUiState, modifier: Modifier) {
 }
 
 @Composable
-private fun EmptySleep(onBack: () -> Unit, suggestion: EstimateSuggestion? = null, onAnswerEstimate: (EstimateAnswer) -> Unit = {}) {
+private fun EmptySleep(
+    onBack: () -> Unit,
+    suggestion: EstimateSuggestion? = null,
+    onAnswerEstimate: (EstimateAnswer) -> Unit = {},
+    noRing: (@Composable (Modifier) -> Unit)? = null,
+) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottomClearance())) {
         NightHeader(
             title = "Sleep", fraction = null, numeral = { "—" }, word = "No nights yet", wordColor = OrbitPalette.InkSky2,
@@ -439,7 +459,11 @@ private fun EmptySleep(onBack: () -> Unit, suggestion: EstimateSuggestion? = nul
                 NightSuggestionCard(s, onAnswerEstimate, Modifier.livingEnter(0).padding(start = Gutter, end = Gutter, top = 22.dp))
             }
         }
-        TintedCard(OrbitPalette.SleepA, Modifier.livingEnter(0).padding(start = Gutter, end = Gutter, top = 22.dp).fillMaxWidth()) {
+        if (noRing != null) {
+            noRing(Modifier.livingEnter(0).padding(start = Gutter, end = Gutter, top = 22.dp))
+            return@Column
+        }
+        dev.avijit.orbithealth.ui.design.CoachTintCard(OrbitPalette.SleepA, Modifier.livingEnter(0).padding(start = Gutter, end = Gutter, top = 22.dp).fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(44.dp).background(OrbitPalette.SleepB.copy(alpha = 0.16f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
                     Symbol(OrbitSymbol.Sleep, size = 22.dp, strokeWidth = 1.7f, tint = OrbitPalette.StageRem)
@@ -456,12 +480,12 @@ private fun EmptySleep(onBack: () -> Unit, suggestion: EstimateSuggestion? = nul
 
 private val Amount = Regex("""\d+h \d{2}m|\d+ min""")
 
-/** The insight with its amount ("40 min") in Fraunces italic, as the mockup's lead. */
+/** The insight with its amount ("40 min") in the accent, as the mockup's lead. */
 internal fun leadText(s: String): AnnotatedString = buildAnnotatedString {
     var i = 0
     Amount.findAll(s).forEach { m ->
         append(s.substring(i, m.range.first))
-        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(m.value) }
+        withStyle(OrbitAccent) { append(m.value) }
         i = m.range.last + 1
     }
     append(s.substring(i))

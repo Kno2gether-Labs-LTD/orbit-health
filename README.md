@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b>A calm, private health app for cheap smart rings. Sleep, heart, HRV, SpO₂, stress and steps, kept on your phone. No account, no vendor cloud.</b>
+  <b>A calm, private health app and coach for cheap smart rings and scales. Sleep, heart, body, training, food and cycle, kept on your phone. No account, no vendor cloud.</b>
 </p>
 
 ---
@@ -28,6 +28,25 @@ Cheap smart rings are good hardware held back by their apps. The one that ships 
 - **Sleep** with deep, light, REM and awake stages, a sleep score, the night's lowest heart rate, HRV and SpO₂.
 - **Readiness** that learns your baseline over your first three nights.
 - **Heart rate, HRV, SpO₂, stress and steps**, with day and week views and long-term trends.
+
+**Your coach** (new in 0.9)
+- Training and meal plans built around your goals, the places you train and the kit you have there, with guided workouts and looping exercise videos.
+- The coach checks in through the day (today's plan, meals, how you feel, a weekly review) and adjusts the plan. Bigger changes are proposals you accept with a tap; nothing big changes silently.
+- It runs on your phone with built-in rules, so it works offline. Pair your own Orbit Server with an AI model and the coach can write its own messages, answer your questions and remember what you tell it, on your server.
+
+**Scales, treadmills and more devices** (new in 0.8 and 0.9)
+- Bluetooth body-composition scales (Renpho ES-CS20M and QN-protocol scales) and standard Bluetooth weight, heart-rate and blood-pressure devices. Body fat and the other body numbers come from published equations and are labelled as estimates.
+- Standard Bluetooth (FTMS) treadmills: connect, run desk walks or proper sessions, and track them. Speed changes always need your tap.
+- Health Connect, to read from other apps.
+- A food log with a quick calorie guess.
+
+**Cycle, partner sharing and pregnancy** (new in 0.10, preview)
+- Log periods, symptoms and ovulation tests in a few taps. Estimates are honest ranges worked out on your phone, never by AI, and there's no range when the log is unclear.
+- Share likely fertile days or your next period with a partner as an encrypted update that you send. No server or account, and it expires. Test results are never shared.
+- Pregnancy: note your dates, and Get help now lists the signs that need a call straight away. **This is a preview:** during a pregnancy the app doesn't yet change meals, calorie or weight goals, reminders or the AI coach, and it says so on screen. Ask your midwife or doctor about food, weight and exercise.
+
+**Ring battery alerts** (new in 0.10)
+- A reminder to charge before bed when the ring is low, and a notice when it may be flat or out of range, so a night isn't lost.
 
 **Sleep the ring missed** (new in 0.7)
 - When the ring didn't record a night (or a nap), Orbit Health estimates it from your heart rate and movement and **asks you to confirm or adjust** it. Confirmed estimates fill the gap and are always marked as estimates.
@@ -56,9 +75,26 @@ Cheap smart rings are good hardware held back by their apps. The one that ships 
 |---|---|---|
 | **YCBT** (Yucheng protocol, vendor app *SmartHealth*) | TK5 | The app picks the ring automatically when you pair. Other YCBT rings should work; please [tell us](../../issues/new/choose). |
 
+| Other devices | Tested | Notes |
+|---|---|---|
+| Renpho-protocol scales | ES-CS20M | Weight over Bluetooth. |
+| QN-protocol scales | | Weight over Bluetooth. |
+| Standard Bluetooth profiles | | Heart rate (0x180D), weight (0x181D) and blood pressure (0x1810). |
+| FTMS treadmills | A home walking pad | Standard Fitness Machine Service; other FTMS treadmills should work. |
+
 Orbit Health is built so that more rings, cheap and premium, can be added as separate driver modules without touching the app. See **[Adding a ring](docs/adding-a-ring.md)**.
 
 **Before you pair, uninstall the ring's vendor app.** A ring talks to one app at a time, and while the vendor app is installed Orbit Health never clears the ring's memory, to stay out of its way.
+
+## Self-host Orbit Server
+
+You need a Linux machine with Docker (Compose v2.24.4 or newer) and git. No JDK is needed, because the server is built inside Docker:
+
+```
+git clone https://github.com/Kno2gether-Labs-LTD/orbit-health.git && cd orbit-health/deploy && ./install.sh
+```
+
+The installer asks whether the server is a public VPS with a domain, a private server on Tailscale, or for this machine only. It then starts the server and prints the setup address and a one-time code. [docs/self-hosting.md](docs/self-hosting.md) is the 5-minute guide, covering models, pairing, MCP, backups and upgrades. [docs/server.md](docs/server.md) is the full reference.
 
 ## Getting Orbit Health
 
@@ -94,7 +130,7 @@ ring ──Bluetooth LE──▶ ring family driver (:ring-ycbt) ──▶ ring-
                                                               │
                      encrypted on-phone database ◀── sync engine (app)
                               │                               │
-                    Compose UI (Today, Sleep, Body, Ask, Me)   └──▶ optional: your Orbit Server (:server)
+                    Compose UI (Today, Plan, Coach, You)       └──▶ optional: your Orbit Server (:server)
                                                                      dashboard · MCP for your own agents
 ```
 
@@ -102,10 +138,16 @@ ring ──Bluetooth LE──▶ ring family driver (:ring-ycbt) ──▶ ring-
 |---|---|
 | `ring-core/` | The ring contract: families, registry, capabilities, measurement and monitoring, plus a fake family for tests |
 | `ring-ycbt/` | The YCBT protocol: framing, CRC, commands, history decoders and the driver |
+| `scale-core/`, `scale-renpho55/`, `scale-qn/` | The scale contract, body-composition equations and two scale protocols |
+| `ble-profiles/` | Standard Bluetooth heart-rate, weight and blood-pressure profiles |
+| `ftms/` | The Fitness Machine Service client for treadmills |
+| `content/` | The exercise catalogue, programme and meal templates, and content packs |
+| `coach-engine/` | The coach's plans, progression and proposals, in pure Kotlin |
+| `cycle/` | Cycle estimates, in pure Kotlin |
 | `app/` | Bluetooth, storage, sync and the Jetpack Compose app |
 | `sync-protocol/` | Wire format shared by the app and the server |
 | `server/` | Orbit Server (Ktor): pairing, dashboard, agent access and MCP |
-| `deploy/` | Docker Compose and Caddy for running Orbit Server on a VPS |
+| `deploy/` | An installer, Docker Compose and Caddy for running Orbit Server on a VPS, on Tailscale or locally |
 | `tools/` | Python helpers for protocol work with a real ring from a computer |
 
 The verified YCBT commands are documented in [docs/protocol/ycbt-settings.md](docs/protocol/ycbt-settings.md).
@@ -114,6 +156,8 @@ The verified YCBT commands are documented in [docs/protocol/ycbt-settings.md](do
 
 - More ring families, starting with the most common cheap rings, then premium rings with documented protocols.
 - Rings without an open protocol through Health Connect.
+- The full pregnancy version: meals, calorie and weight goals, reminders and the coach that change during a pregnancy, and deleting all cycle and pregnancy data at once.
+- Export of all your data from the app.
 - Richer insights that stay on the phone.
 
 ## Built by Kno2gether Labs
@@ -133,5 +177,16 @@ Video guides: [youtube.com/@Kno2gether](https://www.youtube.com/@Kno2gether)
 ## License
 
 [Apache-2.0](LICENSE). Third-party components are listed in [NOTICE](NOTICE).
+
+The app bundles these works. Their full licence texts ship inside the app (Me › Open-source licences) from `app/src/main/res/raw/`.
+
+| Work | Use | Licence | Text |
+|---|---|---|---|
+| [Unbounded](https://github.com/googlefonts/unbounded) (variable) | Display and headline typeface | SIL Open Font License 1.1 | `unbounded_ofl.txt` |
+| [Inter](https://github.com/rsms/inter) (variable) | Text and UI typeface | SIL Open Font License 1.1 | `inter_ofl.txt` |
+| Haze, OkHttp, ZXing, Jetpack and Kotlin libraries | Blur, networking, QR scanning, platform | Apache License 2.0 | `apache_2_0.txt` |
+| SQLCipher | Encrypted database | BSD-style (Zetetic) | `sqlcipher_bsd.txt` |
+
+The Orbit Server dashboard bundles its own fonts and their licences under `server/src/main/resources/web/assets/fonts/`.
 
 Orbit Health is an independent project, not affiliated with or endorsed by any ring maker or the makers of their apps. Product names are trademarks of their owners.

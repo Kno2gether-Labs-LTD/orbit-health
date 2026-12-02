@@ -52,6 +52,8 @@ class SyncService : Service() {
         if (loop?.isActive == true) {
             scope.launch { engine.syncOnce() } // no-op if a sync is already running
         } else {
+            // Sync (re)started, e.g. after process death: is a low ring that dropped off still unreachable? (rule 4)
+            scope.launch { runCatching { graph.battery.checkFlat() } }
             loop = scope.launch {
                 while (isActive) {
                     engine.syncOnce()
@@ -97,7 +99,7 @@ class SyncService : Service() {
     companion object {
         private const val TAG = "OrbitSync"
         private const val CHANNEL_ID = "sync"
-        private const val NOTIFICATION_ID = 1
+        internal const val NOTIFICATION_ID = 1
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, SyncService::class.java))

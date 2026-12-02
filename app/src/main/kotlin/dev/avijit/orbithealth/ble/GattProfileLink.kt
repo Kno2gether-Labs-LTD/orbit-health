@@ -10,8 +10,25 @@ import java.io.IOException
  * testable with fake GATT ops.
  */
 internal class GattProfileLink(val profile: GattProfile, private val queue: GattQueue) {
-    /** Subscribes to every notify characteristic, in profile order. */
-    suspend fun subscribe() = profile.notifies.forEach { queue.enableIndication(GattTarget.of(it)) }
+    /**
+     * Subscribes to every notify characteristic, in profile order, then to each optional one the device has. Fails
+     * when the profile has only optional ones and none of them exists.
+     */
+    suspend fun subscribe() {
+        profile.notifies.forEach { queue.enableIndication(GattTarget.of(it)) }
+        var optional = 0
+        for (c in profile.optionalNotifies) {
+            try {
+                queue.enableIndication(GattTarget.of(c))
+                optional++
+            } catch (e: IOException) {
+                // Not on this device (the other characteristic set): skipped.
+            }
+        }
+        if (profile.notifies.isEmpty() && profile.optionalNotifies.isNotEmpty() && optional == 0) {
+            throw IOException("None of the expected characteristics exist on this device")
+        }
+    }
 
     /** Writes one command to the profile's default write characteristic. Throws for a write-less profile. */
     suspend fun send(bytes: ByteArray) {

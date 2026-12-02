@@ -55,7 +55,7 @@ fun subscriptTwo(label: String): AnnotatedString = buildAnnotatedString {
 }
 
 /**
- * Text tabs (Body's Heart · Stress & SpO₂ · Activity · Trends): Manrope 600 14/20, inactive ink2, active ink with a
+ * Text tabs (Body's Heart · Stress & SpO₂ · Activity · Trends): Inter 600 14/20, inactive ink2, active ink with a
  * 5Ø planet-gradient dot (with its pink glow) centred 10dp below the label. Each tab is tappable over the row and the
  * 12dp gap beneath it ([TextTabsDefaults.TouchHeight]); a change ticks (SegmentTick on API 34+). Scrolls sideways if
  * a large font would overflow.

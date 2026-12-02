@@ -55,6 +55,11 @@ object OrbitColors {
  */
 object OrbitPalette {
     val Base0 = Color(0xFF0A0E24)
+
+    /** The Orbit brand accents (violet → pink), for the check-in, Ask orb and progress (0.8 experience). */
+    val Violet = Color(0xFFB9A6FF)
+    val VioletDeep = Color(0xFF8B6BFF)
+    val Pink = Color(0xFFFF7EB6)
     val Base1 = Color(0xFF121A3A)
     /** What card tints are composited over. */
     val Surface = Color(0xFF0F1533)

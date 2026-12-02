@@ -83,7 +83,7 @@ object BodyMath {
     private const val SPREAD_MIN = 5f
 
     /**
-     * One Fraunces sentence for Trends over [range], from the daily resting HR and minutes asleep as (day index, value):
+     * One Inter sentence for Trends over [range], from the daily resting HR and minutes asleep as (day index, value):
      * the heart clause from the fitted resting-HR change (needs 3 days), the nights clause from how much the nights
      * swing in the second half against the first (spread down 20%+ = steadier), else from the fitted change in sleep
      * (needs 6 nights). "Over the last month your heart has settled and your nights are steadier." The period is

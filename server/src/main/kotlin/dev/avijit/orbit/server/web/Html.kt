@@ -76,6 +76,7 @@ val NAV = listOf(
     NavItem("/agent", "Agent", "ask"),
     NavItem("/tokens", "Agent tokens", "key"),
     NavItem("/access", "Access log", "shield"),
+    NavItem("/insights", "Insights", "hrv"),
     NavItem("/export", "Export", "down"),
 )
 

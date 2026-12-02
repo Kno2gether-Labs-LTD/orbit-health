@@ -18,8 +18,8 @@ android {
         applicationId = "dev.avijit.orbithealth"
         minSdk = 31
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.7.0"
+        versionCode = 15
+        versionName = "0.10.0"
     }
     // Release signing is optional: only configured when all four Gradle properties are present
     // (e.g. in ~/.gradle/gradle.properties, never in the repository). ORBITHEALTH_RELEASE_* wins; otherwise the
@@ -55,8 +55,23 @@ android {
 dependencies {
     implementation(project(":ring-core"))
     implementation(project(":ring-ycbt"))
+    // Body-composition scales: the contract and model, and the Renpho 55AA family.
+    implementation(project(":scale-core"))
+    implementation(project(":scale-renpho55"))
+    // QN-protocol scales (other Renpho and QN-chip models). Experimental: synthetic frames only.
+    implementation(project(":scale-qn"))
+    // Standard Bluetooth profiles (heart-rate straps, weight scales, blood-pressure cuffs): parsers and families.
+    implementation(project(":ble-profiles"))
+    // Treadmills (Bluetooth FTMS): frame parsers, commands, the session accumulator and the labelled estimates.
+    implementation(project(":ftms"))
     // Wire DTOs shared with Orbit Server (pairing link, ingest, state, ask, access log).
     implementation(project(":sync-protocol"))
+    // Content packs: exercise catalogue, programme and meal templates, media manifest (starter pack in assets).
+    implementation(project(":content"))
+    // The coach engine (programmes, progression, proposals); also holds GoalKind/CoachGoals and ActivityLevel.
+    implementation(project(":coach-engine"))
+    // Cycle and pregnancy rules, partner updates and the fixed health guidance (pure JVM, phone only).
+    implementation(project(":cycle"))
     // HTTPS to the user's own paired Orbit Server only, pinned to its certificate (server/PinnedTls).
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // QR scanning for pairing (Agent & sync). The camera is only asked for when the user taps Scan.
@@ -84,6 +99,11 @@ dependencies {
     implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
     implementation("androidx.sqlite:sqlite:2.4.0")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    // The proactive coach's moment check (every 15 min with flex; inexact is fine, see the proactive-coach spec).
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // Health Connect export (opt-in, write only). 1.1.0-beta01 is the newest release that builds against compileSdk 35
+    // (1.1.0 stable needs compileSdk 36 and AGP 8.9.1).
+    implementation("androidx.health.connect:connect-client:1.1.0-beta01")
     testImplementation("org.robolectric:robolectric:4.13")
     // Compose UI tests on Robolectric (the lock overlay's focus/touch blocking).
     testImplementation(platform("androidx.compose:compose-bom:2024.10.01"))

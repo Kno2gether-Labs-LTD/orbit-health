@@ -1,10 +1,12 @@
 # Orbit Server behind Caddy, for a VPS with a domain name.
 #
 #   cd deploy
-#   cp .env.example .env        # set ORBIT_DOMAIN and ACME_EMAIL
-#   (cd .. && ./gradlew :server:installDist)   # the image packages this build; no Gradle runs in Docker
-#   docker compose up -d --build
-#   docker compose logs orbit   # the one-time setup code
+#   ./install.sh --domain orbit.example.com --email you@example.com   # writes .env, builds, starts
+#
+# or by hand:
+#   cp .env.example .env && chmod 600 .env   # set ORBIT_DOMAIN and ACME_EMAIL
+#   docker compose up -d --build             # builds the server from source inside Docker
+#   docker compose logs orbit                # the one-time setup code
 #
 # Caddy terminates TLS with a Let's Encrypt certificate for ORBIT_DOMAIN and is the only
 # service with published ports. Orbit Server serves plain HTTP on the private Compose
@@ -36,7 +38,9 @@ services:
   orbit:
     build:
       context: ..
-      dockerfile: Dockerfile
+      # Dockerfile builds from source (only Docker needed). Dockerfile.prebuilt packages
+      # server/build/install/orbit-server from ./gradlew :server:installDist instead.
+      dockerfile: ${ORBIT_DOCKERFILE:-Dockerfile}
     image: orbit-server:local
     restart: unless-stopped
     command:
@@ -48,6 +52,9 @@ services:
       - 0.0.0.0:8080
       - --trusted-proxy
       - 172.31.250.2/32
+    environment:
+      # Optional: USDA FoodData Central key for food-photo estimates (blank = use the model's values).
+      USDA_FDC_API_KEY: ${USDA_FDC_API_KEY:-}
     expose:
       - "8080"        # reachable from Caddy on the Compose network only; never publish it
     volumes:

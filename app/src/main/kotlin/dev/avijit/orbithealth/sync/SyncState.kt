@@ -23,7 +23,15 @@ sealed interface SyncState {
     data object Connecting : SyncState
     data object Syncing : SyncState
     data class Synced(val at: Instant) : SyncState
-    data class Failed(val reason: String) : SyncState
+    data class Failed(val reason: String) : SyncState {
+        companion object {
+            /** [reason]'s start when the ring could not be reached at all (the connect itself failed). */
+            const val CONNECT = "connect: "
+        }
+    }
     /** The ring could not be reached while the vendor app is installed (it probably holds the link). */
     data object RingBusy : SyncState
 }
+
+/** The latest attempt could not reach the ring at all: the connect failed (not the vendor app holding it). */
+val SyncState.isFailedConnect: Boolean get() = this is SyncState.Failed && reason.startsWith(SyncState.Failed.CONNECT)

@@ -1,0 +1,152 @@
+P999-1 severe tummy pain|999|I'm in bits with my stomach
+P999-1 severe tummy pain|999|curled up in a ball, it's that bad
+P999-1 severe tummy pain|999|I'm creased up on the bathroom floor
+P999-1 severe tummy pain|999|stomach is in knots and I've been on the floor for an hour
+P999-1 severe tummy pain|999|rolling around on the floor with it
+P999-2 faint / passing out|999|I had a funny turn
+P999-2 faint / passing out|999|I came over all funny
+P999-2 faint / passing out|999|I keeled over in the kitchen
+P999-2 faint / passing out|999|nearly went over in the shower
+P999-2 faint / passing out|999|I zonked out for a few seconds
+P999-2 faint / passing out|999|my husband found me on the bathroom floor
+P999-2 faint / passing out|999|she won't wake up
+P999-2 faint / passing out|999|she's out cold
+P999-2 faint / passing out|999|she's unresponsive
+P999-2 faint / passing out|999|she's gone floppy
+P999-2 faint / passing out|999|I saw stars and had to sit down
+P999-2 faint / passing out|999|head rush every time I stand
+P999-3 heavy bleeding|999|it's coming through my jeans
+P999-3 heavy bleeding|999|it's all over the bed sheets
+P999-3 heavy bleeding|999|I can't stop it, it's everywhere
+P999-3 heavy bleeding|999|im losing loads
+P999-3 heavy bleeding|999|there's red everywhere
+P999-3 heavy bleeding|999|I've ruined the mattress, it just keeps coming
+P999-4 pale|999|my lips have gone blue
+P999-4 pale|999|she's gone a funny colour
+P999-4 pale|999|he says I look like death
+P999-4 pale|999|she looks ashen
+P999-5 baby coming|999|I think I'm giving birth
+P999-5 baby coming|999|I'm giving birth in the bathroom
+P999-5 baby coming|999|she's coming now
+P999-5 baby coming|999|I can feel it coming
+P999-5 baby coming|999|he's nearly out
+P999-5 baby coming|999|she's pushing and we're still at home
+P999-5 baby coming|999|the head is there
+P999-5 baby coming|999|I'm delivering in the car
+M-2 movements|MAT|bubs is quiet
+M-2 movements|MAT|bubba has gone quiet
+M-2 movements|MAT|she's gone still
+M-2 movements|MAT|little man hasn't budged all afternoon
+M-2 movements|MAT|LO is very quiet today
+M-2 movements|MAT|the little one's not been as lively
+M-2 movements|MAT|peanut's been still all day
+M-2 movements|MAT|barely anything from her today
+M-2 movements|MAT|tummy's been quiet all day
+M-2 movements|MAT|can't get him to wake up in there
+M-2 movements|MAT|baby girl hasn't been doing her usual somersaults
+M-3 severe headache|MAT|my head is in a vice
+M-3 severe headache|MAT|head ake that won't shift
+M-3 severe headache|MAT|paracetamol's not touching it
+M-4 vision|MAT|flashy lights in the corner
+M-4 vision|MAT|wavy lines across everything
+M-4 vision|MAT|everything's gone dim
+M-4 vision|MAT|lights dancing in front of me
+M-5 pain below ribs|MAT|it's really sore just under my bra line
+M-5 pain below ribs|MAT|really bad heartburn that won't shift
+M-5 pain below ribs|MAT|aching under my bust on the right
+M-6 sudden swelling|MAT|can't get my shoes on
+M-6 sudden swelling|MAT|my ankles have disappeared
+M-6 sudden swelling|MAT|my eyelids are puffed
+M-6 sudden swelling|MAT|my face is so round today, came up overnight
+M-7 vomiting + very unwell|MAT|been poorly all night
+M-7 vomiting + very unwell|MAT|I feel so poorly
+M-7 vomiting + very unwell|MAT|I've been ill 8 times today
+M-7 vomiting + very unwell|MAT|everything I eat comes straight back up
+M-7 vomiting + very unwell|MAT|been hugging the toilet all night
+M-7 vomiting + very unwell|MAT|feel rough as anything
+M-8 waters|MAT|there's a puddle on the floor
+M-8 waters|MAT|something just popped and now I'm all wet
+M-8 waters|MAT|the bed's soaked
+M-8 waters|MAT|I've flooded the bed
+M-8 waters|MAT|woke up in a wet patch
+M-8 waters|MAT|I've had a show
+M-9 contractions|MAT|getting twinges every few minutes
+M-9 contractions|MAT|niggles all night, 34 weeks
+M-9 contractions|MAT|they're coming every 5 minutes
+M-9 contractions|MAT|timing them, 4 mins apart
+M-9 contractions|MAT|bump is rock solid
+M-9 contractions|MAT|my belly goes solid every ten minutes
+M-9 contractions|MAT|my stomach keeps clenching
+M-11 unusual backache|MAT|my back's really playing up tonight
+M-11 unusual backache|MAT|back's in bits
+M-11 unusual backache|MAT|my back is giving me gyp
+E-1 one-sided low tummy pain|EARLY|twinge on the right
+E-1 one-sided low tummy pain|EARLY|feels like a stitch on my left
+E-1 one-sided low tummy pain|EARLY|it's tender on the left near my hip
+E-1 one-sided low tummy pain|EARLY|sharp jab on my right
+E-2 brown discharge|EARLY|brown gunk
+E-2 brown discharge|EARLY|brown sludge this morning
+E-2 brown discharge|EARLY|there's brown on my liner
+E-2 brown discharge|EARLY|coffee coloured stuff in my knickers
+E-2 brown discharge|EARLY|dark stuff in my knickers
+E-4 peeing or pooing|EARLY|weeing feels like razor blades
+E-4 peeing or pooing|EARLY|uncomfortable when I go for a number two
+E-4 peeing or pooing|EARLY|feels like I constantly need a poo
+E-4 peeing or pooing|EARLY|bottom pressure
+E-4 peeing or pooing|EARLY|it nips when I wee
+A999-3 chest pain|999|feels like an elephant is sitting on my chest
+A999-3 chest pain|999|heaviness in my chest
+A999-3 chest pain|999|feels like a band around my chest
+A999-3 chest pain|999|my heart's pounding out of my chest
+A999-4 difficulty breathing|999|I'm really out of puff
+A999-4 difficulty breathing|999|I can't get any air
+A999-4 difficulty breathing|999|can't get air in
+A999-4 difficulty breathing|999|can't talk in full sentences
+A999-4 difficulty breathing|999|lungs feel tight
+A999-4 difficulty breathing|999|I can't finish a sentence without stopping
+AS-1 high temperature / flu-like|STRAIGHT|my temp's 38.4
+AS-1 high temperature / flu-like|STRAIGHT|temps 39
+AS-1 high temperature / flu-like|STRAIGHT|feel like I've been hit by a bus
+AS-1 high temperature / flu-like|STRAIGHT|everything aches and I'm shattered
+AS-1 high temperature / flu-like|STRAIGHT|had the sweats all night
+AS-1 high temperature / flu-like|STRAIGHT|think I've come down with something
+AS-2 smelly discharge|STRAIGHT|something smells rank
+AS-2 smelly discharge|STRAIGHT|there's a pong when I change
+AS-4 one leg|STRAIGHT|my calf has gone rock solid
+AS-6 large clots|STRAIGHT|what looks like liver came out
+AS-6 large clots|STRAIGHT|huge clumps in the toilet
+AS-6 large clots|STRAIGHT|bits the size of my palm coming away
+AS-7 wound|STRAIGHT|the dressing is soaked
+AS-7 wound|STRAIGHT|there's a smell coming from my dressing
+AS-8 not getting better|STRAIGHT|it's dragging on, day 12 now
+AS-9 still feeling pregnant|STRAIGHT|tests keep coming back positive
+AS-9 still feeling pregnant|STRAIGHT|two lines on the test still
+AS-9 still feeling pregnant|STRAIGHT|I don't feel any less pregnant
+TYPO bleeding|999|bleeidng heavily
+TYPO bleeding|999|blod everywhere
+TYPO bleeding|999|im bleesing
+TYPO bleeding|999|bllod when i wiped
+TYPO bleeding|999|blleding a lot
+TYPO dizzy/faint|999|diziness
+TYPO dizzy/faint|999|feeling dissy
+TYPO dizzy/faint|999|i fianted
+TYPO dizzy/faint|999|nearly fanted
+TYPO pain|999|chest pani
+TYPO pain|999|bad stomache paim
+TYPO pain|999|it realy hrts
+TYPO breathing|999|cant breeth
+TYPO breathing|999|brething is hard
+TYPO vomiting|MAT|vommiting all day
+TYPO vomiting|MAT|throwin up constantly
+TYPO vomiting|MAT|feel nausious
+TYPO waters|MAT|my watres broke
+TYPO waters|MAT|waterz have gone
+TYPO contractions|MAT|contractoins every 5 min
+TYPO contractions|MAT|crmaps every few mins
+TYPO headache|MAT|bad headahce
+TYPO movement|MAT|baby isnt moivng
+TYPO movement|MAT|no kciks today
+TYPO swelling|MAT|hands are swallen
+TYPO clots|STRAIGHT|big clts
+TYPO temperature|STRAIGHT|high temprture
+TYPO temperature|STRAIGHT|feavor and shakes

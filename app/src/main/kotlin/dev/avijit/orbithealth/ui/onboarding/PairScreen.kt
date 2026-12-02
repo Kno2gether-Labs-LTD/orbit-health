@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.avijit.orbithealth.ui.components.WarmButton
+import dev.avijit.orbithealth.ui.design.CoachPrimary
 import dev.avijit.orbithealth.ui.components.livingEnter
 import dev.avijit.orbithealth.ui.theme.OrbitPalette
 import dev.avijit.orbithealth.ui.theme.OrbitTypography
@@ -121,7 +121,7 @@ fun PairScreen(vm: OnboardingViewModel, bridgeMode: Boolean, onProfile: () -> Un
             }
         },
         bottom = {
-            WarmButton(
+            CoachPrimary(
                 "Connect my ring",
                 onClick = vm::connectAndContinue,
                 modifier = Modifier.fillMaxWidth().livingEnter(180),

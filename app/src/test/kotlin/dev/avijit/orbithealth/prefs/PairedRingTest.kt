@@ -14,6 +14,7 @@ import dev.avijit.orbithealth.sync.monitoringPrefs
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -103,6 +104,51 @@ class PairedRingTest {
         Settings.pairRing(p, null)
         assertNull(Settings.snapshotOf(p).ringCapabilities)
         assertNull(Settings.snapshotOf(p).pairedRing)
+    }
+
+    @Test
+    fun forgettingOrReplacingTheRingClearsItsBatteryAndAlerts() {
+        val p = mutablePreferencesOf(address to "AA:BB")
+        fun fill() {
+            p[androidx.datastore.preferences.core.intPreferencesKey("ring_battery_pct")] = 20
+            p[androidx.datastore.preferences.core.longPreferencesKey("ring_battery_at_ms")] = 1_000L
+            p[androidx.datastore.preferences.core.booleanPreferencesKey("ring_low_notified")] = true
+            p[androidx.datastore.preferences.core.booleanPreferencesKey("ring_low_held")] = true
+            p[androidx.datastore.preferences.core.longPreferencesKey("ring_low_held_until_ms")] = 2_000L
+            p[androidx.datastore.preferences.core.booleanPreferencesKey("ring_flat_notified")] = true
+            p[androidx.datastore.preferences.core.longPreferencesKey("ring_unlinked_since_ms")] = 3_000L
+            p[androidx.datastore.preferences.core.longPreferencesKey("ring_last_alert_at_ms")] = 4_000L
+            p[androidx.datastore.preferences.core.longPreferencesKey("ring_bedtime_sent_at_ms")] = 5_000L
+            p[androidx.datastore.preferences.core.booleanPreferencesKey("ring_flat_showing")] = true
+            p[androidx.datastore.preferences.core.longPreferencesKey("ring_flat_at_ms")] = 6_000L
+            p[androidx.datastore.preferences.core.longPreferencesKey("ring_low_at_ms")] = 7_000L
+            p[androidx.datastore.preferences.core.booleanPreferencesKey("ring_restore_low")] = true
+        }
+        fill()
+        // Every key above is read back (so the clearing below is really checked).
+        val full = Settings.snapshotOf(p).ringAlertState
+        assertEquals(Instant.ofEpochMilli(4_000L), full.lastAlertAt)
+        assertEquals(Instant.ofEpochMilli(5_000L), full.bedtimeSentAt)
+        assertEquals(Instant.ofEpochMilli(6_000L), full.flatAt)
+        assertEquals(Instant.ofEpochMilli(7_000L), full.lowAt)
+        assertTrue(full.flatShowing && full.replaceFlat)
+        // Pairing the same ring again keeps them.
+        Settings.pairRing(p, PairedRing("ycbt", "AA:BB", "TK5"))
+        assertEquals(20, Settings.snapshotOf(p).ringBatteryPct)
+        assertEquals(true, Settings.snapshotOf(p).ringLowHeld)
+        // Another ring: nothing of the old ring's battery is left to show or alert on.
+        Settings.pairRing(p, PairedRing("ycbt", "CC:DD", "TK5"))
+        val s = Settings.snapshotOf(p)
+        assertNull(s.ringBatteryPct)
+        assertNull(s.ringBatteryAt)
+        assertEquals(dev.avijit.orbithealth.coach.BatteryAlerts.RingState(), s.ringAlertState)
+        assertNull(s.ringUnlinkedSince)
+        // Forgetting it too.
+        fill()
+        Settings.pairRing(p, null)
+        assertNull(Settings.snapshotOf(p).ringBatteryPct)
+        assertEquals(dev.avijit.orbithealth.coach.BatteryAlerts.RingState(), Settings.snapshotOf(p).ringAlertState)
+        assertNull(Settings.snapshotOf(p).ringUnlinkedSince)
     }
 
     @Test

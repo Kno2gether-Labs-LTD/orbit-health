@@ -2,8 +2,12 @@ package dev.avijit.orbit.server.api
 
 import dev.avijit.orbit.server.ServerDeps
 import dev.avijit.orbit.server.agent.Agent
+import dev.avijit.orbit.server.agent.AgentSettings
 import dev.avijit.orbit.server.agent.AgentTools
 import dev.avijit.orbit.server.agent.Caller
+import dev.avijit.orbit.server.agent.CoachTools
+import dev.avijit.orbit.server.coach.CoachBrain
+import dev.avijit.orbithealth.sync.Scope
 import dev.avijit.orbit.server.agent.ProviderException
 import dev.avijit.orbit.server.agent.StoreDataTools
 import dev.avijit.orbithealth.sync.AskRequest
@@ -50,13 +54,25 @@ fun Route.agentRoutes(deps: ServerDeps, limiter: RateLimiter) {
             val provider = deps.providerFactory.create(config)
             val zone = deps.userZone(req.zone) // the phone's zone, so "today" and "last night" are the user's days
             val data = StoreDataTools(deps.store, deps.accessLog, Caller(device.name, device.scopes), zone, deps.clock)
-            val agent = Agent(provider, AgentTools(data, zone, deps.clock), clock = deps.clock, zone = zone)
+            // 0.9: the coach tools and remembered facts, each only within the device's training / coach_memory scopes.
+            val caller = Caller(device.name, device.scopes)
+            val coach = CoachTools(deps.store, deps.accessLog, caller, device.id, CoachBrain(deps.store, deps.clock), zone, deps.clock, learn = req.learn)
+            val training = Scope.TRAINING.wire in device.scopes
+            val remembers = Scope.COACH_MEMORY.wire in device.scopes
+            val memory = if (remembers) deps.store.activeMemory(CoachBrain.MAX_MEMORY_IN_PROMPT) else emptyList()
+            val agent = Agent(
+                provider, AgentTools(data, zone, deps.clock, coach), clock = deps.clock, zone = zone,
+                // MEMORY_RULES (how to remember) only while the user lets the coach learn from chats.
+                planRules = training, memoryRules = remembers && req.learn, memory = memory,
+                mode = dev.avijit.orbit.server.coach.ModeContext.mode(req.mode),
+                topic = req.topic,
+            )
             val answer = try {
                 withTimeoutOrNull(deps.limits.askTimeoutMs) { agent.ask(question, req.history) }
             } catch (e: ProviderException) {
                 outcome = "model_error"
                 log.warn("Agent provider {} failed: {}", config.kind.wire, e.message)
-                throw ApiError(HttpStatusCode.BadGateway, "model_error")
+                throw ApiError(HttpStatusCode.BadGateway, "model_error", AgentSettings.ZDR_HINT.takeIf { config.zdr })
             }
             if (answer == null) {
                 outcome = "timeout"

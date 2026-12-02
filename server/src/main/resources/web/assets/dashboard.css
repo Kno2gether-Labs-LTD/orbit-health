@@ -259,6 +259,11 @@ input[type=checkbox] { accent-color: #9C86FF; width: 16px; height: 16px; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .stat { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 18px; background: rgba(244, 241, 234, .04); border: 1px solid var(--hair); }
 
+/* ---------- insights ---------- */
+.insight-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ibar { display: block; }
+.table-card .caption { padding: 10px 12px 0; }
+
 /* ---------- bare pages (login) ---------- */
 .bare { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(180deg, #0B0A2A 0%, #161452 60%, #241E74 100%) fixed; }
 .sky-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0;

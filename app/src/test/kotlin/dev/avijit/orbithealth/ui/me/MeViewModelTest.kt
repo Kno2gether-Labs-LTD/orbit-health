@@ -144,8 +144,11 @@ class MeViewModelTest {
         val vm = vm(engine, SyncMode.COEXISTENCE)
         val s = vm.state.first { it.loaded }
         assertEquals("TK5 A1B2", s.ringName)
-        assertEquals("Firmware 1.18 · last synced 2 min ago", s.ringStatus)
-        assertEquals(54, s.batteryPct)
+        assertEquals("Firmware 1.18 · not connected · last synced 2 min ago", s.ringStatus)
+        assertEquals(54, s.battery.pct)
+        // Not linked (and no time stored): never shown as current.
+        assertFalse(s.battery.current)
+        assertEquals("Last seen 54%", s.battery.text)
         assertEquals("2 min ago", s.lastSync)
     }
 
@@ -158,12 +161,26 @@ class MeViewModelTest {
         assertEquals("Connected", s.ringStatus)
     }
 
+    @Test fun ringCardBatteryIsCurrentOnlyWhileLinkedAndUnderAnHourOld() {
+        val base = SettingsSnapshot(ringAddress = "AA:BB", ringFirmware = "1.18", ringBatteryPct = 20, lastSyncedAt = now.minusSeconds(60))
+        val linkedFresh = MeMath.state(base.copy(ringBatteryAt = now.minusSeconds(59 * 60)), SyncState.Synced(now), linked = true, SyncMode.EXCLUSIVE, now)
+        assertTrue(linkedFresh.battery.current)
+        assertEquals("Battery 20 percent", linkedFresh.battery.spoken)
+        val linkedOld = MeMath.state(base.copy(ringBatteryAt = now.minusSeconds(60 * 60)), SyncState.Synced(now), linked = true, SyncMode.EXCLUSIVE, now)
+        assertFalse(linkedOld.battery.current)
+        assertEquals("Last seen 20% · 1 hr ago", linkedOld.battery.text)
+        val dropped = MeMath.state(base.copy(ringBatteryAt = now.minusSeconds(3 * 3600)), SyncState.Failed("connect: timeout"), linked = false, SyncMode.EXCLUSIVE, now)
+        assertEquals("Firmware 1.18 · not connected · last synced 1 min ago", dropped.ringStatus)
+        assertEquals("Last seen 20% · 3 hr ago", dropped.battery.text)
+        assertEquals("Battery, last seen 20% · 3 hr ago", dropped.battery.spoken) // the same words after the label
+    }
+
     @Test fun connectionWords() {
         assertEquals("syncing", MeMath.connection(SyncState.Syncing, linked = false, lastSyncedAt = null, now = now))
         assertEquals("ring busy", MeMath.connection(SyncState.RingBusy, linked = false, lastSyncedAt = null, now = now))
         assertEquals("connected", MeMath.connection(SyncState.Synced(now), linked = true, lastSyncedAt = now, now = now))
-        assertEquals("last synced just now", MeMath.connection(SyncState.Idle, false, now.minusSeconds(20), now))
-        assertEquals("last synced 3 hr ago", MeMath.connection(SyncState.Idle, false, now.minusSeconds(3 * 3600 + 60), now))
+        assertEquals("not connected · last synced just now", MeMath.connection(SyncState.Idle, false, now.minusSeconds(20), now))
+        assertEquals("not connected · last synced 3 hr ago", MeMath.connection(SyncState.Idle, false, now.minusSeconds(3 * 3600 + 60), now))
         assertEquals("not synced yet", MeMath.connection(SyncState.Idle, false, null, now))
     }
 

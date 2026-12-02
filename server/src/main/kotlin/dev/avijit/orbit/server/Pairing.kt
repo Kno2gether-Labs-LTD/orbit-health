@@ -51,7 +51,8 @@ class Pairing(private val store: Store, private val clock: Clock) {
     }
 
     /**
-     * Consumes [token] and creates a device with every scope. Null when the token is unknown, used or expired.
+     * Consumes [token] and creates a device with the original six scopes ([Scope.PAIRING_DEFAULT_WIRE]); the
+     * protocol-2 scopes (body, nutrition, coach, breathing) are opt-in and granted only when the phone asks. Null when the token is unknown, used or expired.
      * Throws [IllegalArgumentException] for a device name that is empty after cleaning.
      */
     fun redeem(token: String, deviceName: String): PairResponse? {
@@ -62,7 +63,7 @@ class Pairing(private val store: Store, private val clock: Clock) {
         if (!store.consumePairToken(Secrets.sha256Hex(token), now)) return null
         val deviceToken = Secrets.newToken()
         val id = UUID.randomUUID().toString()
-        val scopes = Scope.ALL_WIRE
+        val scopes = Scope.PAIRING_DEFAULT_WIRE
         store.insertDevice(DeviceRow(id, name, Secrets.sha256Hex(deviceToken), scopes, createdMs = now, lastSeenMs = now, revoked = false))
         val serverName = store.getSetting(Settings.SERVER_NAME) ?: DEFAULT_SERVER_NAME
         return PairResponse(deviceToken = deviceToken, deviceId = id, serverName = serverName, scopes = scopes)

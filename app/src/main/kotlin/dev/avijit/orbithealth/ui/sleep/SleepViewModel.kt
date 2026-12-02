@@ -97,6 +97,8 @@ data class SleepScreenState(
     val nights: List<SleepUiState> = emptyList(),
     /** A recent night the ring missed, waiting for Yes / Adjust / No. */
     val suggestion: EstimateSuggestion? = null,
+    /** Night breathing over the shown nights (never a diagnosis); null before the first load. */
+    val breathing: dev.avijit.orbithealth.insights.NightBreathing.Result? = null,
 )
 
 object SleepMath {
@@ -267,6 +269,7 @@ class SleepViewModel(private val deps: SleepDeps, scope: CoroutineScope? = null)
                     nights = all.filter { it.session.end >= shownFrom },
                     suggestion = SleepEstimates.pendingNight(estimates, i.sessions, since, deps.zone)
                         ?.let { EstimateCopy.suggestion(it, deps.zone) },
+                    breathing = dev.avijit.orbithealth.insights.NightBreathing.summarise(i.sessions.filter { it.end >= shownFrom }, i.spo2, deps.zone),
                 )
             }
     }.flowOn(deps.compute)

@@ -15,3 +15,6 @@ deploy/.env
 *.apk
 .code-review-graph/
 .kotlin/
+
+# Orbit Server backups made by deploy/backup.sh (they hold master.key and health data)
+deploy/backups/

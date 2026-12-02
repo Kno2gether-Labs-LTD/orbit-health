@@ -1,6 +1,7 @@
 package dev.avijit.orbithealth.ui.body
 
 import androidx.compose.animation.Crossfade
+import dev.avijit.orbithealth.ui.theme.OrbitAccent
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -46,7 +47,7 @@ import dev.avijit.orbithealth.ui.components.OrbitBottomBarDefaults
 import dev.avijit.orbithealth.ui.components.SegmentedPill
 import dev.avijit.orbithealth.ui.components.TextTabs
 import dev.avijit.orbithealth.ui.components.livingEnter
-import dev.avijit.orbithealth.ui.theme.Manrope
+import dev.avijit.orbithealth.ui.theme.Inter
 import dev.avijit.orbithealth.ui.theme.OrbitPalette
 import dev.avijit.orbithealth.ui.theme.OrbitTypography
 import dev.avijit.orbithealth.ui.theme.lineBox
@@ -57,29 +58,29 @@ internal val Gutter = 24.dp
 
 /**
  * Body, Living Skies (mockup screens 07–10): one screen with text tabs Heart · Stress & SpO₂ · Activity · Trends.
- * Each section draws the header ("Body" over its Fraunces title, its range control or goal on the right), the tabs,
+ * Each section draws the header ("Body" over its Unbounded title, its range control or goal on the right), the tabs,
  * then its sky and cards; only the visible section subscribes to its data, and each shows at most one moving sky.
  */
 @Composable
-fun BodyScreen(vm: BodyViewModel, onMeasure: () -> Unit = {}) {
+fun BodyScreen(vm: BodyViewModel, onMeasure: () -> Unit = {}, onWeight: (() -> Unit)? = null) {
     val tab by vm.tab.collectAsStateWithLifecycle()
     Crossfade(tab, animationSpec = tween(220), label = "body-tab") { t ->
         when (t) {
             BodyTab.HEART -> HeartSection(vm, onMeasure)
             BodyTab.STRESS -> StressSpo2Section(vm)
             BodyTab.ACTIVITY -> ActivitySection(vm)
-            BodyTab.TRENDS -> TrendsSection(vm)
+            BodyTab.TRENDS -> TrendsSection(vm, onWeight)
         }
     }
 }
 
-/** "Stress & SpO₂" as the mockup sets it: an italic ampersand and a small Manrope 2. */
+/** "Stress & SpO₂" as the mockup sets it: an italic ampersand and a small Inter 2. */
 internal fun bodyTitle(tab: BodyTab): AnnotatedString = when (tab) {
     BodyTab.STRESS -> buildAnnotatedString {
         append("Stress ")
-        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("&") }
+        withStyle(OrbitAccent) { append("&") }
         append(" SpO")
-        withStyle(SpanStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, baselineShift = BaselineShift(-0.13f), letterSpacing = 0.sp)) {
+        withStyle(SpanStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, baselineShift = BaselineShift(-0.13f), letterSpacing = 0.sp)) {
             append("2")
         }
     }

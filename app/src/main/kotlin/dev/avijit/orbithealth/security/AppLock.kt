@@ -36,10 +36,19 @@ data class LockPrefs(val enabled: Boolean, val lockAfterSec: Int, val onboarded:
  * Time away is measured on a monotonic clock ([elapsedMs], SystemClock.elapsedRealtime in the app), so changing the
  * wall clock cannot skip the lock; a negative duration (impossible for a monotonic source) is treated as "lock".
  */
+/**
+ * Past onboarding for the lock: any state where Today (and so the user's data) is reachable. A ring paired (every
+ * pre-0.8 user), the 0.8 onboarding finished, setup 2 finished, or setup put off with Finish later (Today opens then,
+ * even for a fresh install with nothing else stored).
+ */
+fun lockOnboarded(s: dev.avijit.orbithealth.prefs.SettingsSnapshot): Boolean =
+    s.ringAddress != null || s.onboarded || s.onboardingPostponed ||
+        s.onboardingVersion >= dev.avijit.orbithealth.ui.onboarding.OnboardingGate.VERSION
+
 class AppLock(private val elapsedMs: () -> Long, prefs: Flow<LockPrefs>, scope: CoroutineScope) {
     constructor(settings: Settings, scope: CoroutineScope, elapsedMs: () -> Long = SystemClock::elapsedRealtime) : this(
         elapsedMs,
-        settings.values.map { LockPrefs(it.appLockEnabled, it.lockAfterSec, onboarded = it.ringAddress != null) },
+        settings.values.map { LockPrefs(it.appLockEnabled, it.lockAfterSec, onboarded = lockOnboarded(it)) },
         scope,
     )
 

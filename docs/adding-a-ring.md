@@ -196,6 +196,7 @@ interface RingDriver {
     // defaults, usually not overridden:
     fun measureContinuously(kind: MeasureKind): Flow<MeasureEvent>
     fun liveHeartRate(): Flow<Int>
+    suspend fun readBattery(): Int? = null   // override if the ring can report its battery without a handshake
 }
 ```
 
@@ -343,6 +344,17 @@ If two families claim an advertisement with the same confidence, the one listed 
 
 That is all the app needs. Scanning (`RingScanFilter`), pairing (`PairedRing(familyId, address, modelName)`), re-opening (`openPairedRing` → `registry.family(id)`), the BLE transport (built from your `gattProfile`), coexistence, the clear gate and sync all go through the registry.
 
+### `readBattery()`: the battery between handshakes
+
+In EXCLUSIVE mode the app holds one link for hours, so the handshake's `batteryPct` gets old. On every sync over a link it already held, SyncEngine calls `readBattery()` and stores what it returns. Devices and Me only call a level current while the ring is linked and the reading is under an hour old, and the "charge before bed" and "may be flat" alerts work from the latest reading.
+
+- Override it if the protocol has a **read-only** way to get the battery (YCBT sends its 0x0200 device-info command again and reads payload byte 5). Send nothing that changes the ring: no time, profile or history commands.
+- Return the % as 0–100. SyncEngine ignores anything outside that range.
+- Return null if the answer can't hold a battery value. Throw on a link failure. Neither fails the sync, drops the link or touches the stored reading.
+- Time-outs: prefer `withTimeoutOrNull` and return null. If you use `withTimeout`, its `TimeoutCancellationException` is caught as a failed read, so it won't cancel the sync. Don't throw any other `CancellationException`: that one does stop the sync.
+- The default returns null. Families that don't override it still work: their level is the handshake's, so it reads as "Last seen …" once it's an hour old.
+- The readings stay on the phone (`ring_battery`, 30 days). They're never synced, exported or sent to the coach.
+
 ## 6. Tests to write
 
 Model them on these:
@@ -357,6 +369,7 @@ Model them on these:
 | `profileUuidsAreLowerCaseAndComplete` | The `gattProfile` has the expected writes and notifies. |
 | Frame encode tests | Each command encodes to the exact bytes you verified on the ring (hex strings). |
 | Decoder tests | Each reply decodes from captured bytes, including edge cases: invalid values filtered, partial pages, unknown types ignored. |
+| `readBatterySendsOnlyTheReadOnlyCommand` | If you override `readBattery()`: it sends only the read-only command and returns the captured %, null for a short answer, and throws when the ring doesn't answer. |
 | `handshakeDeclaresVerifiedCapabilities` | Feeding the captured handshake replies gives the expected `RingCapabilities`, with `canClearHistory` false until verified. |
 | `syncNeverClears` | The `written` frames of a sync contain no delete command. |
 | `clearOnlyAfterTheSameBatch` | Clear with another batch, after a failed sync, or twice: nothing is sent. Only fully received types are cleared. |
@@ -598,7 +611,8 @@ The Measure sheet then shows Heart rate and SpO₂ tiles, and Automatic checks s
   - [ ] `syncHistory` never deletes;
   - [ ] `clearSyncedHistory` follows the two-phase contract;
   - [ ] `measure` follows the event order, its stop survives cancel, and every failure is mapped;
-  - [ ] `applyMonitoring` validates and returns only what was accepted.
+  - [ ] `applyMonitoring` validates and returns only what was accepted;
+  - [ ] `readBattery` (if overridden) sends only a read-only command and returns 0–100 or null, and times out with `withTimeoutOrNull` (or `withTimeout`, never another cancellation).
 - [ ] The family is in `AppGraph.ringRegistry`.
 - [ ] Tests: matching, frames, decoders, capabilities, never-clears, measure (happy, cancel, failures) and monitoring.
 - [ ] Fixtures are scrubbed of MACs, serials and personal data.

@@ -1,0 +1,5423 @@
+{
+ "version": 1,
+ "createdAt": "2026-11-21T00:00:00Z",
+ "exercises": [
+  {
+   "id": "bodyweight_squat",
+   "name": "Bodyweight squat",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall, feet shoulder-width, arms extended forward at shoulder height.",
+    "Lower into a deep squat with chest up and heels down, keeping both arms straight out in front at shoulder height the whole time.",
+    "Then stand all the way back up."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/bodyweight_squat__female.mp4",
+     "still": "media/bodyweight_squat__female.jpg",
+     "bytes": 1693683,
+     "sha256": "a76c789adb3f0e9962d41aea83643880637bed1c205533bb05a9eb595c7b1119",
+     "stillBytes": 59687,
+     "stillSha256": "4da36edcf4fcb377e07d243d057d10519a5489bd9a71d5d0157d69a9429ba759"
+    },
+    "male": {
+     "loop": "media/bodyweight_squat__male.mp4",
+     "still": "media/bodyweight_squat__male.jpg",
+     "bytes": 847694,
+     "sha256": "1db522f7f5e30787a37f9fde634dbc818148c143763b6925c19a1c42045afab6",
+     "stillBytes": 61797,
+     "stillSha256": "9368ca6e79f2484735f12244de9dd18a470e0eff6493cfc70860cc0de94f1de3"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "goblet_squat",
+   "name": "Goblet squat",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "quads",
+    "glutes",
+    "core"
+   ],
+   "equipment": [
+    "kettlebell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a deep squat holding a kettlebell at the chest with both hands.",
+    "Rise to standing.",
+    "Then lower back into the deep squat."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/goblet_squat__female.mp4",
+     "still": "media/goblet_squat__female.jpg",
+     "bytes": 1945187,
+     "sha256": "6c70e2f6ddd189a008c8abb97da735d4ca6717f5c73333814d7e42ff38f891bc",
+     "stillBytes": 62805,
+     "stillSha256": "6b06101fa9c5b6515f396c456981c541d5ef65cc2dae0419db5df5bcbcc5e66c"
+    },
+    "male": {
+     "loop": "media/goblet_squat__male.mp4",
+     "still": "media/goblet_squat__male.jpg",
+     "bytes": 913453,
+     "sha256": "0e8237675382c23390488d65108795133d2bffe9e3fd13dcde90ae73260848d1",
+     "stillBytes": 62866,
+     "stillSha256": "2e0cffd4cca2a254e7ad6e9329ca8fe28d40bf6912dcbe251b4658e7f3393514"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "db_goblet_squat",
+   "name": "Dumbbell goblet squat",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding one dumbbell vertically at the chest.",
+    "Lower into a deep squat.",
+    "Then stand back up."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/db_goblet_squat__female.mp4",
+     "still": "media/db_goblet_squat__female.jpg",
+     "bytes": 1702414,
+     "sha256": "b7ae03782ed63c3d14d55fb73fc3e4ea460ee206bb97f2666ffbda6dfee21495",
+     "stillBytes": 43163,
+     "stillSha256": "cda457eb4f8085f9e54bca51fb94c1aaeb2c8176429479c4f01805dcda375ea0"
+    },
+    "male": {
+     "loop": "media/db_goblet_squat__male.mp4",
+     "still": "media/db_goblet_squat__male.jpg",
+     "bytes": 1781667,
+     "sha256": "0c9c798ec10b642842f722abbe60a7285ed0fb28fa215e1aed7ed61f3678f126",
+     "stillBytes": 63996,
+     "stillSha256": "818c95f43b0b3d7792e1b0b6d9289a47a66836ffe511bcabaacccf1aa8f0cbd0"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "back_squat",
+   "name": "Barbell back squat",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "quads",
+    "glutes",
+    "core"
+   ],
+   "equipment": [
+    "barbell",
+    "rack"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing with a barbell across the upper back, hands gripping the bar.",
+    "Squat to just below parallel.",
+    "Then drive back up."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/back_squat__female.mp4",
+     "still": "media/back_squat__female.jpg",
+     "bytes": 2214926,
+     "sha256": "940d2e6743f3a5abd99c95abbb159dc02c8a54677ba7fa0316a6f397c1add8d4",
+     "stillBytes": 81316,
+     "stillSha256": "8a6f6d5d264d4bd8077870171c1010c53007f26faf9f3d853c932d177feebcd2"
+    },
+    "male": {
+     "loop": "media/back_squat__male.mp4",
+     "still": "media/back_squat__male.jpg",
+     "bytes": 1995996,
+     "sha256": "cc0bf326b459b8aadaafc3366d30776ea67b93d5bd5844e4aa3b5e73cfa36a6c",
+     "stillBytes": 81938,
+     "stillSha256": "ee134973e71b8142d348f29a4c7ee954ec84358ceb66a786b41cec668df93b49"
+    }
+   },
+   "station": "rack"
+  },
+  {
+   "id": "front_squat",
+   "name": "Barbell front squat",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "quads",
+    "core"
+   ],
+   "equipment": [
+    "barbell",
+    "rack"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "advanced",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": false,
+   "wristFriendly": false,
+   "cues": [
+    "Start standing with a barbell resting across the front of the shoulders on the collarbones, upper arms parallel to the floor, elbows pointing forward and high.",
+    "Squat deep keeping elbows high.",
+    "Then stand."
+   ],
+   "media": {},
+   "station": "rack"
+  },
+  {
+   "id": "box_squat",
+   "name": "Box squat",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "box"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall with a low box placed directly behind her heels, back to the box, arms extended forward.",
+    "Squat back and down until the glutes lightly touch the box behind.",
+    "Then stand back up."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "sumo_squat",
+   "name": "Sumo squat",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "adductors",
+    "glutes"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start wide stance, toes out, holding one dumbbell between the legs.",
+    "Lower straight down keeping knees out.",
+    "Then stand."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/sumo_squat__female.mp4",
+     "still": "media/sumo_squat__female.jpg",
+     "bytes": 1600807,
+     "sha256": "5c04ce4f78a758f5df338635d8505945fa32f9deea19b6722f2157323170351e",
+     "stillBytes": 43157,
+     "stillSha256": "a44635179ccfdce694dc3fc5b6fef8cf7a0fac794c1d56a3c3f5ac98ae5ac73e"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "split_squat",
+   "name": "Split squat",
+   "category": "strength",
+   "pattern": "lunge",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start with one foot a long stride forward and the other foot back, staggered front-to-back like a lunge, both knees slightly bent, torso upright, hands on hips.",
+    "Lower the back knee toward the floor.",
+    "Then rise, feet staying put."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "bulgarian_split_squat",
+   "name": "Bulgarian split squat",
+   "category": "strength",
+   "pattern": "lunge",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "bench"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing in a long split stance with the top of the rear foot resting up on a flat bench behind, front foot planted well forward on the floor, torso upright, hands on hips.",
+    "Lower until the front thigh is parallel.",
+    "Then drive up."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "forward_lunge",
+   "name": "Forward lunge",
+   "category": "strength",
+   "pattern": "lunge",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a forward lunge, back knee just above the floor, torso upright.",
+    "Stay on the same spot facing the same direction the whole time: push back to standing.",
+    "Then step the same foot forward again into the lunge, never turning or walking away."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/forward_lunge__female.mp4",
+     "still": "media/forward_lunge__female.jpg",
+     "bytes": 881496,
+     "sha256": "d2f3db4bc3fca9873811adc28a7027a90e8a7cadec94122f8f3388cf5baac2db",
+     "stillBytes": 42265,
+     "stillSha256": "735a84a3d82a415037612e3e7ba38ea10c603736cf0d15219a02bbdbc9865ffc"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "reverse_lunge",
+   "name": "Reverse lunge",
+   "category": "strength",
+   "pattern": "lunge",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall with feet together, hands on hips.",
+    "Step back into a lunge.",
+    "Then return to standing."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/reverse_lunge__female.mp4",
+     "still": "media/reverse_lunge__female.jpg",
+     "bytes": 1032852,
+     "sha256": "20c5cc049cc8e52a51c136edd1f0ed01a730de81098c4c474b7503fec7b6e358",
+     "stillBytes": 47266,
+     "stillSha256": "99a72019acc38e4c7c6dfa995515b1479ee406eb270f96b0ed9624d8fee903ca"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "walking_lunge_db",
+   "name": "Dumbbell walking lunge (in place)",
+   "category": "strength",
+   "pattern": "lunge",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a lunge holding dumbbells at the sides.",
+    "Rise and step the back foot through into the next lunge.",
+    "Then return."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/walking_lunge_db__female.mp4",
+     "still": "media/walking_lunge_db__female.jpg",
+     "bytes": 2044873,
+     "sha256": "f5d6d4816afa201f152f64b0192bd64fec7a15c2f1c4f968e20e2b7fa1c4bbd7",
+     "stillBytes": 45030,
+     "stillSha256": "7d54f20b9a28fa8c60b95c411756612d0d6fd1054839b320b77f725a3f47c1e6"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "lateral_lunge",
+   "name": "Lateral lunge",
+   "category": "strength",
+   "pattern": "lunge",
+   "muscles": [
+    "adductors",
+    "glutes"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing with a wide stance, hands clasped at the chest.",
+    "Shift sideways into one bent knee.",
+    "Then push back to centre."
+   ],
+   "media": {
+    "female": {
+     "loop": "media/lateral_lunge__female.mp4",
+     "still": "media/lateral_lunge__female.jpg",
+     "bytes": 1735297,
+     "sha256": "4ed12c80fbbc1505a2c901762cdf1aa72ed729431d61bf15791572db5d2e1bc2",
+     "stillBytes": 42460,
+     "stillSha256": "6e9008d3bf371e5720c56279abd6d04c0829f30cfdb4a5a273665279387315a3"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "step_up",
+   "name": "Step-up",
+   "category": "strength",
+   "pattern": "lunge",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "box"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start with one foot on a knee-high box, other foot on the floor.",
+    "Step up to stand on the box.",
+    "Then step back down."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/step_up__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 43349,
+     "stillSha256": "692ed82364de116cc4c4406e2ea2a30390ffa4036497876071933efa826a60b2"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "rdl_db",
+   "name": "Dumbbell Romanian deadlift",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding dumbbells in front of the thighs.",
+    "Hinge at the hips with a flat back, dumbbells sliding to mid-shin.",
+    "Then stand."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/rdl_db__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 47708,
+     "stillSha256": "8bc2df8d7afcc5d182f43089ff7af9e42019c55f9e5f2cb63c39bb9dea6b8032"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "rdl_bb",
+   "name": "Barbell Romanian deadlift",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "equipment": [
+    "barbell"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding a barbell at the thighs.",
+    "Hinge with a flat back lowering the bar to mid-shin.",
+    "Then stand."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/rdl_bb__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 52696,
+     "stillSha256": "8eb05a62b12d29a5b44ba626903666c3853aaff130394487ec9b5d8051fd80f1"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "deadlift",
+   "name": "Barbell deadlift",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "hamstrings",
+    "glutes",
+    "back"
+   ],
+   "equipment": [
+    "barbell"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Set up at a loaded barbell on the floor, flat back, hips hinged.",
+    "Lift the bar to standing.",
+    "Then lower it back to the floor."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/deadlift__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 49748,
+     "stillSha256": "c0bbc84c00d927d15ba0443033c2d9121ebae4f24d69e983aef219ae97cd45df"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "kb_deadlift",
+   "name": "Kettlebell deadlift",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "equipment": [
+    "kettlebell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start hinged with a flat back gripping a kettlebell on the floor.",
+    "Stand up with the kettlebell.",
+    "Then lower it back down."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/kb_deadlift__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 43545,
+     "stillSha256": "b8dfa8dbd17654c902a47ee884f2b651c129049314291b5a6387f6ac4153c1eb"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "kb_swing",
+   "name": "Kettlebell swing",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "glutes",
+    "hamstrings",
+    "core"
+   ],
+   "equipment": [
+    "kettlebell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start hinged with the kettlebell swung back between the legs.",
+    "Snap the hips to swing the kettlebell to chest height.",
+    "Then let it swing back."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/kb_swing__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 46555,
+     "stillSha256": "2595ad579c93fdfe7712261ae991d435263f292a19a6ed17a16aa6e5cc3a0e76"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "single_leg_rdl",
+   "name": "Single-leg Romanian deadlift",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "hamstrings",
+    "glutes",
+    "balance"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing on one leg, arms by the sides.",
+    "Hinge forward, free leg reaching back to form a T.",
+    "Then return."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/single_leg_rdl__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 43219,
+     "stillSha256": "4fdfa6a4d4c7cf3732e3d4fb76fb4dd71ea068bf485d7188d21f43a2825e5451"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "good_morning",
+   "name": "Good morning",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "hamstrings",
+    "back"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing, hands behind the head.",
+    "Hinge forward with a flat back.",
+    "Then return upright."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/good_morning__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 45023,
+     "stillSha256": "63db3d48172429c11e9982628e64b184c186b70ff3c486ec2f2b465bc7d24a1c"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "glute_bridge",
+   "name": "Glute bridge",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "glutes",
+    "hamstrings"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on the back, knees bent, feet flat.",
+    "Lift the hips into a bridge, hold briefly, lower.",
+    "Move with control and keep breathing."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/glute_bridge__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 41009,
+     "stillSha256": "c774f92aea90324ee48ed114346239e17ee2a39dbc8a0966896b2cec8e10d6a6"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "single_leg_bridge",
+   "name": "Single-leg glute bridge",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "glutes"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on the back, one knee bent, other leg extended.",
+    "Lift the hips on one leg.",
+    "Then lower."
+   ],
+   "media": {
+    "female": {
+     "loop": null,
+     "still": "media/single_leg_bridge__female.jpg",
+     "bytes": 0,
+     "sha256": "",
+     "stillBytes": 41980,
+     "stillSha256": "4a0535a323eb470c09774572a822fe939e2a70e8bf3b1bd71a15c156cd036af6"
+    }
+   },
+   "station": "free"
+  },
+  {
+   "id": "hip_thrust",
+   "name": "Barbell hip thrust",
+   "category": "strength",
+   "pattern": "hinge",
+   "muscles": [
+    "glutes"
+   ],
+   "equipment": [
+    "barbell",
+    "bench"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start sitting on the floor with the upper back resting against the long side of a flat bench, a loaded barbell lying across the hip crease, knees bent and feet flat on the floor.",
+    "Drive the hips up to a flat tabletop.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "calf_raise",
+   "name": "Standing calf raise",
+   "category": "strength",
+   "pattern": "calf",
+   "muscles": [
+    "calves"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall on both feet, feet hip-width apart and flat on the floor, hands on hips.",
+    "Rise onto the toes of both feet.",
+    "Then lower both heels back down."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "wall_sit",
+   "name": "Wall sit",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "quads"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start back against a wall, thighs parallel to the floor.",
+    "Hold steady, breathing calmly, a tiny pulse in the hold.",
+    "Move with control and keep breathing."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "leg_press",
+   "name": "Leg press",
+   "category": "strength",
+   "pattern": "squat",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated in a leg press machine, feet on the platform.",
+    "Lower the platform with control.",
+    "Then press it away."
+   ],
+   "media": {},
+   "station": "leg_press"
+  },
+  {
+   "id": "leg_curl",
+   "name": "Lying leg curl",
+   "category": "strength",
+   "pattern": "isolation",
+   "muscles": [
+    "hamstrings"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying face down on a leg curl machine.",
+    "Curl the pad toward the glutes.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "leg_curl"
+  },
+  {
+   "id": "leg_extension",
+   "name": "Leg extension",
+   "category": "strength",
+   "pattern": "isolation",
+   "muscles": [
+    "quads"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated in a leg extension machine.",
+    "Straighten the legs to lift the pad.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "leg_extension"
+  },
+  {
+   "id": "push_up",
+   "name": "Push-up",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "chest",
+    "triceps",
+    "core"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start in a high plank, hands under shoulders, body straight.",
+    "Lower the chest toward the floor.",
+    "Then press up."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "knee_push_up",
+   "name": "Knee push-up",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "chest",
+    "triceps"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start in a push-up position resting on the knees.",
+    "Lower the chest.",
+    "Then press up."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "incline_push_up",
+   "name": "Incline push-up",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "chest",
+    "triceps"
+   ],
+   "equipment": [
+    "bench"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start with hands on a bench, body straight in an incline plank.",
+    "Lower the chest to the bench.",
+    "Then press away."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "decline_push_up",
+   "name": "Decline push-up",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "chest",
+    "shoulders"
+   ],
+   "equipment": [
+    "bench"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start with feet on a bench, hands on the floor, body straight.",
+    "Lower the chest.",
+    "Then press up."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "db_bench_press",
+   "name": "Dumbbell bench press",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "chest",
+    "triceps"
+   ],
+   "equipment": [
+    "bench",
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on a flat bench pressing two dumbbells above the chest.",
+    "Lower the dumbbells to chest level.",
+    "Then press up."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "bb_bench_press",
+   "name": "Barbell bench press",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "chest",
+    "triceps"
+   ],
+   "equipment": [
+    "barbell",
+    "bench",
+    "rack"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on a bench holding a barbell above the chest.",
+    "Lower the bar to the chest.",
+    "Then press up."
+   ],
+   "media": {},
+   "station": "rack"
+  },
+  {
+   "id": "incline_db_press",
+   "name": "Incline dumbbell press",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "upper chest",
+    "shoulders"
+   ],
+   "equipment": [
+    "bench",
+    "dumbbell"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start on an inclined bench holding dumbbells above the chest.",
+    "Lower.",
+    "Then press up."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "db_shoulder_press",
+   "name": "Seated dumbbell shoulder press",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "equipment": [
+    "bench",
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated upright, dumbbells at shoulder height.",
+    "Press the dumbbells overhead.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "overhead_press",
+   "name": "Barbell overhead press",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "shoulders",
+    "triceps",
+    "core"
+   ],
+   "equipment": [
+    "barbell"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing with a barbell at the front of the shoulders.",
+    "Press the bar overhead.",
+    "Then lower it."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "pike_push_up",
+   "name": "Pike push-up",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "shoulders"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start in a pike position, hips high, hands and feet on the floor.",
+    "Bend the elbows bringing the head toward the floor.",
+    "Then press up."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "bench_dip",
+   "name": "Bench dip",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "bench"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start with hands on the edge of a bench behind, legs extended.",
+    "Bend the elbows lowering the hips.",
+    "Then press up."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "lateral_raise",
+   "name": "Dumbbell lateral raise",
+   "category": "strength",
+   "pattern": "isolation",
+   "muscles": [
+    "shoulders"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding light dumbbells at the sides.",
+    "Raise the arms out to shoulder height.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "front_raise",
+   "name": "Dumbbell front raise",
+   "category": "strength",
+   "pattern": "isolation",
+   "muscles": [
+    "shoulders"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding dumbbells in front of the thighs.",
+    "Raise the arms forward to shoulder height.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "tricep_extension",
+   "name": "Overhead triceps extension",
+   "category": "strength",
+   "pattern": "isolation",
+   "muscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding one dumbbell overhead with both hands.",
+    "Lower it behind the head bending the elbows.",
+    "Then extend."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "cable_tricep_pushdown",
+   "name": "Cable triceps pushdown",
+   "category": "strength",
+   "pattern": "isolation",
+   "muscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "cable"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing at a cable machine gripping a rope at chest height.",
+    "Push the rope down to straight arms.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "cable_stack"
+  },
+  {
+   "id": "band_chest_press",
+   "name": "Band chest press",
+   "category": "strength",
+   "pattern": "push",
+   "muscles": [
+    "chest"
+   ],
+   "equipment": [
+    "band"
+   ],
+   "locations": [
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing with a band anchored behind, handles at the chest.",
+    "Press forward to straight arms.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "db_row",
+   "name": "One-arm dumbbell row",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back",
+    "biceps"
+   ],
+   "equipment": [
+    "bench",
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start with one knee and hand on a bench, dumbbell hanging in the other hand.",
+    "Pull the dumbbell to the hip.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "bench"
+  },
+  {
+   "id": "bent_over_row",
+   "name": "Barbell bent-over row",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back",
+    "biceps"
+   ],
+   "equipment": [
+    "barbell"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start hinged forward with a flat back holding a barbell.",
+    "Row the bar to the lower ribs.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "db_bent_row",
+   "name": "Dumbbell bent-over row",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back",
+    "biceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start hinged forward holding two dumbbells.",
+    "Row the dumbbells to the hips.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "pull_up",
+   "name": "Pull-up",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back",
+    "biceps"
+   ],
+   "equipment": [
+    "pullup_bar"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "advanced",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start hanging from a pull-up bar with an overhand grip.",
+    "Pull the chin over the bar.",
+    "Then lower to a dead hang."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "chin_up",
+   "name": "Chin-up",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back",
+    "biceps"
+   ],
+   "equipment": [
+    "pullup_bar"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start hanging from a bar with an underhand grip.",
+    "Pull up until the chin passes the bar.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "lat_pulldown",
+   "name": "Lat pulldown",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated at a lat pulldown gripping the wide bar overhead.",
+    "Pull the bar to the upper chest.",
+    "Then let it rise."
+   ],
+   "media": {},
+   "station": "lat_pulldown"
+  },
+  {
+   "id": "seated_cable_row",
+   "name": "Seated cable row",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back"
+   ],
+   "equipment": [
+    "cable"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated at a cable row, arms extended holding the handle.",
+    "Row the handle to the stomach.",
+    "Then extend."
+   ],
+   "media": {},
+   "station": "cable_stack"
+  },
+  {
+   "id": "inverted_row",
+   "name": "Inverted row",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back",
+    "biceps"
+   ],
+   "equipment": [
+    "bar"
+   ],
+   "locations": [
+    "gym",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start hanging under a waist-height bar, body straight, heels on the floor.",
+    "Pull the chest to the bar.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "band_row",
+   "name": "Band row",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "back"
+   ],
+   "equipment": [
+    "band"
+   ],
+   "locations": [
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding a band anchored in front, arms straight.",
+    "Row the handles to the ribs.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "face_pull",
+   "name": "Cable face pull",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "rear delts",
+    "upper back"
+   ],
+   "equipment": [
+    "cable"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing at a cable machine holding a rope at face height.",
+    "Pull the rope toward the face, elbows high.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "cable_stack"
+  },
+  {
+   "id": "band_pull_apart",
+   "name": "Band pull-apart",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "rear delts",
+    "upper back"
+   ],
+   "equipment": [
+    "band"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding a band in front at shoulder height.",
+    "Pull the band apart to the chest.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "bicep_curl",
+   "name": "Dumbbell biceps curl",
+   "category": "strength",
+   "pattern": "isolation",
+   "muscles": [
+    "biceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding dumbbells at the sides.",
+    "Curl the dumbbells to the shoulders.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "hammer_curl",
+   "name": "Hammer curl",
+   "category": "strength",
+   "pattern": "isolation",
+   "muscles": [
+    "biceps",
+    "forearms"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding dumbbells with palms facing in.",
+    "Curl the dumbbells up.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "superman",
+   "name": "Superman",
+   "category": "strength",
+   "pattern": "pull",
+   "muscles": [
+    "lower back",
+    "glutes"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying face down, arms extended overhead.",
+    "Lift arms, chest and legs off the floor, hold.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "farmer_carry",
+   "name": "Farmer's carry (on the spot)",
+   "category": "strength",
+   "pattern": "carry",
+   "muscles": [
+    "grip",
+    "core",
+    "traps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall holding heavy dumbbells at the sides.",
+    "March slowly on the spot, posture tall and steady.",
+    "Move with control and keep breathing."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "plank",
+   "name": "Plank",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "core"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a forearm plank, body in a straight line.",
+    "Hold steady with calm breathing, a subtle brace.",
+    "Brace your middle and breathe steadily."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "side_plank",
+   "name": "Side plank",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "obliques"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a side plank on one forearm, body straight.",
+    "Hold.",
+    "Then gently dip and lift the hips."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "dead_bug",
+   "name": "Dead bug",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "core"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on the back, arms up, knees bent at 90 degrees.",
+    "Extend the opposite arm and leg toward the floor.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "bird_dog",
+   "name": "Bird dog",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "core",
+    "lower back"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start on hands and knees, back flat.",
+    "Extend one arm forward and the opposite leg back.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "crunch",
+   "name": "Crunch",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "abs"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on the back, knees bent, hands by the temples.",
+    "Curl the shoulders off the floor.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "bicycle_crunch",
+   "name": "Bicycle crunch",
+   "category": "core",
+   "pattern": "rotation",
+   "muscles": [
+    "abs",
+    "obliques"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on the back, legs raised, hands by the temples.",
+    "Bring elbow toward the opposite knee, alternating sides.",
+    "Brace your middle and breathe steadily."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "leg_raise",
+   "name": "Lying leg raise",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "lower abs"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on the back, legs straight, hands by the sides.",
+    "Raise straight legs to vertical.",
+    "Then lower slowly."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "hanging_knee_raise",
+   "name": "Hanging knee raise",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "abs"
+   ],
+   "equipment": [
+    "pullup_bar"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start hanging from a pull-up bar.",
+    "Raise the knees to the chest.",
+    "Then lower."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "russian_twist",
+   "name": "Russian twist",
+   "category": "core",
+   "pattern": "rotation",
+   "muscles": [
+    "obliques"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated leaning back, feet lifted, hands clasped.",
+    "Rotate the torso side to side.",
+    "Brace your middle and breathe steadily."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "mountain_climber",
+   "name": "Mountain climber",
+   "category": "cardio",
+   "pattern": "core",
+   "muscles": [
+    "core",
+    "shoulders"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "high",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start in a high plank.",
+    "Drive the knees toward the chest alternately at a steady pace.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "hollow_hold",
+   "name": "Hollow body hold",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "abs"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on the back, arms overhead, legs and shoulders slightly lifted.",
+    "Hold the hollow position with a gentle rock.",
+    "Brace your middle and breathe steadily."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "pallof_press",
+   "name": "Pallof press",
+   "category": "core",
+   "pattern": "anti_rotation",
+   "muscles": [
+    "core",
+    "obliques"
+   ],
+   "equipment": [
+    "band"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing side-on to an anchored band, hands at the chest.",
+    "Press the hands straight out resisting rotation.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "ab_wheel",
+   "name": "Ab wheel rollout",
+   "category": "core",
+   "pattern": "core",
+   "muscles": [
+    "abs"
+   ],
+   "equipment": [
+    "ab_wheel"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "advanced",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start kneeling holding an ab wheel under the shoulders.",
+    "Roll forward extending the body.",
+    "Then roll back."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "jumping_jack",
+   "name": "Jumping jacks",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "full body"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "high",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall, feet together, arms by the sides.",
+    "Jump the feet wide while raising the arms overhead.",
+    "Then back."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "step_jack",
+   "name": "Step jacks (low impact)",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "full body"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall, arms by the sides.",
+    "Step one foot out while raising the arms, alternating sides.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "high_knees",
+   "name": "High knees",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "legs",
+    "core"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "high",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall, arms bent.",
+    "Run on the spot driving the knees to hip height.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "march_in_place",
+   "name": "March in place",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "legs"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing tall.",
+    "March on the spot, swinging the arms.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "burpee",
+   "name": "Burpee",
+   "category": "cardio",
+   "pattern": "full_body",
+   "muscles": [
+    "full body"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "advanced",
+   "impact": "high",
+   "kneeFriendly": false,
+   "backFriendly": false,
+   "wristFriendly": false,
+   "cues": [
+    "Start standing tall.",
+    "Drop into a squat, kick back to a plank, return and jump up.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "squat_jump",
+   "name": "Squat jump",
+   "category": "plyometric",
+   "pattern": "squat",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "high",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a half squat, arms back.",
+    "Jump explosively, land softly back into the squat.",
+    "Land softly and reset between reps."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "skater_hop",
+   "name": "Skater hop",
+   "category": "plyometric",
+   "pattern": "lunge",
+   "muscles": [
+    "glutes",
+    "legs"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "high",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start balanced on one leg, slightly crouched.",
+    "Bound sideways onto the other leg.",
+    "Then back."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "jump_rope",
+   "name": "Jump rope",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "calves",
+    "full body"
+   ],
+   "equipment": [
+    "jump_rope"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "high",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing holding a jump rope.",
+    "Skip the rope with small, light bounces.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "box_jump",
+   "name": "Box jump",
+   "category": "plyometric",
+   "pattern": "squat",
+   "muscles": [
+    "legs"
+   ],
+   "equipment": [
+    "box"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "advanced",
+   "impact": "high",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing in front of a box, arms back.",
+    "Jump onto the box landing softly.",
+    "Then step down."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "shadow_boxing",
+   "name": "Shadow boxing",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "shoulders",
+    "core"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a boxing stance, hands up.",
+    "Throw relaxed jab-cross combinations.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "rowing_machine",
+   "name": "Rowing machine",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "full body"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": false,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated on a rowing machine at the catch, arms extended.",
+    "Drive with the legs.",
+    "Then pull the handle, and return."
+   ],
+   "media": {},
+   "station": "machine:rowing_machine"
+  },
+  {
+   "id": "stationary_bike",
+   "name": "Stationary bike",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "legs"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated upright on an exercise bike.",
+    "Pedal at a steady cadence.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "machine:stationary_bike"
+  },
+  {
+   "id": "treadmill_walk",
+   "name": "Incline treadmill walk",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "legs"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "locations": [
+    "gym"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start walking on an inclined treadmill.",
+    "Walk briskly with a natural arm swing.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "machine:treadmill_walk"
+  },
+  {
+   "id": "brisk_walk",
+   "name": "Brisk walk",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "legs"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start mid-stride walking.",
+    "Walk briskly on the spot with a natural arm swing.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "jog_in_place",
+   "name": "Easy jog",
+   "category": "cardio",
+   "pattern": "cardio",
+   "muscles": [
+    "legs"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "high",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start mid-stride jogging.",
+    "Jog lightly on the spot.",
+    "Keep a steady rhythm you could talk through."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "cat_cow",
+   "name": "Cat-cow",
+   "category": "mobility",
+   "pattern": "mobility",
+   "muscles": [
+    "spine"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start on hands and knees, back flat.",
+    "Arch the back up.",
+    "Then let it sag down, slowly."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "childs_pose",
+   "name": "Child's pose",
+   "category": "mobility",
+   "pattern": "stretch",
+   "muscles": [
+    "back",
+    "hips"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start kneeling, sitting back on the heels, arms extended forward on the floor.",
+    "Breathe slowly, reaching a little further forward.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "downward_dog",
+   "name": "Downward dog",
+   "category": "mobility",
+   "pattern": "stretch",
+   "muscles": [
+    "hamstrings",
+    "calves",
+    "shoulders"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start in a downward dog, hips high.",
+    "Gently pedal the heels toward the floor.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "hip_flexor_stretch",
+   "name": "Kneeling hip flexor stretch",
+   "category": "mobility",
+   "pattern": "stretch",
+   "muscles": [
+    "hip flexors"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a half-kneeling position, torso upright.",
+    "Shift the hips gently forward and back.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "hamstring_stretch",
+   "name": "Seated hamstring stretch",
+   "category": "mobility",
+   "pattern": "stretch",
+   "muscles": [
+    "hamstrings"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated with legs extended.",
+    "Reach toward the toes, hold, ease back.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "pigeon_stretch",
+   "name": "Pigeon stretch",
+   "category": "mobility",
+   "pattern": "stretch",
+   "muscles": [
+    "glutes",
+    "hips"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in pigeon pose, front shin across, back leg extended.",
+    "Fold slowly forward over the front leg.",
+    "Then rise."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "worlds_greatest_stretch",
+   "name": "World's greatest stretch",
+   "category": "mobility",
+   "pattern": "mobility",
+   "muscles": [
+    "hips",
+    "thoracic spine"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "intermediate",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a deep lunge with both hands on the floor inside the front foot.",
+    "Rotate the inside arm up to the ceiling.",
+    "Then back down."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "thoracic_rotation",
+   "name": "Open-book rotation",
+   "category": "mobility",
+   "pattern": "mobility",
+   "muscles": [
+    "thoracic spine"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start lying on one side, knees bent, arms extended together.",
+    "Open the top arm across to the other side.",
+    "Then return."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "arm_circles",
+   "name": "Arm circles",
+   "category": "mobility",
+   "pattern": "mobility",
+   "muscles": [
+    "shoulders"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing, arms out to the sides.",
+    "Draw slow circles with straight arms.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "leg_swing",
+   "name": "Leg swings",
+   "category": "mobility",
+   "pattern": "mobility",
+   "muscles": [
+    "hips"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start standing on one leg.",
+    "Swing the free leg forward and back in a relaxed arc.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "deep_squat_hold",
+   "name": "Deep squat hold",
+   "category": "mobility",
+   "pattern": "squat",
+   "muscles": [
+    "hips",
+    "ankles"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": false,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start in a deep squat, elbows inside the knees, palms together.",
+    "Hold, gently pressing the knees out.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "neck_stretch",
+   "name": "Neck stretch",
+   "category": "mobility",
+   "pattern": "stretch",
+   "muscles": [
+    "neck"
+   ],
+   "equipment": [
+    "none"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated tall.",
+    "Tilt the ear toward one shoulder.",
+    "Then the other, slowly."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "box_breathing",
+   "name": "Box breathing (rest day)",
+   "category": "mobility",
+   "pattern": "breathing",
+   "muscles": [
+    "recovery"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "locations": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": true,
+   "cues": [
+    "Start seated cross-legged, hands on knees, eyes forward.",
+    "Breathe slowly, the chest gently rising and falling.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  },
+  {
+   "id": "foam_roll_quads",
+   "name": "Foam roll: quads",
+   "category": "mobility",
+   "pattern": "recovery",
+   "muscles": [
+    "quads"
+   ],
+   "equipment": [
+    "foam_roller"
+   ],
+   "locations": [
+    "gym",
+    "home"
+   ],
+   "level": "beginner",
+   "impact": "low",
+   "kneeFriendly": true,
+   "backFriendly": true,
+   "wristFriendly": false,
+   "cues": [
+    "Start face down with a foam roller under the thighs, on the forearms.",
+    "Roll slowly up and down the thighs.",
+    "Ease in slowly and never force the range."
+   ],
+   "media": {},
+   "station": "free"
+  }
+ ],
+ "programs": [
+  {
+   "id": "lean_and_strong",
+   "name": "Lean and strong",
+   "goal": "lose_fat",
+   "weeks": 12,
+   "minDays": 3,
+   "maxDays": 4,
+   "sessions": [
+    {
+     "name": "Full body A",
+     "slots": [
+      {
+       "pattern": "squat",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 75
+      },
+      {
+       "pattern": "push",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 75
+      },
+      {
+       "pattern": "hinge",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 75
+      },
+      {
+       "pattern": "pull",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 75
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 45
+      },
+      {
+       "pattern": "cardio",
+       "sets": 4,
+       "reps": "40s",
+       "restSec": 20
+      }
+     ]
+    },
+    {
+     "name": "Full body B",
+     "slots": [
+      {
+       "pattern": "lunge",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 75
+      },
+      {
+       "pattern": "pull",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 75
+      },
+      {
+       "pattern": "hinge",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60
+      },
+      {
+       "pattern": "push",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 75
+      },
+      {
+       "pattern": "rotation",
+       "sets": 3,
+       "reps": "12",
+       "restSec": 45
+      },
+      {
+       "pattern": "cardio",
+       "sets": 4,
+       "reps": "40s",
+       "restSec": 20
+      }
+     ]
+    },
+    {
+     "name": "Conditioning",
+     "slots": [
+      {
+       "pattern": "cardio",
+       "sets": 5,
+       "reps": "45s",
+       "restSec": 15
+      },
+      {
+       "pattern": "squat",
+       "sets": 3,
+       "reps": "15",
+       "restSec": 45
+      },
+      {
+       "pattern": "push",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 45
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "pattern": "mobility",
+       "sets": 2,
+       "reps": "45s",
+       "restSec": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "beginner_full_body",
+   "name": "Beginner full body",
+   "goal": "maintain",
+   "weeks": 8,
+   "minDays": 2,
+   "maxDays": 3,
+   "sessions": [
+    {
+     "name": "Full body A",
+     "slots": [
+      {
+       "pattern": "squat",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 60
+      },
+      {
+       "pattern": "push",
+       "sets": 2,
+       "reps": "8-12",
+       "restSec": 60
+      },
+      {
+       "pattern": "pull",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 60
+      },
+      {
+       "pattern": "core",
+       "sets": 2,
+       "reps": "20s",
+       "restSec": 45
+      },
+      {
+       "pattern": "mobility",
+       "sets": 1,
+       "reps": "45s",
+       "restSec": 15
+      }
+     ]
+    },
+    {
+     "name": "Full body B",
+     "slots": [
+      {
+       "pattern": "hinge",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 60
+      },
+      {
+       "pattern": "lunge",
+       "sets": 2,
+       "reps": "8-10",
+       "restSec": 60
+      },
+      {
+       "pattern": "pull",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 60
+      },
+      {
+       "pattern": "core",
+       "sets": 2,
+       "reps": "20s",
+       "restSec": 45
+      },
+      {
+       "pattern": "stretch",
+       "sets": 1,
+       "reps": "45s",
+       "restSec": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "home_no_kit",
+   "name": "Home no-kit",
+   "goal": "maintain",
+   "weeks": 6,
+   "minDays": 2,
+   "maxDays": 4,
+   "sessions": [
+    {
+     "name": "Home A",
+     "slots": [
+      {
+       "pattern": "squat",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 45
+      },
+      {
+       "pattern": "push",
+       "sets": 3,
+       "reps": "8-15",
+       "restSec": 60
+      },
+      {
+       "pattern": "hinge",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 45
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "pattern": "cardio",
+       "sets": 3,
+       "reps": "40s",
+       "restSec": 20
+      }
+     ]
+    },
+    {
+     "name": "Home B",
+     "slots": [
+      {
+       "pattern": "lunge",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 45
+      },
+      {
+       "pattern": "pull",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 45
+      },
+      {
+       "pattern": "push",
+       "sets": 3,
+       "reps": "8-15",
+       "restSec": 60
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "pattern": "mobility",
+       "sets": 2,
+       "reps": "45s",
+       "restSec": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gym_strength",
+   "name": "Gym strength",
+   "goal": "build_muscle",
+   "weeks": 12,
+   "minDays": 3,
+   "maxDays": 4,
+   "sessions": [
+    {
+     "name": "Upper A",
+     "slots": [
+      {
+       "pattern": "push",
+       "sets": 4,
+       "reps": "5-8",
+       "restSec": 120
+      },
+      {
+       "pattern": "pull",
+       "sets": 4,
+       "reps": "5-8",
+       "restSec": 120
+      },
+      {
+       "pattern": "push",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "pattern": "pull",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "pattern": "isolation",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60
+      }
+     ]
+    },
+    {
+     "name": "Lower A",
+     "slots": [
+      {
+       "pattern": "squat",
+       "sets": 4,
+       "reps": "5-8",
+       "restSec": 150
+      },
+      {
+       "pattern": "hinge",
+       "sets": 3,
+       "reps": "6-10",
+       "restSec": 120
+      },
+      {
+       "pattern": "lunge",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "pattern": "calf",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 60
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 45
+      }
+     ]
+    },
+    {
+     "name": "Upper B",
+     "slots": [
+      {
+       "pattern": "pull",
+       "sets": 4,
+       "reps": "6-10",
+       "restSec": 120
+      },
+      {
+       "pattern": "push",
+       "sets": 4,
+       "reps": "6-10",
+       "restSec": 120
+      },
+      {
+       "pattern": "isolation",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60
+      },
+      {
+       "pattern": "isolation",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60
+      },
+      {
+       "pattern": "carry",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 60
+      }
+     ]
+    },
+    {
+     "name": "Lower B",
+     "slots": [
+      {
+       "pattern": "hinge",
+       "sets": 4,
+       "reps": "5-8",
+       "restSec": 150
+      },
+      {
+       "pattern": "squat",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 120
+      },
+      {
+       "pattern": "lunge",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 45
+      },
+      {
+       "pattern": "anti_rotation",
+       "sets": 3,
+       "reps": "10",
+       "restSec": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mobility_and_core",
+   "name": "Mobility and core",
+   "goal": "move_more",
+   "weeks": 4,
+   "minDays": 2,
+   "maxDays": 5,
+   "sessions": [
+    {
+     "name": "Flow A",
+     "slots": [
+      {
+       "pattern": "mobility",
+       "sets": 2,
+       "reps": "45s",
+       "restSec": 15
+      },
+      {
+       "pattern": "stretch",
+       "sets": 2,
+       "reps": "45s",
+       "restSec": 15
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "pattern": "hinge",
+       "sets": 2,
+       "reps": "12",
+       "restSec": 45
+      },
+      {
+       "pattern": "breathing",
+       "sets": 1,
+       "reps": "120s",
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Flow B",
+     "slots": [
+      {
+       "pattern": "mobility",
+       "sets": 2,
+       "reps": "45s",
+       "restSec": 15
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "pattern": "rotation",
+       "sets": 2,
+       "reps": "12",
+       "restSec": 30
+      },
+      {
+       "pattern": "stretch",
+       "sets": 2,
+       "reps": "45s",
+       "restSec": 15
+      },
+      {
+       "pattern": "recovery",
+       "sets": 1,
+       "reps": "60s",
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run_ready",
+   "name": "Run-ready conditioning",
+   "goal": "move_more",
+   "weeks": 6,
+   "minDays": 3,
+   "maxDays": 4,
+   "sessions": [
+    {
+     "name": "Engine",
+     "slots": [
+      {
+       "pattern": "cardio",
+       "sets": 6,
+       "reps": "60s",
+       "restSec": 30
+      },
+      {
+       "pattern": "lunge",
+       "sets": 3,
+       "reps": "10",
+       "restSec": 45
+      },
+      {
+       "pattern": "calf",
+       "sets": 3,
+       "reps": "15",
+       "restSec": 30
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      }
+     ]
+    },
+    {
+     "name": "Legs and hips",
+     "slots": [
+      {
+       "pattern": "squat",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 60
+      },
+      {
+       "pattern": "hinge",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 60
+      },
+      {
+       "pattern": "lunge",
+       "sets": 3,
+       "reps": "10",
+       "restSec": 45
+      },
+      {
+       "pattern": "calf",
+       "sets": 3,
+       "reps": "15",
+       "restSec": 30
+      },
+      {
+       "pattern": "mobility",
+       "sets": 2,
+       "reps": "45s",
+       "restSec": 15
+      }
+     ]
+    },
+    {
+     "name": "Intervals",
+     "slots": [
+      {
+       "pattern": "cardio",
+       "sets": 8,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "pattern": "core",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "pattern": "stretch",
+       "sets": 2,
+       "reps": "45s",
+       "restSec": 15
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "meals": [
+  {
+   "id": "overnight_oats",
+   "name": "Overnight oats with berries",
+   "meal": "breakfast",
+   "kcal": 400,
+   "proteinG": 18,
+   "carbsG": 60,
+   "fatG": 10,
+   "tags": [
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 5
+  },
+  {
+   "id": "greek_yoghurt_bowl",
+   "name": "Greek yoghurt, honey and walnuts",
+   "meal": "breakfast",
+   "kcal": 360,
+   "proteinG": 24,
+   "carbsG": 35,
+   "fatG": 14,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 3
+  },
+  {
+   "id": "eggs_on_toast",
+   "name": "Two eggs on wholemeal toast",
+   "meal": "breakfast",
+   "kcal": 330,
+   "proteinG": 20,
+   "carbsG": 30,
+   "fatG": 14,
+   "tags": [
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 8
+  },
+  {
+   "id": "veggie_omelette",
+   "name": "Three-egg veggie omelette",
+   "meal": "breakfast",
+   "kcal": 270,
+   "proteinG": 22,
+   "carbsG": 6,
+   "fatG": 18,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 10
+  },
+  {
+   "id": "protein_porridge",
+   "name": "Protein porridge with banana",
+   "meal": "breakfast",
+   "kcal": 460,
+   "proteinG": 30,
+   "carbsG": 65,
+   "fatG": 9,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 10
+  },
+  {
+   "id": "smoked_salmon_bagel",
+   "name": "Smoked salmon and cream cheese bagel",
+   "meal": "breakfast",
+   "kcal": 400,
+   "proteinG": 24,
+   "carbsG": 48,
+   "fatG": 13,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 5,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "turkey_bacon_wrap",
+   "name": "Turkey rasher and egg wrap",
+   "meal": "breakfast",
+   "kcal": 370,
+   "proteinG": 30,
+   "carbsG": 32,
+   "fatG": 14,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick"
+   ],
+   "prepMin": 10,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "avocado_toast",
+   "name": "Avocado toast with chilli",
+   "meal": "breakfast",
+   "kcal": 330,
+   "proteinG": 9,
+   "carbsG": 34,
+   "fatG": 18,
+   "tags": [
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 5
+  },
+  {
+   "id": "cottage_cheese_fruit",
+   "name": "Cottage cheese with pineapple",
+   "meal": "breakfast",
+   "kcal": 240,
+   "proteinG": 26,
+   "carbsG": 22,
+   "fatG": 5,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 3
+  },
+  {
+   "id": "full_english_light",
+   "name": "Lighter full English (bacon, egg, beans)",
+   "meal": "breakfast",
+   "kcal": 470,
+   "proteinG": 32,
+   "carbsG": 35,
+   "fatG": 22,
+   "tags": [
+    "high_protein"
+   ],
+   "prepMin": 20,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "chicken_salad",
+   "name": "Grilled chicken salad",
+   "meal": "lunch",
+   "kcal": 340,
+   "proteinG": 38,
+   "carbsG": 15,
+   "fatG": 14,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 15,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "lentil_soup",
+   "name": "Red lentil soup with bread",
+   "meal": "lunch",
+   "kcal": 400,
+   "proteinG": 20,
+   "carbsG": 62,
+   "fatG": 8,
+   "tags": [
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 30
+  },
+  {
+   "id": "tuna_wrap",
+   "name": "Tuna and sweetcorn wrap",
+   "meal": "lunch",
+   "kcal": 370,
+   "proteinG": 30,
+   "carbsG": 40,
+   "fatG": 10,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick"
+   ],
+   "prepMin": 5,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "halloumi_grain_bowl",
+   "name": "Halloumi and grain bowl",
+   "meal": "lunch",
+   "kcal": 520,
+   "proteinG": 25,
+   "carbsG": 55,
+   "fatG": 22,
+   "tags": [
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 20
+  },
+  {
+   "id": "falafel_pitta",
+   "name": "Falafel pitta with hummus",
+   "meal": "lunch",
+   "kcal": 510,
+   "proteinG": 17,
+   "carbsG": 65,
+   "fatG": 20,
+   "tags": [
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 10
+  },
+  {
+   "id": "chicken_rice_box",
+   "name": "Chicken, rice and greens box",
+   "meal": "lunch",
+   "kcal": 500,
+   "proteinG": 42,
+   "carbsG": 60,
+   "fatG": 10,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 20,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "ham_cheese_sandwich",
+   "name": "Ham and cheese sandwich",
+   "meal": "lunch",
+   "kcal": 400,
+   "proteinG": 26,
+   "carbsG": 40,
+   "fatG": 15,
+   "tags": [
+    "quick"
+   ],
+   "prepMin": 5,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "prawn_noodle_salad",
+   "name": "Prawn noodle salad",
+   "meal": "lunch",
+   "kcal": 390,
+   "proteinG": 28,
+   "carbsG": 50,
+   "fatG": 9,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 15,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "egg_mayo_jacket",
+   "name": "Jacket potato with egg mayo",
+   "meal": "lunch",
+   "kcal": 500,
+   "proteinG": 18,
+   "carbsG": 70,
+   "fatG": 16,
+   "tags": [
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 10
+  },
+  {
+   "id": "bean_chilli_bowl",
+   "name": "Three-bean chilli bowl",
+   "meal": "lunch",
+   "kcal": 380,
+   "proteinG": 20,
+   "carbsG": 58,
+   "fatG": 8,
+   "tags": [
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 25,
+   "diet": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "salmon_veg_traybake",
+   "name": "Salmon and veg traybake",
+   "meal": "dinner",
+   "kcal": 460,
+   "proteinG": 36,
+   "carbsG": 30,
+   "fatG": 22,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 30,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "chicken_stir_fry",
+   "name": "Chicken stir-fry with noodles",
+   "meal": "dinner",
+   "kcal": 530,
+   "proteinG": 40,
+   "carbsG": 60,
+   "fatG": 14,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 20,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "veggie_curry",
+   "name": "Chickpea and spinach curry with rice",
+   "meal": "dinner",
+   "kcal": 520,
+   "proteinG": 18,
+   "carbsG": 80,
+   "fatG": 14,
+   "tags": [
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 30
+  },
+  {
+   "id": "beef_chilli",
+   "name": "Lean beef chilli with rice",
+   "meal": "dinner",
+   "kcal": 550,
+   "proteinG": 38,
+   "carbsG": 65,
+   "fatG": 15,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 35
+  },
+  {
+   "id": "tofu_teriyaki",
+   "name": "Tofu teriyaki with greens",
+   "meal": "dinner",
+   "kcal": 460,
+   "proteinG": 26,
+   "carbsG": 55,
+   "fatG": 15,
+   "tags": [
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 20
+  },
+  {
+   "id": "turkey_meatballs",
+   "name": "Turkey meatballs with pasta",
+   "meal": "dinner",
+   "kcal": 570,
+   "proteinG": 40,
+   "carbsG": 70,
+   "fatG": 14,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 30,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "pork_chop_mash",
+   "name": "Pork chop, mash and greens",
+   "meal": "dinner",
+   "kcal": 510,
+   "proteinG": 38,
+   "carbsG": 45,
+   "fatG": 20,
+   "tags": [
+    "high_protein"
+   ],
+   "prepMin": 30,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "cod_potatoes",
+   "name": "Baked cod, new potatoes and peas",
+   "meal": "dinner",
+   "kcal": 400,
+   "proteinG": 34,
+   "carbsG": 48,
+   "fatG": 8,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 25,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "bean_burrito",
+   "name": "Black bean burrito bowl",
+   "meal": "dinner",
+   "kcal": 530,
+   "proteinG": 22,
+   "carbsG": 75,
+   "fatG": 16,
+   "tags": [
+    "no_pork",
+    "vegetarian"
+   ],
+   "prepMin": 20
+  },
+  {
+   "id": "lamb_kofta",
+   "name": "Lamb kofta with salad and pitta",
+   "meal": "dinner",
+   "kcal": 520,
+   "proteinG": 32,
+   "carbsG": 45,
+   "fatG": 24,
+   "tags": [
+    "high_protein",
+    "no_pork"
+   ],
+   "prepMin": 25,
+   "diet": [
+    "no_beef"
+   ]
+  },
+  {
+   "id": "apple_peanut_butter",
+   "name": "Apple with peanut butter",
+   "meal": "snack",
+   "kcal": 280,
+   "proteinG": 7,
+   "carbsG": 28,
+   "fatG": 16,
+   "tags": [
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 2,
+   "diet": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "protein_shake",
+   "name": "Protein shake with milk",
+   "meal": "snack",
+   "kcal": 230,
+   "proteinG": 32,
+   "carbsG": 15,
+   "fatG": 5,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 2
+  },
+  {
+   "id": "boiled_eggs",
+   "name": "Two boiled eggs",
+   "meal": "snack",
+   "kcal": 150,
+   "proteinG": 13,
+   "carbsG": 1,
+   "fatG": 10,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 10
+  },
+  {
+   "id": "hummus_veg",
+   "name": "Hummus with veg sticks",
+   "meal": "snack",
+   "kcal": 170,
+   "proteinG": 6,
+   "carbsG": 15,
+   "fatG": 10,
+   "tags": [
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 5,
+   "diet": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "skyr_pot",
+   "name": "Skyr pot",
+   "meal": "snack",
+   "kcal": 120,
+   "proteinG": 17,
+   "carbsG": 12,
+   "fatG": 0,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 1
+  },
+  {
+   "id": "mixed_nuts",
+   "name": "Handful of mixed nuts",
+   "meal": "snack",
+   "kcal": 190,
+   "proteinG": 6,
+   "carbsG": 6,
+   "fatG": 16,
+   "tags": [
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 1,
+   "diet": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "rice_cakes_cottage",
+   "name": "Rice cakes with cottage cheese",
+   "meal": "snack",
+   "kcal": 160,
+   "proteinG": 12,
+   "carbsG": 22,
+   "fatG": 3,
+   "tags": [
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 3
+  },
+  {
+   "id": "banana",
+   "name": "Banana",
+   "meal": "snack",
+   "kcal": 110,
+   "proteinG": 1,
+   "carbsG": 27,
+   "fatG": 0,
+   "tags": [
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 1,
+   "diet": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "edamame",
+   "name": "Edamame beans",
+   "meal": "snack",
+   "kcal": 120,
+   "proteinG": 11,
+   "carbsG": 9,
+   "fatG": 5,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick",
+    "vegetarian"
+   ],
+   "prepMin": 5,
+   "diet": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "jerky",
+   "name": "Beef jerky",
+   "meal": "snack",
+   "kcal": 100,
+   "proteinG": 15,
+   "carbsG": 5,
+   "fatG": 2,
+   "tags": [
+    "high_protein",
+    "no_pork",
+    "quick"
+   ],
+   "prepMin": 1
+  }
+ ],
+ "storefront": [
+  {
+   "id": "orbit_ring",
+   "title": "Orbit Ring",
+   "subtitle": "Sleep, heart and steps, synced to your phone only",
+   "deviceKind": "ring",
+   "url": "https://orbitapps.space/orbit-health/devices#orbit-ring",
+   "tier": 2
+  },
+  {
+   "id": "orbit_scale",
+   "title": "Orbit Scale",
+   "subtitle": "Weight and body-composition estimates",
+   "deviceKind": "scale",
+   "url": "https://orbitapps.space/orbit-health/devices#orbit-scale",
+   "tier": 2
+  },
+  {
+   "id": "works_with_orbit",
+   "title": "Works with Orbit",
+   "subtitle": "Open and partner devices we support",
+   "deviceKind": "partner",
+   "url": "https://orbitapps.space/orbit-health/devices#works-with-orbit",
+   "tier": 1
+  }
+ ],
+ "equipment": [
+  {
+   "id": "none",
+   "name": "Bodyweight",
+   "group": "Bodyweight & bars",
+   "synonyms": [
+    "no kit",
+    "nothing",
+    "body weight"
+   ],
+   "popularAt": [],
+   "order": 0
+  },
+  {
+   "id": "dumbbell",
+   "name": "Dumbbells",
+   "group": "Free weights",
+   "synonyms": [
+    "db",
+    "dumbells",
+    "hand weights",
+    "free weights"
+   ],
+   "popularAt": [
+    "gym",
+    "home"
+   ],
+   "order": 10
+  },
+  {
+   "id": "adjustable_dumbbells",
+   "name": "Adjustable dumbbells",
+   "group": "Free weights",
+   "synonyms": [
+    "bowflex",
+    "dial dumbbells",
+    "selectorised dumbbells"
+   ],
+   "popularAt": [
+    "home"
+   ],
+   "order": 11
+  },
+  {
+   "id": "barbell",
+   "name": "Barbell",
+   "group": "Free weights",
+   "synonyms": [
+    "olympic bar",
+    "bb",
+    "straight bar"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 12
+  },
+  {
+   "id": "plates",
+   "name": "Weight plates",
+   "group": "Free weights",
+   "synonyms": [
+    "plates",
+    "discs",
+    "bumper plates"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 13
+  },
+  {
+   "id": "rack",
+   "name": "Squat rack",
+   "group": "Free weights",
+   "synonyms": [
+    "power rack",
+    "squat stand",
+    "cage"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 14
+  },
+  {
+   "id": "bench",
+   "name": "Bench",
+   "group": "Free weights",
+   "synonyms": [
+    "weight bench",
+    "flat bench",
+    "incline bench",
+    "adjustable bench"
+   ],
+   "popularAt": [
+    "gym",
+    "home"
+   ],
+   "order": 15
+  },
+  {
+   "id": "kettlebell",
+   "name": "Kettlebell",
+   "group": "Free weights",
+   "synonyms": [
+    "kettle",
+    "kb",
+    "kettle bell"
+   ],
+   "popularAt": [
+    "gym",
+    "home"
+   ],
+   "order": 16
+  },
+  {
+   "id": "ez_bar",
+   "name": "EZ bar",
+   "group": "Free weights",
+   "synonyms": [
+    "curl bar",
+    "ez curl bar"
+   ],
+   "popularAt": [],
+   "order": 17
+  },
+  {
+   "id": "trap_bar",
+   "name": "Trap bar",
+   "group": "Free weights",
+   "synonyms": [
+    "hex bar"
+   ],
+   "popularAt": [],
+   "order": 18
+  },
+  {
+   "id": "landmine",
+   "name": "Landmine",
+   "group": "Free weights",
+   "synonyms": [
+    "landmine attachment",
+    "t-bar"
+   ],
+   "popularAt": [],
+   "order": 19
+  },
+  {
+   "id": "medicine_ball",
+   "name": "Medicine ball",
+   "group": "Free weights",
+   "synonyms": [
+    "med ball",
+    "wall ball"
+   ],
+   "popularAt": [],
+   "order": 20
+  },
+  {
+   "id": "slam_ball",
+   "name": "Slam ball",
+   "group": "Free weights",
+   "synonyms": [
+    "dead ball"
+   ],
+   "popularAt": [],
+   "order": 21
+  },
+  {
+   "id": "sandbag",
+   "name": "Sandbag",
+   "group": "Free weights",
+   "synonyms": [
+    "power bag"
+   ],
+   "popularAt": [],
+   "order": 22
+  },
+  {
+   "id": "weighted_vest",
+   "name": "Weighted vest",
+   "group": "Free weights",
+   "synonyms": [
+    "weight vest"
+   ],
+   "popularAt": [],
+   "order": 23
+  },
+  {
+   "id": "machine",
+   "name": "Other machines",
+   "group": "Machines",
+   "synonyms": [
+    "machines",
+    "weight machine",
+    "resistance machine"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 30
+  },
+  {
+   "id": "cable",
+   "name": "Cable machine",
+   "group": "Machines",
+   "synonyms": [
+    "cables",
+    "cable stack",
+    "pulley",
+    "cable crossover",
+    "functional trainer"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 31
+  },
+  {
+   "id": "smith_machine",
+   "name": "Smith machine",
+   "group": "Machines",
+   "synonyms": [
+    "smith"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 32
+  },
+  {
+   "id": "leg_press",
+   "name": "Leg press",
+   "group": "Machines",
+   "synonyms": [
+    "leg press machine",
+    "sled press"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 33
+  },
+  {
+   "id": "hack_squat",
+   "name": "Hack squat",
+   "group": "Machines",
+   "synonyms": [
+    "hack squat machine"
+   ],
+   "popularAt": [],
+   "order": 34
+  },
+  {
+   "id": "leg_curl",
+   "name": "Leg curl",
+   "group": "Machines",
+   "synonyms": [
+    "hamstring curl",
+    "lying leg curl",
+    "seated leg curl"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 35
+  },
+  {
+   "id": "leg_extension",
+   "name": "Leg extension",
+   "group": "Machines",
+   "synonyms": [
+    "quad extension"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 36
+  },
+  {
+   "id": "lat_pulldown",
+   "name": "Lat pulldown",
+   "group": "Machines",
+   "synonyms": [
+    "pulldown",
+    "lat pull down",
+    "lat machine"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 37
+  },
+  {
+   "id": "seated_row",
+   "name": "Seated row",
+   "group": "Machines",
+   "synonyms": [
+    "row machine",
+    "cable row",
+    "low row"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 38
+  },
+  {
+   "id": "chest_press",
+   "name": "Chest press",
+   "group": "Machines",
+   "synonyms": [
+    "chest press machine",
+    "machine press"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 39
+  },
+  {
+   "id": "pec_deck",
+   "name": "Pec deck",
+   "group": "Machines",
+   "synonyms": [
+    "chest fly machine",
+    "rear delt fly",
+    "butterfly"
+   ],
+   "popularAt": [],
+   "order": 40
+  },
+  {
+   "id": "shoulder_press_machine",
+   "name": "Shoulder press machine",
+   "group": "Machines",
+   "synonyms": [
+    "overhead press machine"
+   ],
+   "popularAt": [],
+   "order": 41
+  },
+  {
+   "id": "treadmill",
+   "name": "Treadmill",
+   "group": "Cardio",
+   "synonyms": [
+    "running machine",
+    "walking pad",
+    "treadmill desk"
+   ],
+   "popularAt": [
+    "gym",
+    "home"
+   ],
+   "order": 50
+  },
+  {
+   "id": "bike",
+   "name": "Exercise bike",
+   "group": "Cardio",
+   "synonyms": [
+    "spin bike",
+    "stationary bike",
+    "peloton",
+    "indoor bike",
+    "cycle"
+   ],
+   "popularAt": [
+    "gym",
+    "home"
+   ],
+   "order": 51
+  },
+  {
+   "id": "rower",
+   "name": "Rowing machine",
+   "group": "Cardio",
+   "synonyms": [
+    "rower",
+    "erg",
+    "concept2",
+    "row erg"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 52
+  },
+  {
+   "id": "cross_trainer",
+   "name": "Cross trainer",
+   "group": "Cardio",
+   "synonyms": [
+    "elliptical",
+    "crosstrainer"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 53
+  },
+  {
+   "id": "stair_climber",
+   "name": "Stair climber",
+   "group": "Cardio",
+   "synonyms": [
+    "stairmaster",
+    "step machine",
+    "stepper"
+   ],
+   "popularAt": [],
+   "order": 54
+  },
+  {
+   "id": "assault_bike",
+   "name": "Air bike",
+   "group": "Cardio",
+   "synonyms": [
+    "assault bike",
+    "echo bike",
+    "fan bike"
+   ],
+   "popularAt": [],
+   "order": 55
+  },
+  {
+   "id": "ski_erg",
+   "name": "Ski erg",
+   "group": "Cardio",
+   "synonyms": [
+    "skierg",
+    "ski machine"
+   ],
+   "popularAt": [],
+   "order": 56
+  },
+  {
+   "id": "jump_rope",
+   "name": "Jump rope",
+   "group": "Cardio",
+   "synonyms": [
+    "skipping rope",
+    "skipping",
+    "rope"
+   ],
+   "popularAt": [
+    "home",
+    "outdoor"
+   ],
+   "order": 57
+  },
+  {
+   "id": "battle_ropes",
+   "name": "Battle ropes",
+   "group": "Cardio",
+   "synonyms": [
+    "battle rope",
+    "heavy rope"
+   ],
+   "popularAt": [],
+   "order": 58
+  },
+  {
+   "id": "sled",
+   "name": "Sled",
+   "group": "Cardio",
+   "synonyms": [
+    "prowler",
+    "push sled"
+   ],
+   "popularAt": [],
+   "order": 59
+  },
+  {
+   "id": "pullup_bar",
+   "name": "Pull-up bar",
+   "group": "Bodyweight & bars",
+   "synonyms": [
+    "chin up bar",
+    "chin-up bar",
+    "doorway bar",
+    "pull up bar"
+   ],
+   "popularAt": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "order": 70
+  },
+  {
+   "id": "bar",
+   "name": "Low bar",
+   "group": "Bodyweight & bars",
+   "synonyms": [
+    "railing",
+    "low bar for rows",
+    "parallel bars"
+   ],
+   "popularAt": [
+    "outdoor"
+   ],
+   "order": 71
+  },
+  {
+   "id": "dip_station",
+   "name": "Dip station",
+   "group": "Bodyweight & bars",
+   "synonyms": [
+    "dip bars",
+    "dips"
+   ],
+   "popularAt": [
+    "outdoor"
+   ],
+   "order": 72
+  },
+  {
+   "id": "rings",
+   "name": "Gymnastic rings",
+   "group": "Bodyweight & bars",
+   "synonyms": [
+    "rings"
+   ],
+   "popularAt": [],
+   "order": 73
+  },
+  {
+   "id": "trx",
+   "name": "Suspension trainer",
+   "group": "Bodyweight & bars",
+   "synonyms": [
+    "trx",
+    "suspension straps"
+   ],
+   "popularAt": [],
+   "order": 74
+  },
+  {
+   "id": "parallettes",
+   "name": "Parallettes",
+   "group": "Bodyweight & bars",
+   "synonyms": [
+    "push-up bars",
+    "push up handles"
+   ],
+   "popularAt": [],
+   "order": 75
+  },
+  {
+   "id": "battle_bars",
+   "name": "Monkey bars",
+   "group": "Bodyweight & bars",
+   "synonyms": [
+    "battle bars",
+    "climbing frame",
+    "outdoor gym bars"
+   ],
+   "popularAt": [
+    "outdoor"
+   ],
+   "order": 76
+  },
+  {
+   "id": "box",
+   "name": "Plyo box",
+   "group": "Small kit",
+   "synonyms": [
+    "box",
+    "jump box",
+    "plyo"
+   ],
+   "popularAt": [
+    "gym"
+   ],
+   "order": 80
+  },
+  {
+   "id": "step_platform",
+   "name": "Step platform",
+   "group": "Small kit",
+   "synonyms": [
+    "aerobic step",
+    "step",
+    "reebok step"
+   ],
+   "popularAt": [],
+   "order": 81
+  },
+  {
+   "id": "band",
+   "name": "Resistance band",
+   "group": "Small kit",
+   "synonyms": [
+    "bands",
+    "loop band",
+    "tube band",
+    "theraband"
+   ],
+   "popularAt": [
+    "gym",
+    "home",
+    "outdoor"
+   ],
+   "order": 82
+  },
+  {
+   "id": "mini_bands",
+   "name": "Mini bands",
+   "group": "Small kit",
+   "synonyms": [
+    "booty band",
+    "glute band",
+    "hip circle"
+   ],
+   "popularAt": [
+    "home"
+   ],
+   "order": 83
+  },
+  {
+   "id": "ab_wheel",
+   "name": "Ab wheel",
+   "group": "Small kit",
+   "synonyms": [
+    "ab roller",
+    "rollout wheel"
+   ],
+   "popularAt": [],
+   "order": 84
+  },
+  {
+   "id": "stability_ball",
+   "name": "Stability ball",
+   "group": "Small kit",
+   "synonyms": [
+    "swiss ball",
+    "exercise ball",
+    "gym ball",
+    "fit ball"
+   ],
+   "popularAt": [
+    "home"
+   ],
+   "order": 85
+  },
+  {
+   "id": "bosu",
+   "name": "BOSU ball",
+   "group": "Small kit",
+   "synonyms": [
+    "balance trainer",
+    "half ball"
+   ],
+   "popularAt": [],
+   "order": 86
+  },
+  {
+   "id": "sliders",
+   "name": "Sliders",
+   "group": "Small kit",
+   "synonyms": [
+    "gliding discs",
+    "core sliders",
+    "valslides"
+   ],
+   "popularAt": [],
+   "order": 87
+  },
+  {
+   "id": "ankle_weights",
+   "name": "Ankle weights",
+   "group": "Small kit",
+   "synonyms": [
+    "wrist weights",
+    "leg weights"
+   ],
+   "popularAt": [],
+   "order": 88
+  },
+  {
+   "id": "hand_grippers",
+   "name": "Hand grippers",
+   "group": "Small kit",
+   "synonyms": [
+    "grip trainer",
+    "grippers"
+   ],
+   "popularAt": [],
+   "order": 89
+  },
+  {
+   "id": "mat",
+   "name": "Mat",
+   "group": "Recovery",
+   "synonyms": [
+    "yoga mat",
+    "exercise mat"
+   ],
+   "popularAt": [],
+   "order": 100
+  },
+  {
+   "id": "foam_roller",
+   "name": "Foam roller",
+   "group": "Recovery",
+   "synonyms": [
+    "roller",
+    "foam roll"
+   ],
+   "popularAt": [
+    "home"
+   ],
+   "order": 101
+  },
+  {
+   "id": "massage_ball",
+   "name": "Massage ball",
+   "group": "Recovery",
+   "synonyms": [
+    "lacrosse ball",
+    "trigger point ball"
+   ],
+   "popularAt": [],
+   "order": 102
+  },
+  {
+   "id": "massage_gun",
+   "name": "Massage gun",
+   "group": "Recovery",
+   "synonyms": [
+    "theragun",
+    "percussion massager"
+   ],
+   "popularAt": [],
+   "order": 103
+  },
+  {
+   "id": "stretch_strap",
+   "name": "Stretch strap",
+   "group": "Recovery",
+   "synonyms": [
+    "yoga strap",
+    "stretching strap"
+   ],
+   "popularAt": [],
+   "order": 104
+  },
+  {
+   "id": "yoga_block",
+   "name": "Yoga block",
+   "group": "Recovery",
+   "synonyms": [
+    "foam block",
+    "cork block"
+   ],
+   "popularAt": [],
+   "order": 105
+  }
+ ],
+ "cardioProgrammes": [
+  {
+   "id": "steady_walk_20",
+   "name": "Steady walk",
+   "kind": "treadmill",
+   "segments": [
+    {
+     "durationSec": 180,
+     "speedKmh": 2.5,
+     "label": "Warm-up"
+    },
+    {
+     "durationSec": 840,
+     "speedKmh": 4.0,
+     "label": "Steady"
+    },
+    {
+     "durationSec": 180,
+     "speedKmh": 2.5,
+     "label": "Cool-down"
+    }
+   ],
+   "minutes": 20
+  },
+  {
+   "id": "brisk_intervals_25",
+   "name": "Brisk intervals",
+   "kind": "treadmill",
+   "segments": [
+    {
+     "durationSec": 180,
+     "speedKmh": 3.0,
+     "label": "Warm-up"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 5.5,
+     "label": "Brisk"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 3.5,
+     "label": "Easy"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 5.5,
+     "label": "Brisk"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 3.5,
+     "label": "Easy"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 5.5,
+     "label": "Brisk"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 3.5,
+     "label": "Easy"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 5.5,
+     "label": "Brisk"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 3.5,
+     "label": "Easy"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 5.5,
+     "label": "Brisk"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 3.5,
+     "label": "Easy"
+    },
+    {
+     "durationSec": 120,
+     "speedKmh": 2.5,
+     "label": "Cool-down"
+    }
+   ],
+   "minutes": 25
+  },
+  {
+   "id": "progressive_build_30",
+   "name": "Progressive build",
+   "kind": "treadmill",
+   "segments": [
+    {
+     "durationSec": 300,
+     "speedKmh": 3.0,
+     "label": "Easy"
+    },
+    {
+     "durationSec": 300,
+     "speedKmh": 3.5,
+     "label": "Steady"
+    },
+    {
+     "durationSec": 300,
+     "speedKmh": 4.0,
+     "label": "Steady"
+    },
+    {
+     "durationSec": 300,
+     "speedKmh": 4.5,
+     "label": "Brisk"
+    },
+    {
+     "durationSec": 300,
+     "speedKmh": 5.0,
+     "label": "Strong"
+    },
+    {
+     "durationSec": 300,
+     "speedKmh": 2.5,
+     "label": "Cool-down"
+    }
+   ],
+   "minutes": 30
+  },
+  {
+   "id": "fat_burn_walk_30",
+   "name": "Fat-burn walk",
+   "kind": "treadmill",
+   "segments": [
+    {
+     "durationSec": 240,
+     "speedKmh": 2.5,
+     "label": "Warm-up"
+    },
+    {
+     "durationSec": 1320,
+     "speedKmh": 4.5,
+     "label": "Brisk"
+    },
+    {
+     "durationSec": 240,
+     "speedKmh": 2.5,
+     "label": "Cool-down"
+    }
+   ],
+   "minutes": 30
+  },
+  {
+   "id": "recovery_walk_15",
+   "name": "Recovery walk",
+   "kind": "treadmill",
+   "segments": [
+    {
+     "durationSec": 180,
+     "speedKmh": 2.0,
+     "label": "Easy"
+    },
+    {
+     "durationSec": 540,
+     "speedKmh": 3.0,
+     "label": "Gentle"
+    },
+    {
+     "durationSec": 180,
+     "speedKmh": 2.0,
+     "label": "Cool-down"
+    }
+   ],
+   "minutes": 15
+  },
+  {
+   "id": "pyramid_24",
+   "name": "Pyramid",
+   "kind": "treadmill",
+   "segments": [
+    {
+     "durationSec": 180,
+     "speedKmh": 2.5,
+     "label": "Warm-up"
+    },
+    {
+     "durationSec": 180,
+     "speedKmh": 3.5,
+     "label": "Build"
+    },
+    {
+     "durationSec": 180,
+     "speedKmh": 4.5,
+     "label": "Build"
+    },
+    {
+     "durationSec": 180,
+     "speedKmh": 5.5,
+     "label": "Peak"
+    },
+    {
+     "durationSec": 180,
+     "speedKmh": 4.5,
+     "label": "Down"
+    },
+    {
+     "durationSec": 180,
+     "speedKmh": 3.5,
+     "label": "Down"
+    },
+    {
+     "durationSec": 360,
+     "speedKmh": 2.5,
+     "label": "Cool-down"
+    }
+   ],
+   "minutes": 24
+  }
+ ]
+}

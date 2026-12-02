@@ -54,6 +54,45 @@ class ServerClientTest {
         assertEquals("Bearer device-token-123", req.getHeader("Authorization"))
     }
 
+    @Test fun aProofIsAMultipartPhotoWithItsMetaAndTheJudgementComesBack() = runBlocking {
+        web.enqueue(json("""{"judged":true,"verdict":"FOOD","confidence":0.88,"grams":410,"model":"vision-x"}"""))
+        val r = client().proof(byteArrayOf(-1, -40, 1, 2), dev.avijit.orbithealth.sync.ProofRequest(kind = "PORTION", portionGrams = 400, zone = "Europe/London"))
+        assertEquals(true, r.judged)
+        assertEquals("FOOD", r.verdict)
+        assertEquals(410, r.grams)
+        val req = web.takeRequest()
+        assertEquals("/v1/coach/proof", req.path)
+        assertEquals("POST", req.method)
+        assertTrue(req.getHeader("Content-Type")!!.startsWith("multipart/form-data"))
+        val body = req.body.readUtf8()
+        assertTrue("name=\"meta\"" in body && "\"kind\":\"PORTION\"" in body && "\"portionGrams\":400" in body)
+        assertTrue("name=\"photo\"; filename=\"proof.jpg\"" in body && "image/jpeg" in body)
+        assertEquals("coach_proof", logged.single().purpose)
+        assertTrue(logged.single().bytesUp > 4)
+    }
+
+    @Test fun aMomentIsWordedOrA204MeansUseTheTemplate() = runBlocking {
+        web.enqueue(json("""{"text":"Gym or home today?","model":"m"}"""))
+        val req = dev.avijit.orbithealth.sync.MomentRequest("MORNING_PLAN", facts = mapOf("session" to "Lower body"), zone = "Europe/London")
+        assertEquals("Gym or home today?", client().moment(req)?.text)
+        val sent = web.takeRequest()
+        assertEquals("/v1/coach/moment", sent.path)
+        assertTrue("\"kind\":\"MORNING_PLAN\"" in sent.body.readUtf8())
+        web.enqueue(MockResponse().setResponseCode(204))
+        assertNull(client().moment(req))
+        assertEquals(listOf("coach_moment", "coach_moment"), logged.map { it.purpose })
+        assertTrue(logged.all { it.ok })
+    }
+
+    @Test fun aProofTooLargeIsRefusedBeforeSending() = runBlocking {
+        try {
+            client().proof(ByteArray(ServerClient.MAX_PROOF_BYTES + 1), dev.avijit.orbithealth.sync.ProofRequest())
+            fail("an oversized photo must be refused")
+        } catch (e: IllegalArgumentException) {
+        }
+        assertEquals(0, web.requestCount)
+    }
+
     @Test fun pinnedClientRejectsDifferentCert() = runBlocking {
         val wrongPin = PinnedTls.fingerprint(otherCert.certificate)
         web.enqueue(json("{}"))

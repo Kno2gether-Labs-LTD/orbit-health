@@ -349,8 +349,8 @@ private fun KitPage() {
         Text("914", style = OrbitTypography.NumXl)
         Text(buildAnnotatedString { append("97"); withStyle(OrbitTypography.Unit.toSpanStyle()) { append(" %") } }, style = OrbitTypography.NumMd)
         Text("READINESS · LIVE", style = OrbitTypography.Overline)
-        Text("Sentences inside skies speak in Fraunces.", style = OrbitTypography.Insight)
-        Text("Labels, numbers and UI are Manrope.", style = OrbitTypography.Lead)
+        Text("Headlines and big numbers are Unbounded.", style = OrbitTypography.Insight)
+        Text("Sentences, labels and UI are Inter.", style = OrbitTypography.Lead)
     }
 }
 

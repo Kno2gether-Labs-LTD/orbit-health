@@ -32,7 +32,7 @@ class LicenceTextTest {
     }
 
     @Test fun everyBundledFontHasALicenceEntry() {
-        // res/font/<family>[_style].ttf -> the Licences list names that family (Fraunces, Manrope).
+        // res/font/<family>[_style].ttf -> the Licences list names that family (Unbounded, Inter).
         val families = File("src/main/res/font").listFiles()!!.map { it.name.substringBefore('_').substringBefore('.') }.toSet()
         assertTrue("fonts found", families.isNotEmpty())
         val named = Licences.map { it.name.lowercase() }
@@ -40,13 +40,15 @@ class LicenceTextTest {
     }
 
     @Test fun licencesListTheShippedWorksOnly() {
-        // Inter left with the Glass Orbit screens (R5): only what the app bundles is listed.
-        assertEquals(listOf("Fraunces", "Manrope", "Haze", "SQLCipher", "OkHttp", "ZXing", "Jetpack & Kotlin"), Licences.map { it.name })
-        assertTrue("no Inter files left", File("src/main/res/font").listFiles()!!.none { it.name.startsWith("inter") })
+        // The Orbit brand faces (0.8.0-beta3) replaced Fraunces and Manrope: only what the app bundles is listed.
+        assertEquals(listOf("Unbounded", "Inter", "Haze", "SQLCipher", "OkHttp", "ZXing", "Jetpack & Kotlin"), Licences.map { it.name })
+        val fonts = File("src/main/res/font").listFiles()!!.map { it.name }
+        assertTrue("no Fraunces or Manrope files left: $fonts", fonts.none { it.startsWith("fraunces") || it.startsWith("manrope") })
+        assertTrue("each face has its OFL text", File("src/main/res/raw/unbounded_ofl.txt").exists() && File("src/main/res/raw/inter_ofl.txt").exists())
     }
 
     @Test fun noStaleLicenceFilesShipInTheRepo() {
-        // Inter is gone (R5): its OFL text must not linger at the repo root.
+        // The app's Inter OFL lives in res/raw; no stray copy at the repo root.
         assertTrue("stale licenses/Inter-OFL.txt", !File("../licenses/Inter-OFL.txt").exists())
     }
 

@@ -117,9 +117,23 @@ private val HHmm: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
  * Dismissing it (swipe, scrim, back) or leaving the screen cancels the reading, which stops the ring.
  */
 @Composable
-fun MeasureSheet(vm: MeasureViewModel, zone: ZoneId = ZoneId.systemDefault()) {
+fun MeasureSheet(
+    vm: MeasureViewModel,
+    zone: ZoneId = ZoneId.systemDefault(),
+    /** No ring paired: the sheet invites one instead of failing with "Ring not reachable". */
+    noRing: (@Composable (Modifier) -> Unit)? = null,
+) {
     val st by vm.state.collectAsStateWithLifecycle()
     if (!st.visible) return
+    if (noRing != null) {
+        DisposableEffect(vm) { onDispose { vm.dismiss() } }
+        OrbitSheet(AnnotatedString("Take a reading"), onDismiss = vm::dismiss, kicker = "Measure now") {
+            noRing(Modifier.fillMaxWidth())
+            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
+        return
+    }
     // The screen under the sheet went away (another tab, back, process death of the UI): stop the ring.
     DisposableEffect(vm) { onDispose { vm.dismiss() } }
     val phase = st.phase

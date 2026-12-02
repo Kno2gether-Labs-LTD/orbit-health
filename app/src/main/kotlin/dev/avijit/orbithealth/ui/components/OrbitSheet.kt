@@ -52,7 +52,7 @@ private val BlurRadius = 24.dp
 /**
  * Living Skies bottom sheet in the bottom bar's Haze glass (tokens §5): #141A3A at 72% over the app blurred 24dp
  * behind it, a 1dp ink 10% rim, 28dp top corners and a faint warm light along the top edge; a grab handle, an optional
- * [kicker] (eyebrow) over a Fraunces h2 [title], then [content]. A sheet is its own window, so the blur is the
+ * [kicker] (eyebrow) over an Unbounded h2 [title], then [content]. A sheet is its own window, so the blur is the
  * window's blur-behind; where the system has cross-window blur off (battery saver, some GPUs) the glass falls back to
  * the bar's solid 94% fill. Swipe down, tap outside or press back to dismiss.
  */

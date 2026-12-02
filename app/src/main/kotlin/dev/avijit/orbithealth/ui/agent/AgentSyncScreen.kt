@@ -1,6 +1,7 @@
 package dev.avijit.orbithealth.ui.agent
 
 import androidx.compose.foundation.background
+import dev.avijit.orbithealth.ui.theme.OrbitAccent
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -132,7 +133,7 @@ fun AgentSyncContent(state: AgentSyncUiState, actions: AgentSyncActions, modifie
                 Text(
                     buildAnnotatedString {
                         append("Agent & ")
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("sync") }
+                        withStyle(OrbitAccent) { append("sync") }
                     },
                     style = OrbitTypography.Title,
                     modifier = Modifier.padding(top = 2.dp).lineBox(OrbitTypography.Title).semantics { heading() },
@@ -204,6 +205,30 @@ fun AgentSyncContent(state: AgentSyncUiState, actions: AgentSyncActions, modifie
                     )
                 }
             }
+            if (server != null) {
+                ListGroupLabel("More you can share", Modifier.livingEnter(260))
+                ListCard(Modifier.padding(horizontal = Gutter).livingEnter(260)) {
+                    val offered = dev.avijit.orbithealth.ui.onboarding.SetupScopes.optInRows(server)
+                    OptInRows.filter { it.scope in offered }.forEachIndexed { i, row ->
+                        val on = row.scope in state.scopes
+                        ListRow(
+                            row.label, first = i == 0, caption = row.caption,
+                            leading = { Symbol(row.symbol, size = 20.dp, tint = row.tint) },
+                            onClick = { actions.toggleScope(row.scope, !on) },
+                            trailing = {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    if (row.estimate) EstimateBadge()
+                                    OrbitToggle(on, onCheckedChange = { actions.toggleScope(row.scope, it) })
+                                }
+                            },
+                        )
+                    }
+                }
+                Text(
+                    "Off until you switch them on. Your Orbit Server needs to be up to date to receive these.",
+                    style = OrbitTypography.Meta, modifier = Modifier.padding(start = Gutter, end = Gutter, top = 10.dp),
+                )
+            }
             Text(
                 (if (server == null) "Your server and its agents only ever see what you share. You can change this any time."
                 else "Switching a group off stops sending it at once, and agents on your server can no longer read it.") +
@@ -259,7 +284,7 @@ private fun ServerSkyCard(state: AgentSyncUiState, modifier: Modifier) {
                 Text(
                     buildAnnotatedString {
                         append("Your agent, on a machine ")
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("you") }
+                        withStyle(OrbitAccent) { append("you") }
                         append(" control.")
                     },
                     style = OrbitTypography.Insight,
@@ -285,7 +310,7 @@ private fun ServerSkyCard(state: AgentSyncUiState, modifier: Modifier) {
                 Text(
                     buildAnnotatedString {
                         append("Last sync ")
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(state.lastSync.lowercase()) }
+                        withStyle(OrbitAccent) { append(state.lastSync.lowercase()) }
                     },
                     style = OrbitTypography.InsightSm, modifier = Modifier.padding(top = 12.dp),
                 )
@@ -445,4 +470,15 @@ private val ScopeRows = listOf(
     ScopeRow(Scope.STRESS, "Stress", null, OrbitSymbol.Lotus, OrbitPalette.StressA, estimate = true),
     ScopeRow(Scope.SPO2, "SpO₂", "Blood oxygen", OrbitSymbol.Drop, OrbitPalette.Spo2A),
     ScopeRow(Scope.PROFILE, "Ring & profile", "Ring battery and firmware", OrbitSymbol.Me, OrbitPalette.Good),
+)
+
+/** The protocol-2 groups, offered once paired and off until switched on. */
+private val OptInRows = listOf(
+    ScopeRow(Scope.BODY, "Body", "Weigh-ins, body composition and waist", OrbitSymbol.Gauge, OrbitPalette.ActivityA, estimate = true),
+    ScopeRow(Scope.NUTRITION, "Food", "Your food log and water", OrbitSymbol.Bowl, OrbitPalette.ActivityB),
+    ScopeRow(Scope.COACH, "Goals & streaks", "Goals, targets, plan and streaks", OrbitSymbol.Flame, OrbitPalette.StressA),
+    ScopeRow(Scope.BREATHING, "Night breathing", "Overnight blood-oxygen summary, never a diagnosis", OrbitSymbol.Breath, OrbitPalette.Spo2A),
+    // 0.9: shown only when the server supports them (SetupScopes.optInRows).
+    ScopeRow(Scope.TRAINING, "Training", "Workouts, sets and your plan, so your coach can review the week", OrbitSymbol.Flame, OrbitPalette.ActivityA),
+    ScopeRow(Scope.COACH_MEMORY, "Coach memory", "What you tell your coach, so it remembers between chats", OrbitSymbol.Agent, OrbitPalette.Good),
 )

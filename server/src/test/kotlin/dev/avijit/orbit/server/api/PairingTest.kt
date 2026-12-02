@@ -77,14 +77,15 @@ class PairingTest {
         assertEquals(HttpStatusCode.OK, pair(token).status)
     }
 
-    @Test fun pairCreatesDeviceWithAllScopesAndHashedToken() = withApi {
+    @Test fun pairCreatesDeviceWithTheOriginalScopesAndHashedToken() = withApi {
         store.putSetting(Settings.SERVER_NAME, "Living Room Mac")
         val uriToken = newPairToken()
         val r = pair(uriToken, "Pixel 9")
         assertEquals(HttpStatusCode.OK, r.status)
         val resp = testJson.decodeFromString<PairResponse>(r.bodyAsText())
         assertEquals("Living Room Mac", resp.serverName)
-        assertEquals(Scope.entries.map { it.wire }.toSet(), resp.scopes)
+        // The protocol-2 scopes (body, nutrition, coach, breathing) are opt-in: never granted at pairing.
+        assertEquals(setOf("heart", "sleep", "activity", "stress", "spo2", "profile"), resp.scopes)
         assertTrue(Regex("[A-Za-z0-9_-]{43}").matches(resp.deviceToken))
 
         val dev = store.device(resp.deviceId)!!

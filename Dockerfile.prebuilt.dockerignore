@@ -1,0 +1,3 @@
+# Build context for Dockerfile.prebuilt: only the server distribution from ./gradlew :server:installDist.
+*
+!server/build/install/orbit-server/**

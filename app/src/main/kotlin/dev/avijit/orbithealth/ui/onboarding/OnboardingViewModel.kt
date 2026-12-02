@@ -32,6 +32,8 @@ interface OnboardingStore {
     /** What to call the user (Today's greeting); null when left blank. */
     suspend fun saveName(name: String?) {}
     suspend fun saveProfile(profile: UserProfile)
+    /** The birthday from About you (keeps the stored age in step). */
+    suspend fun saveBirthDate(date: java.time.LocalDate) {}
     /** The paired ring: family, address and model, saved together. */
     suspend fun saveRing(ring: PairedRing)
     /** The paired ring's scan name and handshake info, shown on Me. */
@@ -279,6 +281,12 @@ class OnboardingViewModel(private val deps: OnboardingDeps, scope: CoroutineScop
 
     @Volatile private var pendingProceed = false
 
+    /**
+     * Set by [prefill] when nothing is stored yet: [finish] then refuses, so the paved-path defaults (170 cm, 70 kg,
+     * 35) are never saved or sent to a ring as the user's own. Cleared once About you is saved.
+     */
+    @Volatile private var profileMissing = false
+
     // --- Profile ---
 
     fun setHeight(text: String) = edit(text) { p, t -> p.copy(height = t) }
@@ -316,10 +324,42 @@ class OnboardingViewModel(private val deps: OnboardingDeps, scope: CoroutineScop
         set(next.toString())
     }
 
+    /**
+     * Starts from what is already stored (adding a ring after onboarding), so the handshake sends the real profile.
+     * [stored] says whether [profile] is the user's own (false: nothing stored, the fields only show defaults).
+     */
+    fun prefill(profile: UserProfile?, name: String?, stored: Boolean = profile != null) = _state.update { s ->
+        profileMissing = !stored
+        s.copy(
+            profile = profile?.let { ProfileInput(it.heightCm.toString(), it.weightKg.toString(), it.age.toString(), it.sex) } ?: s.profile,
+            name = name ?: s.name,
+        )
+    }
+
+    /**
+     * About you, without a ring: validates and saves the name, profile and [birthDate]. False (with the field messages
+     * shown) while anything is out of range. A ring paired later handshakes with this same profile in [finish].
+     */
+    suspend fun saveAboutYou(birthDate: java.time.LocalDate?): Boolean {
+        val s = _state.value
+        val errors = ProfileRules.validate(s.profile)
+        _state.update { it.copy(profileErrors = errors) }
+        val profile = ProfileRules.profileOf(s.profile) ?: return false
+        deps.store.saveName(s.name.trim().ifEmpty { null })
+        deps.store.saveProfile(profile)
+        birthDate?.let { deps.store.saveBirthDate(it) }
+        profileMissing = false
+        return true
+    }
+
     /** Validates, saves the profile, handshakes with it, then saves the address and starts sync. */
     fun finish() {
         val s = _state.value
         if (s.finishing || s.completed) return
+        if (profileMissing) {
+            _state.update { it.copy(finishError = NO_PROFILE) }
+            return
+        }
         val errors = ProfileRules.validate(s.profile)
         _state.update { it.copy(profileErrors = errors, finishError = null) }
         val profile = ProfileRules.profileOf(s.profile) ?: return
@@ -411,6 +451,7 @@ class OnboardingViewModel(private val deps: OnboardingDeps, scope: CoroutineScop
         const val CONNECT_FAILED = "Couldn't connect. Keep the ring close and tap it again."
         const val FINISH_FAILED = "Couldn't reach your ring. Keep it close and try again."
         const val NO_RING = "Go back and pick your ring first."
+        const val NO_PROFILE = "Add your height, weight and birthday first, so the ring is set up for you."
         /** Long enough for any first name; the greeting has one line. */
         const val MAX_NAME = 40
     }

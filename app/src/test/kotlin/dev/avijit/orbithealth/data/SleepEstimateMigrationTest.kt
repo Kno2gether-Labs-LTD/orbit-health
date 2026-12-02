@@ -73,7 +73,7 @@ class SleepEstimateMigrationTest {
             val id = db.sleepEstimateDao().insert(estimate())
             assertEquals(1, db.sleepEstimateDao().dismiss(id, 11_000))
             assertEquals("DISMISSED", db.sleepEstimateDao().byId(id)!!.status)
-            assertEquals(3, db.openHelper.readableDatabase.version)
+            assertEquals(OrbitDatabase.VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
         }
@@ -85,7 +85,7 @@ class SleepEstimateMigrationTest {
         try {
             assertEquals(61.0, db.sampleDao().latest("HEART_RATE")!!.value, 0.0)
             assertEquals(0, db.sleepEstimateDao().count())
-            assertEquals(3, db.openHelper.readableDatabase.version)
+            assertEquals(OrbitDatabase.VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
         }

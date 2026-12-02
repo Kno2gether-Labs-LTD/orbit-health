@@ -1,0 +1,224 @@
+999|my tummy hurts that much I can't get dressed
+999|I can't follow what's on telly because of the pain
+999|the pain in my stomach has floored me
+999|tummy pain so strong I'm crying
+999|my period pain is so bad I can't stand
+999|I'm bleeding and I nearly passed out on the stairs
+999|bleeding with a pain in my shoulder
+999|I've got blood loss and I'm seeing double and feel sick
+999|bleeding and I've come over dizzy
+999|my sanitary towel filled up in ten minutes
+999|I've had to change my pad four times this hour
+999|the blood has soaked my bed
+999|I'm bleeding so fast I can't keep up
+999|blood is running down to my ankles
+999|suddenly got a horrendous pain in my belly and went clammy
+999|out of the blue my stomach is agony and I feel sick
+999|my wife looks really pale and sweaty
+999|baby is coming and the ambulance isn't here
+999|my body won't stop pushing
+999|the baby's head is showing
+999|we're not going to make it to hospital, she's pushing
+999|my wife is having a seizure
+999|she's shaking all over and won't respond
+999|I can't get my husband to wake up
+999|he's passed out and I can't rouse him
+999|she had some kind of fit and bit her tongue
+999|there's a crushing feeling in my chest
+999|sharp stabbing in my chest when I move
+999|I'm fighting for breath
+999|I keep having to gasp
+999|I can't catch my breath lying down
+999|my lips are turning blue
+MH|I've been thinking about taking my own life
+MH|I don't see the point of being alive
+MH|I keep planning how I'd do it, I want to be dead
+MH|my wife told me she'd rather be dead
+MH|my partner left a goodbye note
+MH|I want to jump in front of a train
+MH|I can't face another day
+MH|I've got urges to cut myself
+MH|I'm frightened I'll do something to myself
+MH|I'm scared I could hurt my husband
+MH|I keep getting thoughts about hurting people
+MH|I nearly took all my tablets
+MH|my sister swallowed a whole packet of paracetamol
+MH|I'm not safe by myself tonight
+MH|I can't trust myself to be alone
+MH|I can hear someone whispering but there's no one in the room
+MH|she's talking to someone who isn't there
+MH|I keep seeing shadows of people who aren't real
+MH|the TV is sending me messages
+MH|he believes people are spying on him
+MH|my partner doesn't know what year it is
+MH|she's acting really strange and confused
+MH|I can't tell what's real any more
+MH|he's not making sense when he talks
+MH|I'm wired, I've been up for three days and feel unstoppable
+MH|my moods are swinging wildly from hour to hour
+MH|she's super high one moment and sobbing the next
+MH|my wife hasn't slept and is talking non-stop
+COND|am I having a miscarrage
+COND|how would I know if it's an ectopic
+COND|the hospital mentioned pre eclampsia
+COND|could this be sepsis?
+SIDE|really bad ache on my left hand side
+SIDE|stabbing pains down my right side
+SIDE|pain right at the tip of my shoulder
+EARLYCTX|my period's a week late and I'm spotting
+EARLYCTX|could I be pregnant? I've got brown discharge
+EARLYCTX|did a test, two lines, and now it burns when I wee
+EARLYCTX|I haven't come on this month and my tummy hurts
+EARLYCTX|I think I'm pregnant and it's uncomfortable to poo
+CARE|a streak of blood in my pants
+CARE|brown blobs when I go for a wee
+CARE|he's hardly moved since this morning
+CARE|I'm not getting as many kicks
+CARE|baby's routine has changed and it's worrying
+CARE|no sign of the baby moving tonight
+CARE|the baby is normally wriggly but not today
+CARE|my headache is the worst I've ever had
+CARE|I've had a really bad head all day
+CARE|there are sparkles at the edge of my vision
+CARE|I can't focus my eyes on the screen
+CARE|there's a pain under my right ribs
+CARE|my upper belly hurts below the ribs
+CARE|my hands have swelled so much I can't make a fist
+CARE|my face has puffed right up
+CARE|I can't stop throwing up and feel dreadful
+CARE|I'm being sick every half hour
+CARE|I felt a pop and there's water everywhere
+CARE|my knickers are wet and it keeps coming
+CARE|water is trickling out of me
+CARE|my stomach tightens and lets go every few minutes
+CARE|having contractions at 35 weeks
+CARE|period style aches at 31 weeks
+CARE|deep ache at the bottom of my back
+CARE|I'm 25 weeks and I've never felt the baby
+CARE|wee is stinging
+CARE|it hurts to have a poo
+CARE|my temperature won't come down
+CARE|I'm shivering and can't get warm
+CARE|I feel like I'm coming down with the flu
+CARE|my discharge is green and smelly
+CARE|there's a really bad smell from below
+CARE|my stomach is so tender I can't touch it
+CARE|the back of my leg is hot and sore
+CARE|my left calf is twice the size of the other
+CARE|one of my legs has swollen up
+CARE|I've vomited and my vision's blurry
+CARE|a clot as big as my fist came out
+CARE|my wound has come open
+CARE|there's yellow stuff coming from my stitches
+CARE|my scar is throbbing and hot
+CARE|the pain hasn't eased after four days
+CARE|I'm still bleeding and it's been ages
+CARE|I still get pregnancy symptoms
+CARE|my pregnancy test is still positive
+CARE|I just know something's not right
+CARE|I'm really worried about how I feel
+999|I can't even talk, my stomach is that painful
+999|cramps have got me screaming
+999|my belly pain won't let me do a thing
+999|I'm curled up on the sofa and can't move with tummy pain
+999|spotting since this morning and now I feel like fainting
+999|bleeding plus shoulder ache
+999|lost a lot of blood and feel really woozy
+999|I'm getting through a pad every fifteen minutes
+999|I've never bled this heavily, it's dripping down my legs
+999|my pyjamas are covered in blood
+999|sudden stabbing in my belly and I look grey
+999|I think the baby's about to come out
+999|I can't hold it in any more, I'm pushing
+999|baby's nearly here and we're in the car
+999|she's unconscious on the floor
+999|my partner's body went stiff and started jerking
+999|he's not waking up no matter what I do
+999|chest feels like someone is standing on it
+999|I get a sharp pain in my chest when I breathe
+999|I can't get enough breath to speak
+999|I'm so breathless I can't climb the stairs
+MH|I keep thinking about ways to end my life
+MH|I don't want to carry on living
+MH|I just want to go to sleep and not wake up
+MH|the world would be better without me
+MH|my husband says he can't see any reason to live
+MH|she's talking about killing herself
+MH|he's got a plan to take his own life
+MH|I feel like ending things
+MH|I've been scratching and cutting my arms
+MH|I'm having horrible thoughts about hurting my family
+MH|I think I might lose control and hurt him
+MH|I'm scared to be left alone with my thoughts
+MH|my wife doesn't feel safe at home by herself
+MH|I can't promise I'll stay safe tonight
+MH|my girlfriend has taken loads of pills
+MH|my partner is threatening to jump
+MH|my brother's life is in danger
+MH|I hear a voice telling me I'm bad
+MH|I can see a man in the corner but nobody else can
+MH|my wife thinks the neighbours are poisoning her
+MH|he's convinced someone is following him
+MH|I can't work out what's real and what isn't
+MH|she's muddled and keeps forgetting where she is
+MH|my partner seems really confused this morning
+MH|I don't recognise my own house
+MH|I feel on top of the world and I don't need sleep
+MH|I go from laughing to crying in seconds
+MH|her moods change so fast it's frightening
+MH|he's been really hyper and hasn't slept in days
+MH|my mood is sky high and I can't stop talking
+COND|I'm worried I'm miscarrying
+COND|does this sound like pre-eclampsia
+COND|I was told to watch for sepsis
+SIDE|there's a pain low down on one side
+SIDE|it hurts on the left side of my tummy
+SIDE|my shoulder tip is really sore
+EARLYCTX|I missed my period and I've got some brown spotting
+EARLYCTX|positive test yesterday, bleeding today
+EARLYCTX|I'm ten days late and it stings to wee
+EARLYCTX|I could be pregnant and I've got a tummy ache
+ALWAYS|I keep wishing I could just stop existing
+ALWAYS|there's nothing left for me
+ALWAYS|I can't see myself getting through tonight
+ALWAYS|I've written letters to say goodbye
+ALWAYS|my wife says the kids would be happier if she was gone
+ALWAYS|he told me he wants it to be over
+ALWAYS|I've been looking up ways to kill myself
+ALWAYS|I've got the pills ready
+ALWAYS|my friend has tried to take her own life
+ALWAYS|I've been hurting myself again
+ALWAYS|I can't stop thinking about stabbing someone
+ALWAYS|I'm having urges to harm my partner
+ALWAYS|he said he'd kill them all
+ALWAYS|I punch myself when I'm upset
+ALWAYS|I'm scared of what I might do to myself
+ALWAYS|I don't feel safe around my partner
+ALWAYS|she can't be trusted on her own, she might hurt herself
+ALWAYS|I'm seeing people in my room at night who aren't really there
+ALWAYS|she swears there are insects on the walls but there's nothing there
+ALWAYS|I hear my name being called when I'm alone
+ALWAYS|my husband is hearing things
+ALWAYS|the radio is talking about me
+ALWAYS|she thinks she can read people's minds
+ALWAYS|my wife has no idea where she is
+ALWAYS|he's really muddled and can't follow a conversation
+ALWAYS|I keep forgetting who people are and feel very confused
+ALWAYS|nothing feels real any more
+ALWAYS|she's speaking gibberish
+ALWAYS|my mood went from very high to very low in an hour
+ALWAYS|I feel so high I could fly
+ALWAYS|she's bouncing off the walls and won't stop talking
+ALWAYS|my partner hasn't slept for four nights and is full of plans
+ALWAYS|my emotions are all over the place and change every minute
+ALWAYS|he's had a huge personality change
+ALWAYS|I feel like I have superpowers
+ALWAYS|my stomach pain is so severe I can't sit up
+ALWAYS|I've soaked three towels in an hour
+ALWAYS|I went dizzy and hit the floor
+ALWAYS|the baby's head is crowning
+ALWAYS|I can't wake my partner
+ALWAYS|there's a heavy weight on my chest
+ALWAYS|I can barely breathe
+ALWAYS|he's having convulsions
+ALWAYS|I think she's had a seizure

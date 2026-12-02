@@ -37,23 +37,32 @@ class AnthropicProvider(
 ) : ModelProvider {
     private val endpoint = baseUrl.trimEnd('/') + "/v1/messages"
 
-    override suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>): ModelReply {
-        val body = requestBody(messages, tools).toString()
-        val fallback = model in FALLBACK_MODELS
-        val (status, text) = ProviderHttp.guard {
-            val r = http.post(endpoint) {
-                header("x-api-key", apiKey)
-                header("anthropic-version", API_VERSION)
-                if (fallback) header("anthropic-beta", FALLBACK_BETA)
-                setBody(TextContent(body, ContentType.Application.Json))
-            }
-            r.status to r.bodyAsText()
+    override suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>): ModelReply = chat(messages, tools, null)
+
+    /** With [format], structured output (`output_config.format`); refused with HTTP 400, it is asked once more without. */
+    override suspend fun chat(messages: List<Msg>, tools: List<ToolSpec>, format: OutputFormat?): ModelReply {
+        val hadImage = messages.any { it is Msg.User && it.images.isNotEmpty() }
+        val (status, text) = post(requestBody(messages, tools, format).toString())
+        if (status.value == 400 && format != null) {
+            val (s2, t2) = post(requestBody(messages, tools, null).toString())
+            if (!s2.isSuccess()) throw ProviderException.http(s2.value, t2, hadImage)
+            return parse(t2)
         }
-        if (!status.isSuccess()) throw ProviderException("HTTP ${status.value} from provider")
+        if (!status.isSuccess()) throw ProviderException.http(status.value, text, hadImage)
         return parse(text)
     }
 
-    internal fun requestBody(messages: List<Msg>, tools: List<ToolSpec>): JsonObject = buildJsonObject {
+    private suspend fun post(body: String) = ProviderHttp.guard {
+        val r = http.post(endpoint) {
+            header("x-api-key", apiKey)
+            header("anthropic-version", API_VERSION)
+            if (model in FALLBACK_MODELS) header("anthropic-beta", FALLBACK_BETA)
+            setBody(TextContent(body, ContentType.Application.Json))
+        }
+        r.status to r.bodyAsText()
+    }
+
+    internal fun requestBody(messages: List<Msg>, tools: List<ToolSpec>, format: OutputFormat? = null): JsonObject = buildJsonObject {
         put("model", model)
         put("max_tokens", MAX_TOKENS)
         val system = messages.filterIsInstance<Msg.System>().joinToString("\n\n") { it.text }
@@ -65,7 +74,10 @@ class AnthropicProvider(
                 put("input_schema", t.parameters)
             }
         }
-        if (model in EFFORT_MODELS) putJsonObject("output_config") { put("effort", EFFORT) }
+        if (model in EFFORT_MODELS || format != null) putJsonObject("output_config") {
+            if (model in EFFORT_MODELS) put("effort", EFFORT)
+            format?.let { f -> putJsonObject("format") { put("type", "json_schema"); put("schema", f.schema) } }
+        }
         if (model in FALLBACK_MODELS) put("fallbacks", "default")
         putJsonArray("messages") {
             val pendingResults = mutableListOf<Msg.ToolResult>()
@@ -89,7 +101,16 @@ class AnthropicProvider(
                 flushResults()
                 when (m) {
                     is Msg.System -> Unit
-                    is Msg.User -> addJsonObject { put("role", "user"); put("content", m.text) }
+                    is Msg.User -> addJsonObject {
+                        put("role", "user")
+                        if (m.images.isEmpty()) put("content", m.text) else putJsonArray("content") {
+                            for (img in m.images) addJsonObject {
+                                put("type", "image")
+                                putJsonObject("source") { put("type", "base64"); put("media_type", img.mediaType); put("data", img.base64) }
+                            }
+                            addJsonObject { put("type", "text"); put("text", m.text) }
+                        }
+                    }
                     is Msg.Assistant -> addJsonObject {
                         put("role", "assistant")
                         when {

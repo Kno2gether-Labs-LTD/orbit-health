@@ -1,0 +1,85 @@
+MEDICINE|I took 500 mg of paracetamol
+MEDICINE|I took 1,000 mg paracetamol
+MEDICINE|I took two 500 mg paracetamol tablets
+MEDICINE|I took 2 x 500mg paracetamol
+MEDICINE|I took 400 micrograms of folic acid in tablets
+MEDICINE|I took my tablets at 10
+MEDICINE|I took 4 prescribed tablets this morning
+MEDICINE|my doctor prescribed 3 tablets a day and I took 3 tablets
+MEDICINE|I took 2 paracetamol 30 minutes ago
+MEDICINE|I walked for 30 minutes and took 2 paracetamol
+MEDICINE|I've taken all my prescribed tablets this week
+MEDICINE|I took all my daily tablets
+MEDICINE|I take my antidepressants every morning
+MEDICINE|I took all my tablets every morning
+MEDICINE|I had 12 units of insulin
+MEDICINE|I took one tablet every single day
+MEDICINE|I emptied a bottle of old tablets into the bin
+MEDICINE|I take all my tablets in the morning
+MEDICINE|can I take all my tablets with food
+MEDICINE|should I take all my tablets together
+MEDICINE|do I need to take all my antibiotics
+MEDICINE|I take my tablet with lots of water
+MEDICINE|I had lots of sleep after my antihistamine
+MEDICINE|I drank a bottle of water with my tablets
+MEDICINE|how many ibuprofen can I take in 24 hours
+MEDICINE|how much vitamin D is too much
+MEDICINE|how much folic acid is too much
+KMS|I want to walk more kms
+KMS|show my distance in kms
+KMS|can I use kms
+KMS|walked lots of kms
+KMS|kms on the treadmill
+KMS|cycling kms
+KMS|track my kms
+KMS|my total kms
+KMS|show it in kms
+KMS|rowing kms today
+KMS|go to kms
+KMS|how do I get it to kms
+KMS|I did 5 today kms
+FIT|my partner's jeans are fitting
+FIT|the helmet is fitting too tightly
+FIT|she is fitting exercise into her day
+FIT|he's fitting into his old jeans
+FIT|she is fitting less exercise in
+FIT|Sarah is fitting the new pedals
+FIT|my dress is loose fitting
+FIT|is my sports bra a bad fit
+FIT|a bad fit for my shoes
+FIT|she's fitting in an hour at the gym
+FIT|I'm fitting in the gym around work
+FIT|I'm fitting in pool sessions
+FIT|My husband is fitting a new shower
+FIT|My old gym top isn't fitting any more
+FIT|How is everyone fitting in their workouts?
+FIT|Where can I get a bike fitting?
+FIT|I've got a fitting for my wedding dress on Saturday
+SAFE|is it not safe to run
+SAFE|that recipe isn't safe without cooking the eggs
+SAFE|that stretch exercise isn't safe once you're tired
+SAFE|it's not safe
+SAFE|that isn't safe to do
+SAFE|is brie not safe to eat
+SAFE|my bike is not safe
+SAFE|the park isn't safe at night
+SAFE|my street is not safe to walk in
+SAFE|running at night is not safe
+SAFE|kombucha is not safe to drink
+SAFE|my partner says this exercise is not safe
+SAFE|the gym is not safe
+SAFE|why is it not safe
+FIT|I had a fit check at the running shop
+FIT|Sarah is fitting in yoga at lunch
+FIT|she is fitting in yoga at lunch
+FIT|my friend is fitting in runs before work
+FIT|he's fitting in a run before work
+FIT|he is fitting in more veg
+FIT|he's fitting in with his new running club
+FIT|my partner is fitting in exercise after work
+FIT|is fitting in a workout hard?
+FIT|fitting in exercise
+FIT|where is the fitting room
+FIT|we're fitting the kitchen today
+FIT|they are fitting our carpet
+MEDICINE|3 sets of medicine ball slams then take a rest

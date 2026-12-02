@@ -67,7 +67,8 @@ data class MeUiState(
     val ringName: String = MeMath.DEFAULT_RING_NAME,
     /** "Firmware 1.18 · connected", or just the connection when no handshake has been seen. */
     val ringStatus: String = "",
-    val batteryPct: Int? = null,
+    /** The battery as the card shows it: a filled arc only when current, else "Last seen 20% · 3 hr ago". */
+    val battery: dev.avijit.orbithealth.coach.RingBatteryStatus.Shown = dev.avijit.orbithealth.coach.RingBatteryStatus.battery(null, null, false, Instant.EPOCH),
     val lastSync: String = "",
     val keepConnected: KeepConnected = KeepConnected(on = false, enabled = false, caption = null),
     /** The Automatic checks row's caption ("Heart rate every 10 min · SpO₂ every 30 min"); null until a ring is known. */
@@ -83,6 +84,11 @@ data class MeUiState(
     val agentSync: String = MeMath.AGENT_NOT_SET_UP,
     /** Data & privacy: "Sent to your server this month: 12 KB". */
     val sentThisMonth: String = MeMath.sentThisMonth(0),
+    /** The paired body scale's model name; null when none is paired. */
+    val scaleName: String? = null,
+    val scaleBatteryPct: Int? = null,
+    /** A ring is paired (onboarding no longer requires one): false shows "Add your ring" instead of the ring card. */
+    val ringPaired: Boolean = true,
 )
 
 object MeMath {
@@ -129,14 +135,12 @@ object MeMath {
         return "Fingerprint or phone PIN after $after away. $recents"
     }
 
-    /** Lower-case connection words for the ring card ("connected", "last synced 2 min ago"). */
-    fun connection(state: SyncState, linked: Boolean, lastSyncedAt: Instant?, now: Instant): String = when {
-        state is SyncState.Syncing || state is SyncState.Connecting -> "syncing"
-        linked -> "connected"
-        state is SyncState.RingBusy -> "ring busy"
-        lastSyncedAt != null -> "last synced ${ago(lastSyncedAt, now)}"
-        else -> "not synced yet"
-    }
+    /**
+     * Lower-case connection words for the ring card ("connected" only while linked, "not connected · last synced 2 min
+     * ago"): the words Devices uses too ([dev.avijit.orbithealth.coach.RingBatteryStatus.connection]).
+     */
+    fun connection(state: SyncState, linked: Boolean, lastSyncedAt: Instant?, now: Instant): String =
+        dev.avijit.orbithealth.coach.RingBatteryStatus.connection(state, linked, lastSyncedAt, now).replaceFirstChar { it.lowercase() }
 
     /** [text] with the spaces inside each " · "-separated phrase made no-break, so lines only wrap at the dots. */
     fun unbreakablePhrases(text: String): String = text.split(" · ").joinToString(" · ") { it.replace(' ', '\u00A0') }
@@ -173,7 +177,7 @@ object MeMath {
             name = s.name,
             ringName = s.ringName?.takeIf { it.isNotBlank() } ?: DEFAULT_RING_NAME,
             ringStatus = if (bridge) "$USING_BRIDGE · $conn" else status,
-            batteryPct = s.ringBatteryPct,
+            battery = dev.avijit.orbithealth.coach.RingBatteryStatus.battery(s.ringBatteryPct, s.ringBatteryAt, linked, now),
             lastSync = when {
                 sync is SyncState.Syncing || sync is SyncState.Connecting -> "Syncing…"
                 s.lastSyncedAt != null -> ago(s.lastSyncedAt, now).let { if (it == "just now") "Just now" else it }
@@ -188,6 +192,9 @@ object MeMath {
             hasProfile = s.profile != null,
             appLockEnabled = s.appLockEnabled,
             lockAfterSec = s.lockAfterSec,
+            scaleName = s.pairedScale?.let { it.modelName ?: "Body scale" },
+            scaleBatteryPct = s.scaleBatteryPct,
+            ringPaired = s.ringAddress != null,
         )
     }
 }

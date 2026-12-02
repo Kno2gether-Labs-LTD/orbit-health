@@ -65,7 +65,31 @@ enum class OrbitSymbol(val paths: List<String>, val filled: List<String> = empty
     /** Not in the mockup set: the selected option in a sheet list, drawn in the same stroke language. */
     Check(listOf("M5.5 12.5 10 17l8.5-9.5")),
     /** Not in the mockup set: blood pressure, a dial with its needle, in the same stroke language. */
+    /** Not in the mockup set: a bowl with steam (Food log). */
+    Bowl(listOf("M4 11.5h16a8 8 0 0 1-16 0z", "M9.5 8c0-1.3 1.1-1.7 1.1-3M13.5 8c0-1.3 1.1-1.7 1.1-3")),
+    /** Not in the mockup set: a battery running low (Charge your ring). */
+    Battery(listOf("M4 8h13a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z", "M21.5 10.5v3", "M5.5 10.5v3")),
+    /** Not in the mockup set: a tape measure (waist check-in). */
+    Tape(listOf(circle(10f, 11.5f, 6.5f), circle(10f, 11.5f, 2f), "M10 18h10.5v-4")),
     Gauge(listOf("M4.5 16.5a7.5 7.5 0 1 1 15 0", "M12 16.5l3.4-4.4", "M6.6 11.2l1.2.9M12 9v1.4M17.4 11.2l-1.2.9"), filled = listOf(circle(12f, 16.5f, 1.3f))),
+    /** 0.8 experience: a product barcode (Food › Scan barcode). */
+    Barcode(listOf("M4.5 6.5v11", "M7.5 6.5v11", "M11 6.5v11", "M13.5 6.5v11", "M16.5 6.5v11", "M19.5 6.5v11")),
+    /** 0.8 experience: a camera (Food › Snap your plate). */
+    Camera(listOf("M4 8.5h3.2l1.6-2.2h6.4l1.6 2.2H20v10H4z", circle(12f, 13.3f, 3.3f))),
+    /** 0.9 coach: the Plan tab (a calendar), from the coach canvas. */
+    Calendar(listOf("M6.6 4.8h10.8a3 3 0 0 1 3 3v9.6a3 3 0 0 1-3 3H6.6a3 3 0 0 1-3-3V7.8a3 3 0 0 1 3-3z", "M3.6 9.6h16.8M8.4 3v3.6M15.6 3v3.6")),
+    /** 0.9 coach: the Coach tab (a speech bubble). */
+    Chat(listOf("M4.8 6.6a3 3 0 0 1 3-3h8.4a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5.4l-4.8 4.2v-4.2a3 3 0 0 1-1.2-2.4z")),
+    /** 0.9 coach: the You tab (a person). */
+    Person(listOf(circle(12f, 8.4f, 4.2f), "M4.2 20.4a7.8 7.8 0 0 1 15.6 0")),
+    /** 0.9 coach: talk to the coach. */
+    Mic(listOf("M12 3a3.6 3.6 0 0 1 3.6 3.6v4.8a3.6 3.6 0 0 1-7.2 0V6.6A3.6 3.6 0 0 1 12 3z", "M4.8 12a7.2 7.2 0 0 0 14.4 0M12 19.2v2.4")),
+    /** 0.9 coach: start a workout. */
+    Play(emptyList(), filled = listOf("M6.5 4v16l12.5-8z")),
+    Close(listOf("M6.5 6.5l11 11M17.5 6.5l-11 11")),
+    Search(listOf(circle(10.5f, 10.5f, 6f), "M15 15l4.5 4.5")),
+    Dumbbell(listOf("M3.5 9.5v5M6.5 7.5v9M17.5 7.5v9M20.5 9.5v5M6.5 12h11")),
+    Sparkle(listOf("M12 4v4M12 16v4M4 12h4M16 12h4M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2")),
     ;
 
     internal val strokePath: Path by lazy { Path().apply { paths.forEach { addPath(PathParser().parsePathString(it).toPath()) } } }

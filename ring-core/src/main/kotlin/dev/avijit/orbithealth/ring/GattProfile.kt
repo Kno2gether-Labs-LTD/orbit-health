@@ -32,6 +32,18 @@ data class GattProfile(
     val writeWithResponse: Boolean,
     /** MTU to request after connecting (a hint; the link works with whatever the phone grants). */
     val mtu: Int = DEFAULT_MTU,
+    /**
+     * Characteristics subscribed to after [notifies] only when the device has them (a protocol with two alternative
+     * characteristic sets, e.g. QN scales' FFE1/FFE2 or FFF1). A missing one is skipped; when [notifies] is empty at
+     * least one of these must exist or the connection fails.
+     */
+    val optionalNotifies: List<GattChar> = emptyList(),
+    /**
+     * Keep notifications that arrive before anyone collects [RingTransport.packets] and hand them to the first
+     * collector (a device that speaks first, e.g. a QN scale's 0x12). Off for rings: their drivers always subscribe
+     * before writing and must not see stale packets.
+     */
+    val bufferEarlyNotifications: Boolean = false,
 ) {
     /** Where [RingTransport.write] without a characteristic goes; null for a write-less ring. */
     val defaultWrite: GattChar? get() = writes.firstOrNull()

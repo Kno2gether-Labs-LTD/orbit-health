@@ -169,6 +169,6 @@ class AgentTest {
         val out = tools.call("rm_rf", JsonObject(emptyMap()))
         assertTrue(out.isError)
         assertTrue(out.content.contains("unknown_tool"))
-        assertEquals(listOf("compare_to_baseline", "daily_summary", "get_metric", "get_sleep", "list_metrics"), tools.specs.map { it.name }.sorted())
+        assertEquals(listOf("compare_to_baseline", "daily_summary", "get_body_composition", "get_breathing", "get_metric", "get_nutrition", "get_sleep", "get_streaks", "get_weight_trend", "list_metrics"), tools.specs.map { it.name }.sorted())
     }
 }

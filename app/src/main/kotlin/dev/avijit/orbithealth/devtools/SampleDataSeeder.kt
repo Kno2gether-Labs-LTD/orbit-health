@@ -37,6 +37,10 @@ import kotlin.random.Random
  * - Settings: a fake, locally administered ring address (no real ring), so the app opens on Today, a last sync
  *   2 minutes ago and the name "Sam" for the greeting (unless one is set). Today's steps total 914, as in the mockup.
  *
+ * - About 30 days of scale weigh-ins (most mornings around 07:10, a few skipped): weight drifting from ~73.4 down to
+ *   ~72.1 kg with ±0.3 kg day-to-day noise, foot-to-foot impedance ~505–545 Ω, one morning in socks (no impedance).
+ *   Stored as LIVE weigh-ins from a made-up scale id; no scale is paired.
+ *
  * Nothing is dated after "now". Re-seeding is harmless (rows are de-duplicated by metric and time).
  * Undo with Reset in the Developer group (or DEBUG_RESET in debug builds), which wipes the database and all settings.
  */
@@ -49,8 +53,15 @@ object SampleDataSeeder {
     val FAKE_RING = PairedRing(YcbtFamily.ID, FAKE_RING_ADDRESS, "TK5")
 
     suspend fun seed(graph: AppGraph, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): Int {
+        // Synthetic data is never exported to Health Connect (until the developer reset clears it).
+        graph.healthConnect.pause()
         val batch = build(now, zone)
         graph.repository.store(batch)
+        val dao = graph.database.bodyMeasurementDao()
+        for (w in weighIns(now, zone)) {
+            // Re-seeding is harmless: a row already at that time is left alone.
+            if (dao.near(w.timestampMs, w.timestampMs).isEmpty()) dao.insert(w)
+        }
         graph.settings.setPairedRing(FAKE_RING)
         graph.settings.setLastSyncedAt(now.minus(Duration.ofMinutes(2)))
         graph.settings.setRingName("TK5 A1B2")
@@ -58,6 +69,30 @@ object SampleDataSeeder {
         if (graph.settings.current().name == null) graph.settings.setName("Sam")
         graph.settings.setDeviceInfo(DeviceInfo(0, "1.18", 54))
         return batch.samples.size
+    }
+
+    /** The made-up scale the seeded weigh-ins come from (never a real address). */
+    const val FAKE_SCALE_ID = "renpho55:02:00:5E:ED:00:02"
+    private const val WEIGH_IN_DAYS = 30
+
+    /** About [WEIGH_IN_DAYS] days of synthetic morning weigh-ins for "Sam" (see the class comment). */
+    fun weighIns(now: Instant, zone: ZoneId): List<dev.avijit.orbithealth.data.BodyMeasurementEntity> {
+        val rnd = Random(20261120)
+        val today = now.atZone(zone).toLocalDate()
+        return (WEIGH_IN_DAYS downTo 0).mapNotNull { i ->
+            if (i != 0 && i % 6 == 3) return@mapNotNull null // a few skipped mornings
+            val at = today.minusDays(i.toLong()).atTime(7, 10).atZone(zone).toInstant().plusSeconds(rnd.nextLong(-1200, 1200))
+            if (at > now) return@mapNotNull null
+            val progress = (WEIGH_IN_DAYS - i).toDouble() / WEIGH_IN_DAYS
+            val kg = 73.4 - 1.3 * progress + rnd.nextDouble(-0.3, 0.3)
+            // Impedance rises slightly as fat-free mass dips with the weight, plus foot-position noise.
+            val ohm = if (i == 11) null else (518 + 14 * progress + rnd.nextDouble(-12.0, 12.0)).roundToInt()
+            dev.avijit.orbithealth.data.BodyMeasurementEntity(
+                timestampMs = at.toEpochMilli(), weightKg = Math.round(kg * 20) / 20.0, impedanceOhm = ohm, vendorBmi = null,
+                vendorFatPct = null, source = dev.avijit.orbithealth.data.BodyMeasurementRepository.SOURCE_LIVE,
+                deviceId = FAKE_SCALE_ID, slot = 9, isOffline = false, memberId = null,
+            )
+        }
     }
 
     fun build(now: Instant, zone: ZoneId): HistoryBatch {

@@ -14,11 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.avijit.orbithealth.ui.theme.Manrope
+import dev.avijit.orbithealth.ui.theme.Inter
 
 /**
  * Honest label for values a ring can only approximate (blood pressure, stress), the Living Skies badge (tokens §5):
- * 20dp tall, Manrope 700 10sp uppercase, Good text on Good @ 8% with a Good @ 45% hairline.
+ * 20dp tall, Inter 700 10sp uppercase, Good text on Good @ 8% with a Good @ 45% hairline.
  */
 @Composable
 fun EstimateBadge(modifier: Modifier = Modifier) {

@@ -26,6 +26,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlin.time.Duration.Companion.milliseconds
 
 class YcbtDriverTest {
     private val zone = ZoneId.of("Australia/Melbourne")
@@ -66,6 +67,37 @@ class YcbtDriverTest {
         assertEquals(listOf(0x0100, 0x0144, 0x0103, 0x0200, 0x0201), t.tx.map { it.type })
         assertEquals("1.18", info.firmware)
         assertTrue(Metric.HEART_RATE in caps.history)
+    }
+
+    @Test
+    fun readBatterySendsOnlyTheReadOnlyDeviceInfoCommand() = runTest {
+        val t = FakeTransport(ringScript())
+        val d = driver(t)
+        // The captured TK5 answer: payload byte 5 is 0x3e.
+        assertEquals(62, d.readBattery())
+        // Only 0x0200: no time, time zone, profile, capabilities or history frames.
+        assertEquals(listOf(0x0200), t.tx.map { it.type })
+    }
+
+    @Test
+    fun readBatteryReturnsPayloadByteFive() = runTest {
+        val reply = Frame(0x0200, byteArrayOf(0x07, 0x00, 0x12, 0x01, 0x00, 20, 0x00)).encode()
+        val t = FakeTransport(ringScript(overrides = mapOf(0x0200 to listOf(reply))))
+        assertEquals(20, driver(t).readBattery())
+    }
+
+    @Test
+    fun readBatteryOnAShortAnswerIsNull() = runTest {
+        val reply = Frame(0x0200, byteArrayOf(0x07, 0x00, 0x12)).encode()
+        val t = FakeTransport(ringScript(overrides = mapOf(0x0200 to listOf(reply))))
+        assertEquals(null, driver(t).readBattery())
+    }
+
+    @Test
+    fun readBatteryWithNoAnswerThrows() = runTest {
+        val t = FakeTransport(ringScript(overrides = mapOf(0x0200 to emptyList())))
+        val d = YcbtDriver(t, zone = { zone }, clock = clock, commandTimeout = 50.milliseconds)
+        assertTrue(runCatching { d.readBattery() }.exceptionOrNull() is SyncFailed)
     }
 
     @Test

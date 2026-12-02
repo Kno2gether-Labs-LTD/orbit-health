@@ -19,17 +19,18 @@ const val ScanPrompt = "Scan the pairing code on your Orbit Server"
 /**
  * Returns a "scan" action: asks for the camera only now (the first time the user taps Scan), then opens the ZXing
  * scanner for one QR code. [onResult] gets the code's text, or null when the scan was cancelled; [onCameraDenied]
- * runs when the user refuses the camera. Nothing is decoded off the phone.
+ * runs when the user refuses the camera. [prompt] shows under the viewfinder. Nothing is decoded off the phone, and the
+ * text is never logged.
  */
 @Composable
-fun rememberQrScanner(onResult: (String?) -> Unit, onCameraDenied: () -> Unit): () -> Unit {
+fun rememberQrScanner(onResult: (String?) -> Unit, onCameraDenied: () -> Unit, prompt: String = ScanPrompt): () -> Unit {
     val context = LocalContext.current
     val result by rememberUpdatedState(onResult)
     val denied by rememberUpdatedState(onCameraDenied)
-    val options = remember {
+    val options = remember(prompt) {
         ScanOptions()
             .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-            .setPrompt(ScanPrompt)
+            .setPrompt(prompt)
             .setBeepEnabled(false)
             .setOrientationLocked(false)
     }

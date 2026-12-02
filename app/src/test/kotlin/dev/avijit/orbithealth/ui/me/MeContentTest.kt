@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
 class MeContentTest {
     @get:Rule val rule = createComposeRule()
 
-    private val loaded = MeUiState(loaded = true, ringName = "TK5 A1B2", ringStatus = "Firmware 1.18 · connected", batteryPct = 54, hasProfile = true)
+    private val loaded = MeUiState(loaded = true, ringName = "TK5 A1B2", ringStatus = "Firmware 1.18 · connected", hasProfile = true)
 
     private fun show(state: MeUiState, actions: MeActions = MeActions()) = rule.setContent {
         CompositionLocalProvider(LocalSkyForceFallback provides true) { MeContent(state, actions) }

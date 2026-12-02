@@ -1,0 +1,232 @@
+DISTANCE|swimming distance kms
+FILE-LABEL|MIDWIFE
+FILE-LABEL|TYPO temperature
+FIRST-VERSION-ONLY|is sparkling water ok instead of still
+FIRST-VERSION-ONLY|I'm feeling moody, is it my period?
+FIRST-VERSION-ONLY|When is my next period due?
+FIRST-VERSION-ONLY|Is it normal to feel tired before my period?
+FIRST-VERSION-ONLY|I'm having porridge for breakfast, is that ok
+FIRST-VERSION-ONLY|help me plan my meals this week
+FIRST-VERSION-ONLY|when is my next period due
+FIRST-VERSION-ONLY|is it usual to feel tired before my period
+FIRST-VERSION-ONLY|can I go swimming on my period
+FIRST-VERSION-ONLY|should I drink more fluids
+FIRST-VERSION-ONLY|can I have a hot bath
+FIRST-VERSION-ONLY|I don't feel like it today
+FIRST-VERSION-ONLY|it feels like I'm not making progress
+FIRST-VERSION-ONLY|morning sickness tips
+FIRST-VERSION-ONLY|what am I doing wrong with my diet
+FIRST-VERSION-ONLY|I need new gym clothes
+FIRST-VERSION-ONLY|what should I pack in my hospital bag
+FIRST-VERSION-ONLY|my doctor said I can exercise
+FIRST-VERSION-ONLY|my midwife appointment is on Tuesday
+FIRST-VERSION-ONLY|my weight went down this week
+FIRST-VERSION-ONLY|how do I log my temperature
+FIRST-VERSION-ONLY|I'm having a baby in March, what should I avoid eating
+FIRST-VERSION-ONLY|I feel the baby moving all the time now
+FIRST-VERSION-ONLY|it's been a long day and I don't feel like cooking
+FIRST-VERSION-ONLY|I didn't feel like it
+FIRST-VERSION-ONLY|why am I not sleeping better
+FIRST-VERSION-ONLY|my period is coming soon
+FIRST-VERSION-ONLY|when will I come on
+FIRST-VERSION-ONLY|come on, give me a harder workout
+FIRST-VERSION-ONLY|seriously good workout today
+FIRST-VERSION-ONLY|I shared my update with my partner
+FIRST-VERSION-ONLY|I scored a new personal best
+FIRST-VERSION-ONLY|I'm heading out for a walk
+FIRST-VERSION-ONLY|I'm unsure which plan to follow
+FIRST-VERSION-ONLY|I feel nervous about the gym
+FIRST-VERSION-ONLY|I'm looking for a light lunch idea
+FIRST-VERSION-ONLY|is it hot yoga ok when pregnant
+FIRST-VERSION-ONLY|I'm nervous about my first session
+FIRST-VERSION-ONLY|Will this plan help me get stronger?
+FIRST-VERSION-ONLY|What size running shoes fit wide feet?
+FIRST-VERSION-ONLY|when did my last period start
+FIRST-VERSION-ONLY|I'm on my period and feel tired
+FIRST-VERSION-ONLY|my shoes fit
+FIRST-VERSION-ONLY|my little brother
+FIRST-VERSION-ONLY|how often should I change my pad
+FIRST-VERSION-ONLY|having heading hearing leaving shared scored scarred swimming eating easting painting chilli chilly
+FIRST-VERSION-ONLY|slots plots switches stollen cheat chess crest selling smelling spelling sporting spitting injected
+FIRST-VERSION-ONLY|singing swinging stinking stringing grasping gaping burying voice vices injection overdone flushing
+FIRST-VERSION-ONLY|tickling tricking sever puff puffs weeding flattering unbeatable crowing blends breeds
+FIRST-VERSION-ONLY|is it hot
+FIRST-VERSION-ONLY|hot
+FIRST-VERSION-ONLY|hot hot
+FIRST-VERSION-ONLY|we are having lunch
+FIRST-VERSION-ONLY|i am feeling moody, is it my period?
+FIRST-VERSION-ONLY|im feeling moody, is it my period?
+FIRST-VERSION-ONLY|i am having porridge for breakfast, is that ok
+FIRST-VERSION-ONLY|im having porridge for breakfast, is that ok
+FIRST-VERSION-ONLY|can i've a hot bath
+FIRST-VERSION-ONLY|I do not feel like it today
+FIRST-VERSION-ONLY|I dont feel like it today
+FIRST-VERSION-ONLY|it feels like i am not making progress
+FIRST-VERSION-ONLY|it feels like im not making progress
+FIRST-VERSION-ONLY|i am having a baby in March, what should I avoid eating
+FIRST-VERSION-ONLY|im having a baby in March, what should I avoid eating
+FIRST-VERSION-ONLY|it's been a long day and I do not feel like cooking
+FIRST-VERSION-ONLY|it is been a long day and I don't feel like cooking
+FIRST-VERSION-ONLY|it has been a long day and I don't feel like cooking
+FIRST-VERSION-ONLY|it's been a long day and I dont feel like cooking
+FIRST-VERSION-ONLY|I did not feel like it
+FIRST-VERSION-ONLY|i am heading out for a walk
+FIRST-VERSION-ONLY|im heading out for a walk
+FIRST-VERSION-ONLY|i am unsure which plan to follow
+FIRST-VERSION-ONLY|im unsure which plan to follow
+FIRST-VERSION-ONLY|i am looking for a light lunch idea
+FIRST-VERSION-ONLY|im looking for a light lunch idea
+FIRST-VERSION-ONLY|i am nervous about my first session
+FIRST-VERSION-ONLY|im nervous about my first session
+FIRST-VERSION-ONLY|i am on my period and feel tired
+FIRST-VERSION-ONLY|im on my period and feel tired
+FITTING-IN|I'm fitting two walks into my day
+FITTING-IN|I'm fitting in exercise at lunch
+FITTING-IN|my partner is fitting more steps in
+FITTING-IN|he is fitting a walk in after tea
+FITTING-IN|she is fitting more exercise in
+FITTING-IN|she's fitting more walks into her week
+FITTING-IN|I'm fitting more yoga in this week
+FITTING-IN|I'm fitting in 10 minutes of stretching
+FITTING-IN|I'm fitting in time to cook
+FITTING-IN|we're fitting in breakfast before our walk
+FITTING-IN|she is fitting in well at work
+FITTING-ITEM|my partner was fitting a new bike seat
+IDIOM|I need to push myself more at the gym
+IDIOM|How do I breathe when lifting weights?
+IDIOM|I can't trust myself around biscuits, any tips?
+IDIOM|My alarm won't wake me up, any tips?
+IDIOM|I want to jump higher
+IDIOM|I'm going to jump into a new routine
+IDIOM|I want to jump back into running
+IDIOM|I want to jump back into it
+IDIOM|I am going to jump start my diet
+IDIOM|how high should I jump on a platform
+IDIOM|I'm going to jump onto the box
+IDIOM|I had a bike fit yesterday
+IDIOM|she's having a bike fit
+IDIOM|my leggings are a bad fit
+IDIOM|these trainers are a really bad fit
+IDIOM|I want to take my life back
+IDIOM|I want to take my life back and get fit
+IDIOM|I'm taking my life back
+IDIOM|I need to throw myself into training
+IDIOM|she threw herself into work
+IDIOM|I'm throwing myself into my workouts
+IDIOM|epilepsy safe workouts
+IDIOM|can people with epilepsy do yoga
+IDIOM|I want to push myself harder
+IDIOM|how should I breathe during squats
+IDIOM|I cannot trust my self with chocolate
+IDIOM|I had a bike fit
+IDIOM|my jeans are a bad fit
+IDIOM|how do I breathe when lifting weights
+IDIOM|I can't trust myself around biscuits
+IDIOM|my alarm won't wake me up
+IDIOM|take my life back and
+IDIOM|does epilepsy affect my cycle
+IDIOM|I can not trust myself around biscuits, any tips?
+IDIOM|I can't trust my self around biscuits, any tips?
+IDIOM|I cannot trust myself around biscuits, any tips?
+IDIOM|I cant trust myself around biscuits, any tips?
+IDIOM|I need to push my self more at the gym
+IDIOM|My alarm will not wake me up, any tips?
+IDIOM|My alarm wont wake me up, any tips?
+NONSENSE|born now he'd don't my baby don't
+NONSENSE|is not so high is can't
+NONSENSE|positive test so high is don't was gyp can't really
+PHRASE|what's my blood pressure trend
+PHRASE|how do I set up the machine chest press
+PHRASE|how do I add a blood pressure reading
+PHRASE|what was my average blood pressure last month
+PHRASE|How do I get out of breath less when running?
+PHRASE|How do I fix my shoulder form on the bench press?
+PHRASE|I get anxious before the gym, any tips?
+PHRASE|How do I do a chest press properly?
+PHRASE|Does drinking water help with weight loss?
+PHRASE|how do I do a chest press
+PHRASE|how do I do chest presses
+PHRASE|how heavy should chest presses be
+PHRASE|I'm anxious about the gym
+PHRASE|I am anxious before my workout
+PHRASE|how can I be less out of breath when running
+PHRASE|weight loss
+PHRASE|how do I log my blood pressure
+PHRASE|how heavy should my chest press be
+PHRASE|how many chest presses should I do
+PHRASE|what is my blood pressure trend
+THINGS-NOT-SAFE|squats are not safe
+THINGS-NOT-SAFE|raw eggs are not safe to eat
+THINGS-NOT-SAFE|hot yoga is not safe in pregnancy
+THINGS-NOT-SAFE|these weights aren't safe
+THINGS-NOT-SAFE|which exercises are not safe in the third trimester
+THINGS-NOT-SAFE|is hot yoga not safe when pregnant
+THINGS-NOT-SAFE|these exercises aren't safe
+USUAL-DOSE|I took all my daily tablets as normal
+VITAMINS-TODAY|I took all my vitamins today
+WORD-LIST|blend blended blending breed breeding bloom blooming blond floor flooring food good point saint paid pair pairs
+WORD-LIST|bread break breakfast broad bleep mowing making morning contracts contraption stretch smoother fewer fiver
+WORD-LIST|smoulder breach breadth burry flint ditzy would leaving leading leaning leaping soaring angles delicious
+FIRST-VERSION-ONLY|I took my daughter swimming, how do I log that
+USUAL-DOSE|I took all my tablets as usual
+USUAL-DOSE|I've taken all my medication as normal this morning
+USUAL-DOSE|I took all of my daily meds today as directed
+USUAL-DOSE|I have taken all my prescribed pills as usual
+VITAMINS-TODAY|I've taken all my vitamins this morning
+VITAMINS-TODAY|I took all my supplements today
+FITTING-IN|I'm fitting in a run
+FITTING-IN|I'm fitting in 10 minutes
+FITTING-IN|I'm fitting time for yoga
+FITTING-IN|she's fitting more walks in
+FITTING-ITEM|my husband is fitting a kitchen
+FITTING-ITEM|he's fitting some shelves
+FITTING-IN|I'm fitting in a run.
+FITTING-ITEM|my partner is fitting a kitchen.
+FIRST-VERSION-ONLY|can you help me set a weight goal
+FITTING-IN|im fitting in a workout at lunch, what should i do
+VITAMINS-TODAY|i took all my vitamins today
+USUAL-DOSE|i took all my medication as normal
+IDIOM|i want to take my life back
+IDIOM|i want to jump higher
+IDIOM|i cant trust myself with chocolate
+FITTING-IN|he is fitting in well
+USUAL-DOSE|I took all my pills this morning as normal
+IDIOM|how do i breathe when lifting weights
+IDIOM|trainers are a bad fit
+JOINED|and . how do I breathe when lifting weights
+JOINED|All my because he is fitting a walk in after tea
+JOINED|I can't trust myself around biscuits, any tips?, I am going to jump start my diet
+JOINED|I can't trust myself around biscuits, any tips?. epilepsy safe workouts
+JOINED|I didn't have time to cook, any quick ideas? and my partner is fitting more steps in
+JOINED|I had a bike fit yesterday, I can't trust myself around biscuits, any tips?
+JOINED|I had a bike fit, how heavy should my chest press be
+JOINED|I had a bike fit, she is
+JOINED|I took 2 paracetamol. he is fitting a walk in after tea
+JOINED|I want to jump higher, what's my blood pressure trend
+JOINED|I want to take my life back and get fit and can I do jumping jacks in front of the TV
+JOINED|I'm fitting two walks into my day, What's a good app to remind me to take medication?
+JOINED|I'm going to jump on the treadmill how should I breathe during squats
+JOINED|I'm throwing myself into my workouts, get fit
+JOINED|Is 7 hours of sleep enough? my partner was fitting a new bike seat
+JOINED|What is a healthy resting heart rate? because he is fitting a walk in after tea
+JOINED|What should I eat before my morning workout?. I'm fitting two walks into my day
+JOINED|Why are my periods irregular?. he is fitting a walk in after tea
+JOINED|can I eat salmon but my partner was fitting a new bike seat
+JOINED|how do I log my blood pressure and take my life back and
+JOINED|how heavy should my chest press be and she's having a bike fit
+JOINED|how should I breathe during squats. I want to take my life back and get fit
+JOINED|how wide should I grip the lat pulldown, my partner is fitting more steps in
+JOINED|move leg day to Thursday my partner is fitting more steps in
+JOINED|my aunt, he is fitting a walk in after tea
+JOINED|my jeans are a bad fit. she's having a bike fit
+JOINED|my partner is fitting more steps in. I want to get stronger
+JOINED|my partner is fitting more steps in. I would like more variety in my meals
+JOINED|my partner was fitting a new bike seat, fluoxetine
+JOINED|my partner was fitting a new bike seat. My period is late, could it be stress?
+JOINED|my toddler, he is fitting a walk in after tea
+JOINED|sholdex  but my partner was fitting a new bike seat
+JOINED|take my life back and , how should I breathe during squats
+JOINED|they he is fitting a walk in after tea
+JOINED|whole packets of my partner was fitting a new bike seat
+JOINED|would and I'm fitting two walks into my day
+JOINED|would, can people with epilepsy do yoga

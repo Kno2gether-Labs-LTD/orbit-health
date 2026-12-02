@@ -7,6 +7,7 @@ import dev.avijit.orbithealth.sync.DeviceInfoDto
 import dev.avijit.orbithealth.sync.IngestBatch
 import dev.avijit.orbithealth.sync.IngestResult
 import dev.avijit.orbithealth.sync.SampleDto
+import dev.avijit.orbithealth.sync.Scope
 import dev.avijit.orbithealth.sync.ScopesUpdate
 import dev.avijit.orbithealth.sync.SegmentDto
 import dev.avijit.orbithealth.sync.SleepDto
@@ -211,7 +212,8 @@ class IngestTest {
     @Test fun stateReportsWatermarks() = withApi {
         val dev = pairedDevice()
         val empty = testJson.decodeFromString<StateResponse>(getAuthed("/v1/state", dev.deviceToken).bodyAsText())
-        assertEquals(StateResponse(emptyMap(), null), empty)
+        val v2 = StateResponse(emptyMap(), null, protocol = 2, supportedScopes = Scope.ALL_WIRE)
+        assertEquals(v2, empty)
 
         ingestOk(batch, dev.deviceToken)
         val r = getAuthed("/v1/state", dev.deviceToken)
@@ -224,7 +226,7 @@ class IngestTest {
         // A device only sees watermarks for its own scopes.
         setScopes(dev.deviceToken, "activity")
         val narrowed = testJson.decodeFromString<StateResponse>(getAuthed("/v1/state", dev.deviceToken).bodyAsText())
-        assertEquals(StateResponse(mapOf("STEPS" to steps.maxOf { it.epochMs }), null), narrowed)
+        assertEquals(v2.copy(lastEpochMsByMetric = mapOf("STEPS" to steps.maxOf { it.epochMs })), narrowed)
     }
 
     @Test fun scopesCanBeChangedAndAreValidated() = withApi {

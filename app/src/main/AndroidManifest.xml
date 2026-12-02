@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Privacy-first: network use is HTTPS to the user's own paired Orbit Server, pinned to its certificate
          (server/PinnedTls), and the app-update check against GitHub Releases (update/GitHubUpdateSource; sends only the
-         app version, can be turned off). No analytics, ads or crash reporting. Cleartext is refused
+         app version, can be turned off), and, only when the user taps "Scan barcode" in the Food log, one Open Food
+         Facts product lookup (coach/OpenFoodFacts; sends only the barcode), and, only when the user takes or picks a meal photo,
+         that photo (downscaled, no EXIF) to their own Orbit Server, or, only when the user taps "Describe it", those words to
+         their own Orbit Server. No analytics, ads or crash reporting. Cleartext is refused
          (network_security_config). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
@@ -13,15 +17,57 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Treadmill programmes: a short vibration with each "Next" card (and the end, a stretch nudge or an alert). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Restart ring sync after a reboot (BootReceiver). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- In-app updates: hands a verified release APK to the system installer, which still asks the user to confirm. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Health Connect (opt-in): one permission per switch in Me › Health Connect, asked for when the user turns that
+         switch on. Writes never include blood pressure or stress. -->
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <uses-permission android:name="android.permission.health.WRITE_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.WRITE_LEAN_BODY_MASS" />
+    <uses-permission android:name="android.permission.health.WRITE_BASAL_METABOLIC_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.WRITE_HYDRATION" />
+    <uses-permission android:name="android.permission.health.WRITE_SLEEP" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_OXYGEN_SATURATION" />
+    <!-- Treadmill walks (Me › Health Connect › From your treadmill), each its own switch. -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
+    <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" />
+    <!-- 0.9: reading other apps' data, opt-in per type ("Read into Orbit"); the ring wins where it measured the same. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <!-- 0.9: the phone's step counter when no ring is paired (opt-in; asked for when switched on). -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <!-- 0.9 voice: talk to the coach in chat and workouts. Asked for on the first mic tap; typing always works. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 0.9 Commander's screen-time rule: whole-device foreground minutes for the previous day. A special-access
+         setting the user grants in Settings (asked only when Commander is chosen); without it the rule is off. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Coexistence: detect the vendor SmartHealth app (we never clear ring history while it is installed). -->
     <queries>
         <package android:name="com.zhuoting.healthyucheng" />
+        <!-- Renpho Health: may connect to the body scale first (a scale takes one phone at a time). -->
+        <package android:name="com.renpho.health" />
+        <!-- Health Connect on Android 13 and lower (an app from Play). -->
+        <package android:name="com.google.android.apps.healthdata" />
+        <!-- Voice: the speech recognition and text-to-speech services (package visibility, Android 11+). -->
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
     <application
         android:name=".OrbitApp"
@@ -41,14 +87,73 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Partner updates shared to Orbit as text. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
+        <!-- Health Connect's privacy-policy page: the permission screen's rationale link (Android 13 and lower)... -->
+        <activity
+            android:name=".healthconnect.HealthConnectRationaleActivity"
+            android:exported="true"
+            android:theme="@style/Theme.OrbitHealth">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <!-- ...and Settings › Health Connect › app permissions (Android 14+); only the system may open it. -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".healthconnect.HealthConnectRationaleActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
         <service
             android:name=".sync.SyncService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+        <!-- A treadmill session with the app closed or the screen off (Bluetooth FTMS); started only from a tap. -->
+        <service
+            android:name=".treadmill.TreadmillService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
         <!-- The installer session's result; not exported, so only our own PendingIntent (filled by the system) reaches it. -->
+        <!-- The camera writes a meal photo here (Food log › Photo); app cache only, deleted once read. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/photo_paths" />
+        </provider>
         <receiver
             android:name=".update.InstallStatusReceiver"
+            android:exported="false" />
+        <!-- Coach reminders: our own alarms only (explicit, immutable PendingIntents), so not exported. -->
+        <receiver
+            android:name=".coach.ReminderReceiver"
+            android:exported="false" />
+        <!-- 0.9 modes: the daily mode check and Partner/Commander nudges (our own alarms only). -->
+        <receiver
+            android:name=".coach.ModeAlarmReceiver"
+            android:exported="false" />
+        <!-- 0.9 proactive coach: quick replies on coach notifications (our own immutable PendingIntents only). -->
+        <receiver
+            android:name=".coach.moments.MomentReplyReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".coach.moments.MomentAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".coach.BatteryReceiver"
             android:exported="false" />
         <receiver
             android:name=".sync.BootReceiver"
@@ -56,6 +161,9 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- Re-arm coach reminders only (never starts sync). -->
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
         </receiver>
     </application>

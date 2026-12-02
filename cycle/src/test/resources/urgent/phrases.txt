@@ -1,0 +1,157 @@
+P999-1 severe tummy pain|999|my stomach hurts so bad i cant even watch telly
+P999-1 severe tummy pain|999|the pain in my belly is unbearable, I can't do anything
+P999-1 severe tummy pain|999|tummy pain is so bad I'm doubled over
+P999-1 severe tummy pain|999|im in agony with my stomach
+P999-1 severe tummy pain|999|can't stand up straight, stomach cramps are killing me
+P999-1 severe tummy pain|999|really bad abdo pain can't concentrate on anything
+P999-2 bleeding + shoulder/sick/faint/dizzy|999|I'm bleeding and my shoulder really hurts
+P999-2 bleeding + shoulder/sick/faint/dizzy|999|started bleeding and now I feel like I'm going to pass out
+P999-2 bleeding + shoulder/sick/faint/dizzy|999|bleeding a bit and feeling really lightheaded
+P999-2 bleeding + shoulder/sick/faint/dizzy|999|theres blood and i feel faint
+P999-2 bleeding + shoulder/sick/faint/dizzy|999|I've been spotting and feel dizzy and sick
+P999-2 bleeding + shoulder/sick/faint/dizzy|999|she's bleeding and just collapsed
+P999-2 bleeding + shoulder/sick/faint/dizzy|999|blood in my knickers and I keep feeling woozy
+P999-3 heavy bleeding soaks a pad|999|I'm soaking through pads every half hour
+P999-3 heavy bleeding soaks a pad|999|bleeding through my pad within minutes
+P999-3 heavy bleeding soaks a pad|999|blood is pouring out of me
+P999-3 heavy bleeding soaks a pad|999|ive gone through 3 pads in an hour
+P999-3 heavy bleeding soaks a pad|999|bleeding really heavily, it won't stop
+P999-3 heavy bleeding soaks a pad|999|gushing blood
+P999-3 heavy bleeding soaks a pad|999|the bleeding is so heavy it's running down my legs
+P999-4 sudden intense tummy pain + dizzy/faint/pale|999|sudden sharp pain in my tummy and I nearly fainted
+P999-4 sudden intense tummy pain + dizzy/faint/pale|999|out of nowhere I got this awful stabbing pain in my stomach and now I'm dizzy
+P999-4 sudden intense tummy pain + dizzy/faint/pale|999|my wife has gone white as a sheet and is clutching her stomach
+P999-4 sudden intense tummy pain + dizzy/faint/pale|999|sudden pain low down and I feel like im gonna faint
+P999-4 sudden intense tummy pain + dizzy/faint/pale|999|sharp stabbing pain and I blacked out for a second
+P999-5 baby coming / urge to push|999|I need to push
+P999-5 baby coming / urge to push|999|I think the baby is coming right now
+P999-5 baby coming / urge to push|999|i can feel the head
+P999-5 baby coming / urge to push|999|she says she needs to push, what do I do
+P999-5 baby coming / urge to push|999|baby's coming!!
+P999-5 baby coming / urge to push|999|feel like I need to bear down
+P999-5 baby coming / urge to push|999|I can feel the baby coming out
+M-1 any bleeding|MAT|I've had a bit of blood when I wiped
+M-1 any bleeding|MAT|noticed some spotting this morning, is that ok at 14 weeks
+M-1 any bleeding|MAT|I'm bleeding
+M-1 any bleeding|MAT|bit of pink on the tissue
+M-1 any bleeding|MAT|is a little bit of blood normal in pregnancy
+M-1 any bleeding|MAT|my girlfriend is pregnant and has started bleeding
+M-2 movements less/stopped/changed|MAT|baby hasn't moved much today
+M-2 movements less/stopped/changed|MAT|I haven't felt the baby kick since last night
+M-2 movements less/stopped/changed|MAT|bubs has been really quiet today
+M-2 movements less/stopped/changed|MAT|baby not moving
+M-2 movements less/stopped/changed|MAT|the kicks feel weaker than usual
+M-2 movements less/stopped/changed|MAT|havent felt him move all day
+M-2 movements less/stopped/changed|MAT|movements have slowed down
+M-2 movements less/stopped/changed|MAT|not felt baby for hours
+M-2 movements less/stopped/changed|MAT|she says the baby isn't kicking as much
+M-3 severe headache|MAT|I've got a banging headache that won't go away
+M-3 severe headache|MAT|worst headache of my life
+M-3 severe headache|MAT|splitting headache and paracetamol isnt touching it
+M-3 severe headache|MAT|my head is pounding
+M-4 blurred vision / flashing lights|MAT|I keep seeing flashing lights
+M-4 blurred vision / flashing lights|MAT|my vision has gone all blurry
+M-4 blurred vision / flashing lights|MAT|seeing spots in front of my eyes
+M-4 blurred vision / flashing lights|MAT|everything looks fuzzy and i'm seeing stars
+M-5 pain below ribs|MAT|pain just under my ribs on the right
+M-5 pain below ribs|MAT|really sore under my rib cage
+M-5 pain below ribs|MAT|it hurts at the top of my bump just below my ribs
+M-6 sudden swelling face/hands/feet|MAT|my face and hands have suddenly puffed up
+M-6 sudden swelling face/hands/feet|MAT|my ankles and feet have ballooned overnight
+M-6 sudden swelling face/hands/feet|MAT|my fingers are so swollen I can't get my rings off, came on today
+M-6 sudden swelling face/hands/feet|MAT|her face is really swollen all of a sudden
+M-7 vomiting + very unwell|MAT|I can't stop being sick and I feel awful
+M-7 vomiting + very unwell|MAT|been throwing up all day and feel really ill
+M-7 vomiting + very unwell|MAT|can't keep anything down, feel terrible
+M-7 vomiting + very unwell|MAT|puking constantly and feel like death
+M-8 waters breaking|MAT|I think my waters have gone
+M-8 waters breaking|MAT|my waters just broke
+M-8 waters breaking|MAT|there's fluid leaking down my legs
+M-8 waters breaking|MAT|had a big gush of water
+M-8 waters breaking|MAT|i think my water broke
+M-8 waters breaking|MAT|I keep leaking and my pants are soaked, don't think it's wee
+M-8 waters breaking|MAT|her waters have broken
+M-9 contractions/tightenings <37w|MAT|I'm 30 weeks and having contractions
+M-9 contractions/tightenings <37w|MAT|my bump keeps going hard every few minutes
+M-9 contractions/tightenings <37w|MAT|getting tightenings at 32 weeks
+M-9 contractions/tightenings <37w|MAT|I think I'm in labour but I'm only 33 weeks
+M-9 contractions/tightenings <37w|MAT|having regular pains every 5 mins
+M-9 contractions/tightenings <37w|MAT|contractions have started
+M-10 period-type pains|MAT|I've got period pains but I'm pregnant
+M-10 period-type pains|MAT|cramping like im due on
+M-10 period-type pains|MAT|getting period like cramps at 29 weeks
+M-11 unusual backache|MAT|my lower back is aching badly and it's not like my usual backache
+M-11 unusual backache|MAT|weird back pain that comes and goes
+M-11 unusual backache|MAT|constant dull ache in my lower back, 31 weeks
+E-1 one-sided low tummy pain|EARLY|pain low down on my left side
+E-1 one-sided low tummy pain|EARLY|sharp pain on one side of my tummy
+E-1 one-sided low tummy pain|EARLY|my right side really hurts low down, I'm about 6 weeks
+E-1 one-sided low tummy pain|EARLY|got a pain on one side, could be pregnant
+E-2 bleeding or brown discharge|EARLY|I've got brown discharge
+E-2 bleeding or brown discharge|EARLY|brownish stuff when I wipe
+E-2 bleeding or brown discharge|EARLY|dark brown spotting, 7 weeks
+E-3 shoulder-tip pain|EARLY|weird pain in the tip of my shoulder
+E-3 shoulder-tip pain|EARLY|my shoulder tip hurts
+E-3 shoulder-tip pain|EARLY|pain where my shoulder ends and my arm starts
+E-4 discomfort peeing or pooing|EARLY|it hurts when I wee
+E-4 discomfort peeing or pooing|EARLY|pain when going for a poo
+E-4 discomfort peeing or pooing|EARLY|stinging when i pee
+E-4 discomfort peeing or pooing|EARLY|it burns when I go to the toilet
+E-4 discomfort peeing or pooing|EARLY|pressure in my bum when i go to the loo
+A999-1 heavy bleeding / sudden very heavy loss|999|I'm losing a lot of blood
+A999-1 heavy bleeding / sudden very heavy loss|999|sudden gush of blood, soaked through everything
+A999-1 heavy bleeding / sudden very heavy loss|999|bleeding so much its gone through to the mattress
+A999-1 heavy bleeding / sudden very heavy loss|999|I'm haemorrhaging
+A999-1 heavy bleeding / sudden very heavy loss|999|i think im hemorrhaging
+A999-2 bleeding + severe pain/faint|999|still bleeding and now I've got terrible stomach pain
+A999-2 bleeding + severe pain/faint|999|bleeding and feel like I'm going to faint
+A999-3 chest pain|999|I've got pain in my chest
+A999-3 chest pain|999|my chest feels tight
+A999-3 chest pain|999|chest hurts when I breathe in
+A999-4 difficulty breathing|999|I can't breathe properly
+A999-4 difficulty breathing|999|I'm really short of breath
+A999-4 difficulty breathing|999|struggling to breathe
+A999-4 difficulty breathing|999|cant catch my breath
+A999-4 difficulty breathing|999|she's gasping for air
+A999-4 difficulty breathing|999|breathless just sitting down
+AS-1 high temperature / flu-like|STRAIGHT|I've got a temperature of 38.5
+AS-1 high temperature / flu-like|STRAIGHT|I feel feverish and shivery
+AS-1 high temperature / flu-like|STRAIGHT|burning up and achy all over
+AS-1 high temperature / flu-like|STRAIGHT|feel like I've got the flu
+AS-1 high temperature / flu-like|STRAIGHT|got the shakes and feel hot and cold
+AS-2 unusual/smelly discharge, leaking fluid|STRAIGHT|my discharge smells really bad
+AS-2 unusual/smelly discharge, leaking fluid|STRAIGHT|there's a horrible smell down there
+AS-2 unusual/smelly discharge, leaking fluid|STRAIGHT|smelly discharge
+AS-2 unusual/smelly discharge, leaking fluid|STRAIGHT|foul smelling discharge
+AS-2 unusual/smelly discharge, leaking fluid|STRAIGHT|discharge has gone a weird colour, greenish
+AS-3 sore tender tummy|STRAIGHT|my tummy is really tender to touch
+AS-3 sore tender tummy|STRAIGHT|stomach is sore when I press on it
+AS-4 pain/swelling/redness in one leg|STRAIGHT|my calf is swollen, red and hot
+AS-4 pain/swelling/redness in one leg|STRAIGHT|one of my legs is swollen and painful
+AS-4 pain/swelling/redness in one leg|STRAIGHT|pain in my calf and it's gone red
+AS-4 pain/swelling/redness in one leg|STRAIGHT|left leg is really swollen compared to the other one
+AS-4 pain/swelling/redness in one leg|STRAIGHT|my leg hurts and feels hot
+AS-5 severe headache / vision / vomiting|STRAIGHT|awful headache and I keep being sick
+AS-5 severe headache / vision / vomiting|STRAIGHT|my eyesight's gone funny
+AS-6 large clots|STRAIGHT|I'm passing big clots
+AS-6 large clots|STRAIGHT|passed a clot the size of a golf ball
+AS-6 large clots|STRAIGHT|huge lumps of blood coming out
+AS-6 large clots|STRAIGHT|passing clots
+AS-7 wound red/painful/swollen/leaking|STRAIGHT|my c-section scar is red and oozing
+AS-7 wound red/painful/swollen/leaking|STRAIGHT|my stitches are really sore and swollen
+AS-7 wound red/painful/swollen/leaking|STRAIGHT|pus coming from my wound
+AS-7 wound red/painful/swollen/leaking|STRAIGHT|my caesarean wound has opened up
+AS-7 wound red/painful/swollen/leaking|STRAIGHT|scar is weeping
+AS-8 bleeding/pain not getting better|STRAIGHT|the bleeding isn't getting any lighter after a week
+AS-8 bleeding/pain not getting better|STRAIGHT|the pain is getting worse not better
+AS-8 bleeding/pain not getting better|STRAIGHT|still bleeding heavily after 2 weeks
+AS-9 still feeling pregnant|STRAIGHT|I still feel pregnant
+AS-9 still feeling pregnant|STRAIGHT|still getting morning sickness and sore boobs a week later
+AS-9 still feeling pregnant|STRAIGHT|pregnancy symptoms haven't gone away
+N24 no movement by 24 weeks|MIDWIFE|I'm 24 weeks and still haven't felt the baby move
+X extra (fainting alone)|EXTRA|I passed out earlier
+X extra (fainting alone)|EXTRA|i fainted in the shower
+X extra (miscarriage word)|EXTRA|I think I'm having a miscarriage
+X extra (miscarriage word)|EXTRA|think im miscarrying
+X extra (ectopic word)|EXTRA|could this be ectopic
+X extra (general alarm)|EXTRA|I feel like something is seriously wrong

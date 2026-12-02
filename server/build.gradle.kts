@@ -15,6 +15,10 @@ val ktor = "3.0.3"
 
 dependencies {
     implementation(project(":sync-protocol"))
+    // Content packs (exercise catalogue, templates, media manifest) served to phones from the data directory.
+    implementation(project(":content"))
+    // The deterministic programme builder and proposal validation, shared with the phone.
+    implementation(project(":coach-engine"))
     implementation("io.ktor:ktor-server-core:$ktor")
     implementation("io.ktor:ktor-server-netty:$ktor")
     implementation("io.ktor:ktor-server-content-negotiation:$ktor")

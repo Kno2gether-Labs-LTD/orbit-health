@@ -1,0 +1,33 @@
+# Orbit Server container image from a prebuilt distribution (no Gradle runs inside Docker).
+# The default Dockerfile builds from source instead; use this one when you build elsewhere.
+#
+#   ./gradlew :server:installDist
+#   docker build -f Dockerfile.prebuilt -t orbit-server .
+#
+# With the Compose bundle, set ORBIT_DOCKERFILE=Dockerfile.prebuilt in deploy/.env and run
+# ./gradlew :server:installDist before each `docker compose up -d --build`.
+# Its build context is limited by Dockerfile.prebuilt.dockerignore to the distribution.
+#
+# The resulting image is the same as the source build's: eclipse-temurin:17-jre, user orbit
+# (uid 10001), /opt/orbit-server, volume /data, ports 8443 and 8080.
+# See docs/server.md for running it without Compose, pairing, MCP clients and backups.
+FROM eclipse-temurin:17-jre
+
+# Unprivileged user; the data directory is the only writable place it needs.
+RUN groupadd --system --gid 10001 orbit \
+ && useradd --system --uid 10001 --gid orbit --home-dir /data --shell /usr/sbin/nologin orbit \
+ && mkdir -p /data \
+ && chown orbit:orbit /data \
+ && chmod 0700 /data
+
+COPY --chown=root:root server/build/install/orbit-server /opt/orbit-server
+
+ENV ORBIT_SERVER_HOME=/data
+VOLUME ["/data"]
+# 8443: self-signed HTTPS (default). 8080: plain HTTP behind a reverse proxy (--behind-proxy).
+EXPOSE 8443 8080
+
+USER orbit:orbit
+WORKDIR /data
+ENTRYPOINT ["/opt/orbit-server/bin/orbit-server"]
+CMD ["run"]

@@ -1,6 +1,7 @@
 package dev.avijit.orbithealth.ui.me
 
 import kotlinx.coroutines.flow.flowOf
+import dev.avijit.orbithealth.ui.theme.OrbitAccent
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import android.os.Build
@@ -88,6 +89,17 @@ class MeActions(
     val openLicences: () -> Unit = {},
     val openAgentSync: () -> Unit = {},
     val openAutomaticChecks: () -> Unit = {},
+    val openWeight: () -> Unit = {},
+    val forgetScale: () -> Unit = {},
+    val openGoals: () -> Unit = {},
+    val openReminders: () -> Unit = {},
+    val openFood: () -> Unit = {},
+    /** Pair a ring after onboarding (onboarding no longer requires one). */
+    val addRing: () -> Unit = {},
+    /** Ask Orbit (the agent), now opened from Today's header and here. */
+    val openAsk: () -> Unit = {},
+    /** Me › Health Connect (per-type export switches). */
+    val openHealthConnect: () -> Unit = {},
 )
 
 @Composable
@@ -99,6 +111,16 @@ fun MeScreen(
     onReset: () -> Unit,
     onAutomaticChecks: () -> Unit = {},
     updates: dev.avijit.orbithealth.update.UpdateManager? = null,
+    onWeight: () -> Unit = {},
+    onForgetScale: () -> Unit = {},
+    onGoals: () -> Unit = {},
+    onReminders: () -> Unit = {},
+    onFood: () -> Unit = {},
+    onAddRing: () -> Unit = {},
+    onAsk: () -> Unit = {},
+    onHealthConnect: () -> Unit = {},
+    /** Opened from You › Developer tools: the developer group shows without a shake. */
+    developerRevealed: Boolean = false,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val updateState = updates?.state?.collectAsStateWithLifecycle()?.value
@@ -117,9 +139,18 @@ fun MeScreen(
             openLicences = onLicences,
             openAgentSync = onAgentSync,
             openAutomaticChecks = onAutomaticChecks,
+            openWeight = onWeight,
+            forgetScale = onForgetScale,
+            openGoals = onGoals,
+            openReminders = onReminders,
+            openFood = onFood,
+            addRing = onAddRing,
+            openAsk = onAsk,
+            openHealthConnect = onHealthConnect,
         ),
         developer = developer,
         onReset = onReset,
+        developerRevealed = developerRevealed,
         updates = updateState,
         updateActions = remember(updates) {
             updates?.let { u ->
@@ -175,7 +206,7 @@ fun MeContent(
                 Text(
                     buildAnnotatedString {
                         append("Your ")
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("ring") }
+                        withStyle(OrbitAccent) { append("orbit") }
                     },
                     style = OrbitTypography.Title,
                     modifier = Modifier.padding(top = 2.dp).lineBox(OrbitTypography.Title).semantics { heading() },
@@ -183,10 +214,15 @@ fun MeContent(
             }
             if (!state.loaded) return@Column
 
-            RingCard(state, Modifier.padding(start = Gutter, end = Gutter, top = 16.dp).livingEnter(60))
+            ListGroupLabel("Your devices", Modifier.livingEnter(40))
+            if (state.ringPaired) {
+                RingCard(state, Modifier.padding(start = Gutter, end = Gutter).livingEnter(60))
+            } else {
+                dev.avijit.orbithealth.ui.home.RingInviteCard(actions.addRing, Modifier.padding(horizontal = Gutter).livingEnter(60))
+            }
 
-            ListGroupLabel("Sync", Modifier.livingEnter(120))
-            ListCard(Modifier.padding(horizontal = Gutter).livingEnter(120)) {
+            if (state.ringPaired) ListGroupLabel("Sync", Modifier.livingEnter(120))
+            if (state.ringPaired) ListCard(Modifier.padding(horizontal = Gutter).livingEnter(120)) {
                 ListRow("Last sync", first = true, value = state.lastSync)
                 ListRow(
                     "Keep connected in background", first = false, caption = state.keepConnected.caption,
@@ -198,6 +234,40 @@ fun MeContent(
                     "Automatic checks", first = false, chevron = true,
                     caption = state.autoChecks ?: "Connect your ring to set them",
                     onClick = actions.openAutomaticChecks,
+                )
+            }
+
+            ListGroupLabel("Body scale", Modifier.livingEnter(150))
+            ListCard(Modifier.padding(horizontal = Gutter).livingEnter(150)) {
+                ListRow(
+                    "Weigh in", first = true, chevron = true,
+                    value = state.scaleName ?: "Pair",
+                    caption = state.scaleName?.let { n -> state.scaleBatteryPct?.let { "Battery $it%" } }
+                        ?: "Step on your scale with this screen open to pair it",
+                    leading = { Symbol(OrbitSymbol.Gauge, size = 20.dp, tint = OrbitPalette.Optimal) },
+                    onClick = actions.openWeight,
+                )
+                if (state.scaleName != null) {
+                    ListRow("Forget this scale", first = false, caption = "Your weigh-ins stay on this phone", onClick = actions.forgetScale)
+                }
+            }
+
+            ListGroupLabel("Coach", Modifier.livingEnter(165))
+            ListCard(Modifier.padding(horizontal = Gutter).livingEnter(165)) {
+                ListRow(
+                    "Your goals", first = true, chevron = true, caption = "What Today's plan works towards",
+                    leading = { Symbol(OrbitSymbol.Ask, size = 20.dp, tint = OrbitPalette.PlanetA) },
+                    onClick = actions.openGoals,
+                )
+                ListRow(
+                    "Reminders", first = false, chevron = true, caption = "Times, quiet hours and battery alerts",
+                    leading = { Symbol(OrbitSymbol.Sync, size = 20.dp, tint = OrbitPalette.SleepB) },
+                    onClick = actions.openReminders,
+                )
+                ListRow(
+                    "Food log", first = false, chevron = true, caption = "Meals, water and your kcal guide",
+                    leading = { Symbol(OrbitSymbol.Bowl, size = 20.dp, tint = OrbitPalette.ActivityB) },
+                    onClick = actions.openFood,
                 )
             }
 
@@ -231,6 +301,16 @@ fun MeContent(
                     "Data & privacy", first = true, chevron = true,
                     leading = { Symbol(OrbitSymbol.Shield, size = 20.dp, tint = OrbitPalette.Optimal) },
                 ) { sheet = MeSheet.DATA_PRIVACY }
+                ListRow(
+                    "Health Connect", first = false, chevron = true, caption = "Share weigh-ins, meals and ring data with other apps",
+                    leading = { Symbol(OrbitSymbol.Sync, size = 20.dp, tint = OrbitPalette.Optimal) },
+                    onClick = actions.openHealthConnect,
+                )
+                ListRow(
+                    "Ask Orbit", first = false, chevron = true, caption = "Questions about your data, answered by your agent",
+                    leading = { Symbol(OrbitSymbol.Ask, size = 20.dp, tint = OrbitPalette.Pink) },
+                    onClick = actions.openAsk,
+                )
                 ListRow(
                     "Agent & sync", first = false, chevron = true, value = state.agentSync,
                     leading = { Symbol(OrbitSymbol.Agent, size = 20.dp, tint = OrbitPalette.StageRem) },
@@ -278,7 +358,8 @@ internal fun TopScrim(scrollPx: () -> Int) {
 
 /**
  * The mockup's ring card: a 132dp Night sky (radius 24, 16 stars) holding the 68dp mark, the ring's name over
- * "Firmware 1.18 · connected" in inkSky2, and the battery arc with its percentage.
+ * "Firmware 1.18 · connected" in inkSky2, and the battery arc with its percentage while the level is current; otherwise
+ * "Last seen 20% · 3 hr ago" under the status and no arc.
  */
 @Composable
 private fun RingCard(state: MeUiState, modifier: Modifier) {
@@ -297,9 +378,16 @@ private fun RingCard(state: MeUiState, modifier: Modifier) {
                     MeMath.unbreakablePhrases(state.ringStatus), style = OrbitTypography.Meta.copy(color = OrbitPalette.InkSky2), maxLines = 2,
                     modifier = Modifier.padding(top = 3.dp),
                 )
+                // Not current (unlinked, or over an hour old): when it was last seen, never a level that looks like now.
+                if (state.battery.pct != null && !state.battery.current) {
+                    Text(
+                        MeMath.unbreakablePhrases(state.battery.text), style = OrbitTypography.Meta.copy(color = OrbitPalette.InkSky2), maxLines = 2,
+                        modifier = Modifier.padding(top = 2.dp).semantics { contentDescription = state.battery.spoken },
+                    )
+                }
             }
-            state.batteryPct?.let { pct ->
-                Box(Modifier.size(OrbitArcDefaults.BatterySize).semantics { contentDescription = "Battery $pct percent" }, contentAlignment = Alignment.Center) {
+            state.battery.pct?.takeIf { state.battery.current }?.let { pct ->
+                Box(Modifier.size(OrbitArcDefaults.BatterySize).semantics { contentDescription = state.battery.spoken }, contentAlignment = Alignment.Center) {
                     OrbitArc(pct / 100f, size = OrbitArcDefaults.BatterySize)
                     Text("$pct%", style = OrbitTypography.RingName.copy(fontSize = OrbitTypography.Meta.fontSize, lineHeight = OrbitTypography.Meta.fontSize))
                 }
@@ -314,6 +402,7 @@ private fun DeveloperGroup(tools: DeveloperTools, onReset: () -> Unit, modifier:
     val scope = rememberCoroutineScope()
     val bridge by remember(tools) { tools.useMacBridge }.collectAsState(initial = false)
     val code by remember(tools) { tools.bridgeCode }.collectAsState(initial = null)
+    val simScale by remember(tools) { tools.simulateScale }.collectAsState(initial = false)
     var note by remember { mutableStateOf<String?>(null) }
     // Seed and Reset both change real data: each waits for a yes on its own sheet.
     var confirm by rememberSaveable { mutableStateOf<DeveloperConfirm?>(null) }
@@ -325,6 +414,11 @@ private fun DeveloperGroup(tools: DeveloperTools, onReset: () -> Unit, modifier:
                 // The code proves to the app that it is talking to the real bridge, not another app on this phone.
                 caption = code?.takeIf { bridge }?.let { DeveloperCopy.bridgeCode(it) },
                 trailing = { OrbitToggle(bridge, onCheckedChange = { on -> scope.launch { tools.setUseMacBridge(on) } }) },
+            )
+            ListRow(
+                "Simulate a scale", first = false, onClick = { scope.launch { tools.setSimulateScale(!simScale) } },
+                caption = if (simScale) "Weigh in plays a made-up weigh-in through the scale driver" else null,
+                trailing = { OrbitToggle(simScale, onCheckedChange = { on -> scope.launch { tools.setSimulateScale(on) } }) },
             )
             GhostButtonPair(
                 first = "Seed sample data",

@@ -83,7 +83,7 @@ class McpTest {
         val list = mcp(token, rpc(3, "tools/list"), mapOf("MCP-Protocol-Version" to "2025-06-18"))
         assertEquals(HttpStatusCode.OK, list.status)
         val tools = list.json()["result"]!!.jsonObject["tools"]!!.jsonArray.map { it.jsonObject }
-        assertEquals(listOf("get_metric", "get_sleep", "daily_summary", "compare_to_baseline", "list_metrics"), tools.map { it["name"]!!.jsonPrimitive.content })
+        assertEquals(listOf("get_metric", "get_sleep", "daily_summary", "compare_to_baseline", "list_metrics", "get_weight_trend", "get_body_composition", "get_nutrition", "get_streaks", "get_breathing"), tools.map { it["name"]!!.jsonPrimitive.content })
         // One tool definition shared with the server agent.
         val specs = AgentTools(StoreDataTools(store, deps.accessLog, Caller("x", emptySet()), ZoneOffset.UTC, clock), ZoneOffset.UTC, clock).specs
         for ((tool, spec) in tools.zip(specs)) {

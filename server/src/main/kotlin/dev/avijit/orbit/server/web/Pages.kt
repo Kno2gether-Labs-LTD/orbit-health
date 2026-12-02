@@ -19,6 +19,7 @@ import kotlinx.html.em
 import kotlinx.html.form
 import kotlinx.html.h1
 import kotlinx.html.h3
+import kotlinx.html.hiddenInput
 import kotlinx.html.label
 import kotlinx.html.li
 import kotlinx.html.ol
@@ -96,7 +97,7 @@ class PairVm(
     val publicCa: Boolean = false,
 )
 
-data class AgentForm(val kind: String, val baseUrl: String, val model: String)
+data class AgentForm(val kind: String, val baseUrl: String, val model: String, val visionModel: String = "", val zdr: Boolean = true)
 
 class TestResult(val answer: String?, val model: String?, val provenance: List<ToolUse>, val error: String?)
 
@@ -348,7 +349,7 @@ object Pages {
         }
     }
 
-    fun devices(h: HTML, c: Chrome, f: Fmt, devices: List<DeviceVm>) = h.shell(
+    fun devices(h: HTML, c: Chrome, f: Fmt, devices: List<DeviceVm>, contentPack: String? = null) = h.shell(
         c, "Devices", "Devices", { +"Paired "; em { +"phones" } },
         "Each phone has its own token and its own data groups. Revoking a phone stops its token at once.",
     ) {
@@ -377,6 +378,7 @@ object Pages {
                 }
             }
         }
+        contentPack?.let { p(classes = "meta") { +it } }
     }
 
     fun agent(h: HTML, c: Chrome, vm: AgentVm) = h.shell(
@@ -436,6 +438,22 @@ object Pages {
                     if (vm.hasKey) label(classes = "check") {
                         checkBoxInput(name = "removeKey") { value = "1" }
                         span { +"Remove the saved key" }
+                    }
+                    label(classes = "field") {
+                        span(classes = "field-label") { +"Vision model (photo estimates)" }
+                        textInput(name = "visionModel") {
+                            value = vm.form.visionModel; placeholder = "Same as the model above"
+                            attributes["autocomplete"] = "off"; attributes["spellcheck"] = "false"
+                        }
+                        span(classes = "hint") {
+                            +"Used only for food-photo calorie estimates. It must accept images, for example google/gemini-3.5-flash on OpenRouter. Leave blank to use the model above."
+                        }
+                    }
+                    hiddenInput(name = "zdrField") { value = "1" }
+                    label(classes = "check") {
+                        attributes["data-show-for"] = "openai_compat"
+                        checkBoxInput(name = "zdr") { value = "1"; checked = vm.form.zdr }
+                        span { +"Zero data retention (OpenRouter only: route only to providers that keep nothing)" }
                     }
                     button(type = ButtonType.submit, classes = "btn primary") { +"Save" }
                 }

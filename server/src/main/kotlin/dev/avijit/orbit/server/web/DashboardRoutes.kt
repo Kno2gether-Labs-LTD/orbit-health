@@ -20,6 +20,11 @@ import dev.avijit.orbit.server.api.RateLimiter
 import dev.avijit.orbit.server.api.receiveTextLimited
 import dev.avijit.orbithealth.ring.Metric
 import dev.avijit.orbithealth.sync.AccessLogEntry
+import dev.avijit.orbithealth.sync.BreathingNightDto
+import dev.avijit.orbithealth.sync.CompletionDto
+import dev.avijit.orbithealth.sync.FoodEntryDto
+import dev.avijit.orbithealth.sync.WeighInDto
+import dev.avijit.orbit.server.api.Ingest
 import dev.avijit.orbithealth.sync.SampleDto
 import dev.avijit.orbithealth.sync.SleepDto
 import io.ktor.http.ContentDisposition
@@ -37,6 +42,7 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondTextWriter
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -107,6 +113,12 @@ class Dashboard(private val deps: ServerDeps) {
     private val serverName get() = deps.store.getSetting(Settings.SERVER_NAME) ?: Pairing.DEFAULT_SERVER_NAME
 
     companion object {
+        /**
+         * JSON export format. 2: adds weighIns, waistCheckins, foodEntries, coachCompletions, breathingNights and snapshots.
+         * 3: adds workouts, workoutSets, coachMemory (tombstones included), coachProposals and the `program` snapshot.
+         * 4: adds insightEvents (the behaviour record) and proofJudgements (verdicts only, never photos).
+         */
+        const val EXPORT_VERSION = 4
         const val COOKIE = "__Host-orbit_session"
         const val CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; " +
             "connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
@@ -314,7 +326,7 @@ class Dashboard(private val deps: ServerDeps) {
 
         get("/devices") {
             val s = call.authedGet() ?: return@get
-            call.page { Pages.devices(this, chrome(s, "/devices"), fmt, devices()) }
+            call.page { Pages.devices(this, chrome(s, "/devices"), fmt, devices(), dev.avijit.orbit.server.content.ContentStore.forStore(deps.store).summary()) }
         }
 
         post("/devices/{id}/revoke") {
@@ -335,7 +347,10 @@ class Dashboard(private val deps: ServerDeps) {
         post("/agent") {
             val (s, form) = call.authedPost() ?: return@post
             val kind = ProviderKind.fromWire(form["provider"])
-            val entered = AgentForm(form["provider"].orEmpty(), form["baseUrl"].orEmpty().trim(), form["model"].orEmpty().trim())
+            // An older form without the zdr field keeps the saved choice.
+            val zdr = if (form["zdrField"] == "1") form["zdr"] == "1" else deps.agentSettings.zdrWanted()
+            val entered = AgentForm(form["provider"].orEmpty(), form["baseUrl"].orEmpty().trim(), form["model"].orEmpty().trim(),
+                form["visionModel"].orEmpty().trim(), zdr)
             val hadKey = deps.agentSettings.hasApiKey()
             val keyBlank = form["apiKey"].isNullOrBlank() && form["removeKey"] != "1"
             val error = if (kind == null || kind !in deps.agentSettings.selectableKinds()) "Choose a provider." else try {
@@ -345,6 +360,7 @@ class Dashboard(private val deps: ServerDeps) {
                     else -> form["apiKey"]
                 }
                 deps.agentSettings.save(kind, entered.baseUrl, entered.model, key)
+                deps.agentSettings.saveVision(entered.visionModel, entered.zdr)
                 null
             } catch (e: IllegalArgumentException) {
                 e.message ?: "Those settings are not valid."
@@ -405,6 +421,35 @@ class Dashboard(private val deps: ServerDeps) {
             call.page { Pages.access(this, chrome(s, "/access"), fmt, AccessVm(rows, page, pages, total)) }
         }
 
+        get("/insights") {
+            val s = call.authedGet() ?: return@get
+            call.page { InsightsReport.page(this, chrome(s, "/insights"), insightsVm()) }
+        }
+
+        get("/dashboard/insights.csv") {
+            call.authedGet() ?: return@get
+            val rows = deps.store.insightEvents(Long.MIN_VALUE, Long.MAX_VALUE)
+            deps.accessLog.record(ACTOR, "export", "insights (csv)", rows.size)
+            call.attachment("orbit-insights-${exportDate()}.csv")
+            call.respondTextWriter(ContentType.parse("text/csv; charset=utf-8")) {
+                write(InsightsReport.CSV_HEADER); write("\r\n")
+                for (r in rows) { write(InsightsReport.csvLine(r.deviceId, r.event)); write("\r\n") }
+            }
+        }
+
+        get("/dashboard/insights.json") {
+            call.authedGet() ?: return@get
+            val rows = deps.store.insightEvents(Long.MIN_VALUE, Long.MAX_VALUE)
+            val proofs = deps.store.proofJudgements(Long.MIN_VALUE, Long.MAX_VALUE)
+            deps.accessLog.record(ACTOR, "export", "insights (json)", rows.size + proofs.size)
+            call.attachment("orbit-insights-${exportDate()}.json")
+            val body = buildJsonObject {
+                put("format", "orbit-insights"); put("version", 1); put("exportedAtMs", deps.clock.millis())
+                put("events", insightsJson(rows)); put("proofJudgements", proofsJson(proofs))
+            }
+            call.respondText(body.toString(), ContentType.Application.Json)
+        }
+
         get("/export") {
             val s = call.authedGet() ?: return@get
             val vm = ExportVm(
@@ -458,7 +503,8 @@ class Dashboard(private val deps: ServerDeps) {
         val settings = deps.agentSettings
         val cfg = settings.load()
         val kind = deps.store.getSetting(AgentSettings.PROVIDER) ?: cfg?.kind?.wire ?: ProviderKind.ANTHROPIC.wire
-        val f = form ?: AgentForm(kind, deps.store.getSetting(AgentSettings.BASE_URL).orEmpty(), deps.store.getSetting(AgentSettings.MODEL) ?: cfg?.model.orEmpty())
+        val f = form ?: AgentForm(kind, deps.store.getSetting(AgentSettings.BASE_URL).orEmpty(), deps.store.getSetting(AgentSettings.MODEL) ?: cfg?.model.orEmpty(),
+            settings.visionModel().orEmpty(), settings.zdrShown())
         return AgentVm(settings.selectableKinds(), f, cfg != null, settings.hasApiKey(), error, saved, test, keyRemoved && !settings.hasApiKey(), settings.loadRefusal())
     }
 
@@ -482,7 +528,8 @@ class Dashboard(private val deps: ServerDeps) {
             } catch (e: ProviderException) {
                 outcome = "model_error"
                 log.warn("Agent test via {} failed: {}", cfg.kind.wire, e.message)
-                return TestResult(null, cfg.model, emptyList(), "The model request failed (${e.message}). Check the base URL, model name and key.")
+                val zdr = if (cfg.zdr) " ${AgentSettings.ZDR_HINT}" else ""
+                return TestResult(null, cfg.model, emptyList(), "The model request failed (${e.message}). Check the base URL, model name and key.$zdr")
             }
             outcome = "ok"; model = r.model; calls = r.provenance.size
             return TestResult(r.answer, r.model, r.provenance, null)
@@ -541,7 +588,7 @@ class Dashboard(private val deps: ServerDeps) {
             MetricCard("Blood pressure", "heart", "heart", if (sys != null && dia != null) "${num(sys.value, 0)}/${num(dia.value, 0)}" else null,
                 "mmHg", sys?.let { f.rel(it.epochMs) } ?: "No data yet", true, dailyMeans(Metric.BLOOD_PRESSURE_SYS)),
             card(Metric.RESPIRATORY_RATE, "Breathing", "breath", "spo2", "/min"),
-        )
+        ) + lifestyleCards(f, today, now)
 
         val devices = devices()
         val active = devices.filter { !it.revoked }
@@ -565,8 +612,56 @@ class Dashboard(private val deps: ServerDeps) {
         )
     }
 
+    /** Weight and today's food, only once a phone has shared them (protocol 2). */
+    private fun lifestyleCards(f: Fmt, today: LocalDate, now: Long): List<MetricCard> {
+        val store = deps.store
+        val out = ArrayList<MetricCard>()
+        if (store.weighInCount() > 0) {
+            val month = store.weighIns(today.minusDays(29).atStartOfDay(zone).toInstant().toEpochMilli(), now)
+            val last = month.lastOrNull() ?: store.weighIns(0, now).lastOrNull()
+            val daily = month.groupBy { Instant.ofEpochMilli(it.epochMs).atZone(zone).toLocalDate() }.toSortedMap().values.map { d -> d.map { it.weightKg }.average() }
+            out += MetricCard("Weight", "steps", "readiness", last?.let { num(it.weightKg, 1) }, "kg", last?.let { f.rel(it.epochMs) } ?: "No data yet", false, daily)
+        }
+        if (store.foodCount() > 0) {
+            val food = store.food(today, today).filter { it.meal != "WATER" }
+            out += MetricCard("Food today", "drop", "activity", if (food.isEmpty()) null else num(food.sumOf { it.kcal ?: 0 }.toDouble(), 0), "kcal",
+                if (food.isEmpty()) "Nothing logged yet" else "${food.size} logged", false, emptyList())
+        }
+        return out
+    }
+
     private fun num(v: Double, decimals: Int): String =
         if (decimals == 0) "%,d".format(v.roundToInt()) else "%.${decimals}f".format(v)
+
+    // ------------------------------------------------------------------ insights (0.9 modes)
+
+    private fun insightsVm(): InsightsVm {
+        val now = deps.clock.millis()
+        val from = InsightsReport.windowStart(zone, now).atStartOfDay(zone).toInstant().toEpochMilli()
+        val perWeek = dev.avijit.orbit.server.coach.CoachBrain(deps.store, deps.clock).program()?.sessions?.size?.takeIf { it > 0 }
+        return InsightsReport.build(deps.store.insightEvents(from, now).map { it.event }, deps.store.proofJudgements(from, now), zone, now, perWeek)
+    }
+
+    private fun exportDate(): String = DateTimeFormatter.BASIC_ISO_DATE.format(Instant.ofEpochMilli(deps.clock.millis()).atZone(zone))
+
+    private fun ApplicationCall.attachment(name: String) {
+        response.header(HttpHeaders.CacheControl, "no-store")
+        response.header(HttpHeaders.ContentDisposition, ContentDisposition.Attachment.withParameter(ContentDisposition.Parameters.FileName, name).toString())
+    }
+
+    private fun insightsJson(rows: List<dev.avijit.orbit.server.InsightRow>) = buildJsonArray {
+        for (r in rows) add(buildJsonObject {
+            put("uid", r.event.uid); put("atMs", r.event.atMs); put("kind", r.event.kind); put("mode", r.event.mode)
+            put("deviceId", r.deviceId); put("attrs", r.event.attrs)
+        })
+    }
+
+    private fun proofsJson(rows: List<dev.avijit.orbit.server.ProofJudgementRow>) = buildJsonArray {
+        for (p in rows) add(buildJsonObject {
+            put("atMs", p.atMs); put("deviceId", p.deviceId); put("kind", p.kind); put("judged", p.judged)
+            put("verdict", p.verdict); put("confidence", p.confidence); put("model", p.model)
+        })
+    }
 
     // ------------------------------------------------------------------ export
 
@@ -575,7 +670,23 @@ class Dashboard(private val deps: ServerDeps) {
         val now = deps.clock.millis()
         val sleep = store.sleepSessions(Long.MIN_VALUE, Long.MAX_VALUE)
         val sampleCount = store.metricCounts().values.sum()
-        deps.accessLog.record(ACTOR, "export", "all data (json)", sampleCount + sleep.size)
+        // Protocol-2 data (small: loaded whole). Snapshots are stored as validated JSON and embedded as is.
+        val first = LocalDate.of(1970, 1, 1); val last = LocalDate.of(9999, 12, 31)
+        val weighIns = store.weighIns(Long.MIN_VALUE, Long.MAX_VALUE)
+        val waists = store.waists(first, last)
+        val food = store.food(first, last)
+        val completions = store.completions(first, last)
+        val nights = store.breathingNights(Long.MIN_VALUE, Long.MAX_VALUE)
+        val snapshots = listOf(Ingest.SNAPSHOT_COACH, Ingest.SNAPSHOT_BREATHING, Ingest.SNAPSHOT_PROGRAM).mapNotNull { k -> store.snapshot(k)?.let { k to it } }
+        val workouts = store.workoutSessions(Long.MIN_VALUE, Long.MAX_VALUE)
+        val workoutSets = store.workoutSets(Long.MIN_VALUE, Long.MAX_VALUE)
+        val memory = store.allMemory()
+        val proposals = store.allProposals()
+        val insights = store.insightEvents(Long.MIN_VALUE, Long.MAX_VALUE)
+        val proofs = store.proofJudgements(Long.MIN_VALUE, Long.MAX_VALUE)
+        val extraRows = weighIns.size + waists.size + food.size + completions.size + nights.size + snapshots.size +
+            workouts.size + workoutSets.size + memory.size + proposals.size + insights.size + proofs.size
+        deps.accessLog.record(ACTOR, "export", "all data (json)", sampleCount + sleep.size + extraRows)
         log.info("Data export from the dashboard")
         val date = DateTimeFormatter.BASIC_ISO_DATE.format(Instant.ofEpochMilli(now).atZone(zone))
         call.response.header(HttpHeaders.CacheControl, "no-store")
@@ -584,7 +695,7 @@ class Dashboard(private val deps: ServerDeps) {
         val json = Json { encodeDefaults = true }
         call.respondTextWriter(ContentType.Application.Json) {
             val head = buildJsonObject {
-                put("format", "orbit-server-export"); put("version", 1); put("exportedAtMs", now); put("server", serverName)
+                put("format", "orbit-server-export"); put("version", EXPORT_VERSION); put("exportedAtMs", now); put("server", serverName)
                 putJsonArray("devices") {
                     for (d in store.listDevices()) add(buildJsonObject {
                         put("id", d.id); put("name", d.name); put("createdMs", d.createdMs); put("lastSeenMs", d.lastSeenMs)
@@ -602,6 +713,20 @@ class Dashboard(private val deps: ServerDeps) {
             }
             write("],\"sleep\":")
             write(json.encodeToString(ListSerializer(SleepDto.serializer()), sleep))
+            write(",\"weighIns\":"); write(json.encodeToString(ListSerializer(WeighInDto.serializer()), weighIns))
+            write(",\"waistCheckins\":")
+            write(buildJsonArray { for ((d, cm) in waists) add(buildJsonObject { put("date", d.toString()); put("cm", cm) }) }.toString())
+            write(",\"foodEntries\":"); write(json.encodeToString(ListSerializer(FoodEntryDto.serializer()), food))
+            write(",\"coachCompletions\":"); write(json.encodeToString(ListSerializer(CompletionDto.serializer()), completions))
+            write(",\"breathingNights\":"); write(json.encodeToString(ListSerializer(BreathingNightDto.serializer()), nights))
+            write(",\"workouts\":"); write(json.encodeToString(ListSerializer(dev.avijit.orbithealth.sync.WorkoutSessionDto.serializer()), workouts))
+            write(",\"workoutSets\":"); write(json.encodeToString(ListSerializer(dev.avijit.orbithealth.sync.WorkoutSetDto.serializer()), workoutSets))
+            write(",\"coachMemory\":"); write(json.encodeToString(ListSerializer(dev.avijit.orbithealth.sync.MemoryFactDto.serializer()), memory))
+            write(",\"coachProposals\":"); write(json.encodeToString(ListSerializer(dev.avijit.orbithealth.sync.ProposalDto.serializer()), proposals))
+            write(",\"insightEvents\":"); write(insightsJson(insights).toString())
+            write(",\"proofJudgements\":"); write(proofsJson(proofs).toString())
+            write(",\"snapshots\":")
+            write(buildJsonObject { for ((k, v) in snapshots) put(k, buildJsonObject { put("updatedMs", v.second); put("data", Json.parseToJsonElement(v.first)) }) }.toString())
             write(",\"accessLog\":[")
             first = true
             store.forEachAccessLog { e ->
