@@ -89,21 +89,21 @@ dependencies {
     // App lock: BiometricPrompt (needs a FragmentActivity; fragment pinned past 1.3 for the Activity Result APIs)
     // and ProcessLifecycleOwner to time how long the app has been in the background.
     implementation("androidx.biometric:biometric:1.1.0")
-    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    implementation("androidx.fragment:fragment-ktx:1.9.1")
     implementation("androidx.lifecycle:lifecycle-process:2.8.5")
     // 2.8.x is the line built on Compose 1.7 (BOM 2024.10.01); also brings lifecycle-viewmodel-compose.
-    implementation("androidx.navigation:navigation-compose:2.8.4")
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.navigation:navigation-compose:2.10.2")
+    implementation("androidx.room:room-runtime:2.8.5")
+    implementation("androidx.room:room-ktx:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
     implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
     implementation("androidx.sqlite:sqlite:2.4.0")
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
     // The proactive coach's moment check (every 15 min with flex; inexact is fine, see the proactive-coach spec).
-    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
     // Health Connect export (opt-in, write only). 1.1.0-beta01 is the newest release that builds against compileSdk 35
     // (1.1.0 stable needs compileSdk 36 and AGP 8.9.1).
-    implementation("androidx.health.connect:connect-client:1.1.0-beta01")
+    implementation("androidx.health.connect:connect-client:1.2.0-alpha06")
     testImplementation("org.robolectric:robolectric:4.13")
     // Compose UI tests on Robolectric (the lock overlay's focus/touch blocking).
     testImplementation(platform("androidx.compose:compose-bom:2024.10.01"))
